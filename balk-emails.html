@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gmail Demo & Alias Generator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 15px;
+        }
+        .container {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 720px;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        h1 {
+            font-size: 1.6rem;
+            text-align: center;
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+        input[type="email"],
+        input[type="number"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: #38bdf8;
+        }
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        @media (max-width: 550px) {
+            .row { grid-template-columns: 1fr; }
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #0284c7, #2563eb);
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        .btn-primary:hover { opacity: 0.95; }
+        .btn-primary:active { transform: scale(0.99); }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 26px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .results-count {
+            font-size: 0.95rem;
+            color: #38bdf8;
+            font-weight: 600;
+        }
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-sm {
+            padding: 7px 13px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-sm:hover {
+            background: #334155;
+        }
+        .email-list {
+            max-height: 380px;
+            overflow-y: auto;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            background: #0f172a;
+            padding: 8px;
+        }
+        .email-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 12px;
+            border-bottom: 1px solid #1e293b;
+            gap: 10px;
+        }
+        .email-item:last-child { border-bottom: none; }
+        .email-text {
+            font-family: monospace;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            word-break: break-all;
+        }
+        .copy-btn {
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: none;
+            background: #334155;
+            color: #fff;
+            font-size: 0.8rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+        .copy-btn:hover { background: #475569; }
+        .copy-btn.copied { background: #16a34a; }
+        .hidden { display: none; }
+        .error-msg {
+            color: #f87171;
+            font-size: 0.88rem;
+            margin-top: 6px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Gmail ডেমো ইমেইল জেনারেটর</h1>
+    <p class="subtitle">
+        আপনার মূল Gmail দিন এবং একবারেই আনলিমিটেড ডেমো ইমেইল তৈরি করুন।<br>
+        এই ডেমো ইমেইলগুলোতে আসা সব মেইল ও OTP আপনার মূল ইনবক্সেই আসবে।
+    </p>
+
+    <div class="form-group">
+        <label for="mainEmail">আপনার মূল Gmail ঠিকানা:</label>
+        <input type="email" id="mainEmail" placeholder="example@gmail.com" autocomplete="off">
+        <div id="errorMsg" class="error-msg">অনুগ্রহ করে একটি সঠিক Gmail ঠিকানা লিখুন।</div>
+    </div>
+
+    <div class="row">
+        <div class="form-group">
+            <label for="method">তৈরি করার ধরন (Method):</label>
+            <select id="method">
+                <option value="both">ডট (.) + প্লাস (+) মিক্সড (সেরা)</option>
+                <option value="dot">শুধু ডট ট্রিক (example → ex.amp.le)</option>
+                <option value="plus">শুধু প্লাস ট্রিক (example+demo1)</option>
+                <option value="googlemail">ডট + @googlemail.com সহ</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="count">কয়টি ডেমো ইমেইল চান?</label>
+            <input type="number" id="count" value="25" min="1" max="1000">
+        </div>
+    </div>
+
+    <button class="btn-primary" onclick="generateEmails()">কনভার্ট ও তৈরি করুন</button>
+
+    <div id="resultsSection" class="hidden">
+        <div class="results-header">
+            <span class="results-count" id="resultsCount">মোট তৈরি হয়েছে: 0 টি</span>
+            <div class="action-btns">
+                <button class="btn-sm" id="copyAllBtn" onclick="copyAll()">সব কপি করুন</button>
+                <button class="btn-sm" onclick="downloadTxt()">ডাউনলোড (.txt)</button>
+            </div>
+        </div>
+        <div class="email-list" id="emailList"></div>
+    </div>
+</div>
+
+<script>
+    let generatedList = [];
+
+    function randomTag(length = 5) {
+        const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+        let res = '';
+        for (let i = 0; i < length; i++) {
+            res += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return res;
+    }
+
+    function applyDotMask(str, mask) {
+        let res = '';
+        for (let i = 0; i < str.length; i++) {
+            res += str[i];
+            if (i < str.length - 1 && ((mask >> i) & 1) === 1) {
+                res += '.';
+            }
+        }
+        return res;
+    }
+
+    function getDotVariations(username, limit) {
+        const results = [];
+        const len = username.length;
+        if (len < 2) return results;
+
+        if (len <= 13) {
+            const maxCombos = (1 << (len - 1)) - 1;
+            const masks = [];
+            for (let m = 1; m <= maxCombos; m++) masks.push(m);
+            // Shuffle masks for variety
+            for (let i = masks.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [masks[i], masks[j]] = [masks[j], masks[i]];
+            }
+            const take = Math.min(limit, masks.length);
+            for (let i = 0; i < take; i++) {
+                results.push(applyDotMask(username, masks[i]));
+            }
+        } else {
+            const seen = new Set();
+            let attempts = 0;
+            while (results.length < limit && attempts < limit * 10) {
+                attempts++;
+                let dotted = '';
+                for (let i = 0; i < len; i++) {
+                    dotted += username[i];
+                    if (i < len - 1 && Math.random() < 0.5) dotted += '.';
+                }
+                if (dotted !== username && !seen.has(dotted)) {
+                    seen.add(dotted);
+                    results.push(dotted);
+                }
+            }
+        }
+        return results;
+    }
+
+    function generateEmails() {
+        const rawInput = document.getElementById('mainEmail').value.trim().toLowerCase();
+        const method = document.getElementById('method').value;
+        const count = Math.min(Math.max(parseInt(document.getElementById('count').value) || 20, 1), 1000);
+        const errorMsg = document.getElementById('errorMsg');
+
+        if (!rawInput || !rawInput.includes('@')) {
+            errorMsg.style.display = 'block';
+            return;
+        }
+
+        const parts = rawInput.split('@');
+        const rawUser = parts[0];
+        const domain = parts[1];
+
+        if (!rawUser || (domain !== 'gmail.com' && domain !== 'googlemail.com')) {
+            errorMsg.textContent = 'অনুগ্রহ করে @gmail.com বা @googlemail.com যুক্ত সঠিক ইমেইল দিন।';
+            errorMsg.style.display = 'block';
+            return;
+        }
+
+        errorMsg.style.display = 'none';
+
+        // Clean base username (remove existing dots and +tags)
+        const baseUser = rawUser.split('+')[0].replace(/\./g, '');
+        const emailSet = new Set();
+
+        if (method === 'dot') {
+            const dots = getDotVariations(baseUser, count);
+            dots.forEach(u => emailSet.add(`${u}@gmail.com`));
+        } 
+        else if (method === 'plus') {
+            while (emailSet.size < count) {
+                emailSet.add(`${baseUser}+${randomTag(5)}@gmail.com`);
+            }
+        } 
+        else if (method === 'googlemail') {
+            const dots = getDotVariations(baseUser, Math.ceil(count / 2));
+            dots.forEach(u => {
+                if (emailSet.size < count) emailSet.add(`${u}@googlemail.com`);
+                if (emailSet.size < count) emailSet.add(`${u}@gmail.com`);
+            });
+            while (emailSet.size < count) {
+                const dom = Math.random() < 0.5 ? 'googlemail.com' : 'gmail.com';
+                emailSet.add(`${baseUser}+${randomTag(4)}@${dom}`);
+            }
+        } 
+        else { // both (mixed)
+            const dotTarget = Math.min(Math.ceil(count * 0.6), count);
+            const dots = getDotVariations(baseUser, dotTarget);
+            dots.forEach(u => emailSet.add(`${u}@gmail.com`));
+
+            while (emailSet.size < count) {
+                const useDot = dots.length > 0 && Math.random() < 0.5
+                    ? dots[Math.floor(Math.random() * dots.length)]
+                    : baseUser;
+                emailSet.add(`${useDot}+${randomTag(4)}@gmail.com`);
+            }
+        }
+
+        generatedList = Array.from(emailSet);
+        renderList();
+    }
+
+    function renderList() {
+        const container = document.getElementById('emailList');
+        const section = document.getElementById('resultsSection');
+        const countLabel = document.getElementById('resultsCount');
+
+        container.innerHTML = '';
+        countLabel.textContent = `মোট তৈরি হয়েছে: ${generatedList.length} টি`;
+
+        generatedList.forEach((email, idx) => {
+            const item = document.createElement('div');
+            item.className = 'email-item';
+
+            const span = document.createElement('span');
+            span.className = 'email-text';
+            span.textContent = email;
+
+            const btn = document.createElement('button');
+            btn.className = 'copy-btn';
+            btn.textContent = 'কপি';
+            btn.onclick = () => copyText(email, btn);
+
+            item.appendChild(span);
+            item.appendChild(btn);
+            container.appendChild(item);
+        });
+
+        section.classList.remove('hidden');
+    }
+
+    function copyText(text, btn, originalLabel = 'কপি') {
+        const markCopied = () => {
+            btn.textContent = 'কপি হয়েছে!';
+            btn.classList.add('copied');
+            setTimeout(() => {
+                btn.textContent = originalLabel;
+                btn.classList.remove('copied');
+            }, 1500);
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
+        } else {
+            fallbackCopy(text, markCopied);
+        }
+    }
+
+    function fallbackCopy(text, callback) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+            callback();
+        } catch (e) {}
+        document.body.removeChild(ta);
+    }
+
+    function copyAll() {
+        if (!generatedList.length) return;
+        const btn = document.getElementById('copyAllBtn');
+        copyText(generatedList.join('\n'), btn, 'সব কপি করুন');
+    }
+
+    function downloadTxt() {
+        if (!generatedList.length) return;
+        const blob = new Blob([generatedList.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'demo_emails.txt';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+</script>
+
+</body>
+</html>

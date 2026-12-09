@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Video to MP3 Extractor • High-Quality Studio</title>
+
+  <!-- Mediabunny Streaming Media Demuxer/Decoder (Primary + Fallback CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/mediabunny/dist/bundles/mediabunny.min.cjs"
+          onerror="this.onerror=null;this.src='https://unpkg.com/mediabunny/dist/bundles/mediabunny.min.cjs';"></script>
+
+  <!-- LameJS MP3 Encoder (Primary + Fallback CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"
+          onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.0/lame.min.js';"></script>
+
+  <style>
+    :root {
+      --primary: #DC2626;
+      --secondary: #B91C1C;
+      --bg: #F8F9FC;
+      --card: #FFFFFF;
+      --soft-accent: #FFF1F2;
+      --soft-accent-border: #FECDD3;
+      --border: #E5E7EB;
+      --text: #111827;
+      --text-secondary: #6B7280;
+      --success: #16A34A;
+      --success-bg: #F0FDF4;
+      --success-border: #BBF7D0;
+      --shadow-card: 0 8px 28px rgba(17, 24, 39, 0.05), 0 1px 4px rgba(17, 24, 39, 0.03);
+      --shadow-red: 0 8px 20px rgba(220, 38, 38, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 18px 12px 44px;
+    }
+
+    /* Subtle Studio Wave Decorative Accents */
+    .bg-wave-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 220px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-wave-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 110px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* Main Responsive App Container */
+    .studio-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ================= HEADER ================= */
+    .studio-header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(254, 205, 211, 0.8);
+      border-radius: 22px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .visual-box {
+      position: relative;
+      width: 118px;
+      height: 100px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .visual-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .header-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .studio-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--soft-accent);
+      border: 1px solid var(--soft-accent-border);
+      color: var(--secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    .header-title {
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .header-title .highlight {
+      color: var(--primary);
+    }
+
+    .header-subtitle {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      font-weight: 500;
+    }
+
+    /* ================= CARDS & STEP BADGES ================= */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 14px 5px 6px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quality-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--soft-accent);
+      border: 1px solid var(--soft-accent-border);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    /* ================= STEP 1: UPLOAD & SETTINGS ================= */
+    .step1-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .upload-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 2px dashed #FCA5A5;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF8F8 100%);
+      border-radius: 18px;
+      padding: 24px 16px;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .upload-zone.dragover {
+      border-color: var(--primary);
+      background: var(--soft-accent);
+      transform: scale(0.99);
+    }
+
+    .upload-zone input[type="file"] {
+      display: none;
+    }
+
+    .upload-icon-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--soft-accent);
+      border: 1px solid var(--soft-accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      margin-bottom: 14px;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.1);
+    }
+
+    .choose-file-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      box-shadow: 0 5px 14px rgba(220, 38, 38, 0.24);
+      transition: background-color 0.15s ease;
+    }
+
+    .file-info {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      word-break: break-word;
+      max-width: 280px;
+    }
+
+    .file-info strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .step1-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      background: #FFFBFB;
+      border: 1px solid var(--soft-accent-border);
+      border-radius: 14px;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .toggle-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--soft-accent);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .toggle-text strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .toggle-text small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    /* Switch */
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #D1D5DB;
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      touch-action: manipulation;
+      user-select: none;
+      transition: background-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary-red {
+      background: linear-gradient(135deg, #EF4444 0%, var(--primary) 55%, var(--secondary) 100%);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-red);
+    }
+
+    @media (hover: hover) {
+      .upload-zone:hover {
+        border-color: var(--primary);
+        background: var(--soft-accent);
+      }
+      .upload-zone:hover .choose-file-pill {
+        background: var(--secondary);
+      }
+      .toggle-card:hover {
+        border-color: #FCA5A5;
+        background: var(--soft-accent);
+      }
+      .btn-primary-red:hover:not(:disabled) {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        box-shadow: 0 10px 24px rgba(185, 28, 28, 0.3);
+      }
+    }
+
+    /* Status Messages */
+    .status-box {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+
+    .status-box svg {
+      flex-shrink: 0;
+    }
+
+    .status-box.info {
+      display: flex;
+      background: var(--soft-accent);
+      border: 1px solid var(--soft-accent-border);
+      color: var(--secondary);
+    }
+
+    .status-box.success {
+      display: flex;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: #166534;
+    }
+
+    .status-box.error {
+      display: flex;
+      background: #FEF2F2;
+      border: 1px solid #FCA5A5;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    /* ================= STEP 2: AUDIO PREVIEW ================= */
+    .preview-card {
+      display: none;
+    }
+
+    .preview-card.active {
+      display: block;
+      animation: cardFadeIn 0.25s ease-out;
+    }
+
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stats-inline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      background: #FAFAFA;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .stat-chip-icon {
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+    }
+
+    .stat-chip-icon.verified {
+      color: var(--success);
+    }
+
+    .stat-chip-text span {
+      display: block;
+      font-size: 10px;
+      color: var(--text-secondary);
+      line-height: 1.2;
+    }
+
+    .stat-chip-text strong {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .player-shell {
+      background: linear-gradient(180deg, #FFF5F6 0%, var(--soft-accent) 100%);
+      border: 1px solid var(--soft-accent-border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .player-main-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .play-circle-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 4px solid #FFFFFF;
+      background: linear-gradient(145deg, #EF4444, var(--secondary));
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      user-select: none;
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.28);
+      transition: transform 0.14s ease, box-shadow 0.16s ease;
+    }
+
+    .play-circle-btn:active {
+      transform: scale(0.94);
+    }
+
+    .player-track-area {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .player-meta-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .playing-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .player-hint {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Animated Equalizer Bars */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+    }
+
+    .eq-bars span {
+      width: 3px;
+      height: 5px;
+      background: var(--primary);
+      border-radius: 2px;
+      transition: height 0.15s ease;
+    }
+
+    .player-shell.is-playing .eq-bars span:nth-child(1) {
+      animation: eqDance 0.55s ease-in-out infinite alternate;
+    }
+    .player-shell.is-playing .eq-bars span:nth-child(2) {
+      animation: eqDance 0.42s ease-in-out 0.12s infinite alternate;
+    }
+    .player-shell.is-playing .eq-bars span:nth-child(3) {
+      animation: eqDance 0.58s ease-in-out 0.25s infinite alternate;
+    }
+    .player-shell.is-playing .eq-bars span:nth-child(4) {
+      animation: eqDance 0.46s ease-in-out 0.08s infinite alternate;
+    }
+
+    @keyframes eqDance {
+      0% { height: 4px; }
+      100% { height: 14px; }
+    }
+
+    .time-readout {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    canvas#waveformCanvas {
+      width: 100%;
+      height: 68px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(254, 205, 211, 0.9);
+      border-radius: 12px;
+      display: block;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    .player-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .skip-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mini-pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .jump-end-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #FFE4E6;
+      border: 1px solid #FECDD3;
+      color: var(--secondary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .jump-end-btn:active {
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) {
+      .mini-pill-btn:hover {
+        border-color: #FCA5A5;
+        background: #FFFBFB;
+      }
+      .jump-end-btn:hover {
+        background: #FECDD3;
+      }
+    }
+
+    /* ================= STEP 3: MP3 EXPORT ================= */
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: end;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 7px;
+    }
+
+    .field-label svg {
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 11px 38px 11px 13px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+
+    .input-trailing-icon {
+      position: absolute;
+      right: 12px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .select-wrap select {
+      width: 100%;
+      padding: 11px 13px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .select-wrap select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+
+    .format-indicator-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      background: #FAFAFA;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 46px;
+    }
+
+    .format-indicator-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .format-indicator-left svg {
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .format-pill {
+      background: var(--soft-accent);
+      border: 1px solid var(--soft-accent-border);
+      color: var(--secondary);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Progress Bar Box */
+    .progress-wrap {
+      display: none;
+      background: var(--soft-accent);
+      border: 1px solid var(--soft-accent-border);
+      border-radius: 14px;
+      padding: 11px 13px;
+    }
+
+    .progress-wrap.active {
+      display: block;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress-spinner {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      color: var(--primary);
+      animation: spinSmooth 0.9s linear infinite;
+    }
+
+    @keyframes spinSmooth {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .progress-bar-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #FFE4E6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #EF4444, var(--secondary));
+      border-radius: 999px;
+      transition: width 0.14s linear;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 6px;
+    }
+
+    .progress-info span:first-child {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* ================= MOBILE RESPONSIVE (Android & Small Screens) ================= */
+    @media (max-width: 640px) {
+      body {
+        padding: 12px 10px 28px;
+      }
+
+      .studio-wrapper {
+        gap: 12px;
+      }
+
+      .studio-header {
+        flex-direction: column;
+        text-align: center;
+        padding: 18px 16px;
+        gap: 12px;
+        border-radius: 20px;
+      }
+
+      .visual-box {
+        width: 100px;
+        height: 84px;
+      }
+
+      .header-title {
+        font-size: 22px;
+      }
+
+      .header-subtitle {
+        font-size: 12.5px;
+      }
+
+      .card {
+        padding: 15px 14px;
+        border-radius: 18px;
+      }
+
+      .step1-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .upload-zone {
+        padding: 18px 14px;
+      }
+
+      .player-main-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .play-circle-btn {
+        width: 54px;
+        height: 54px;
+        align-self: center;
+      }
+
+      .player-controls-row {
+        justify-content: space-between;
+      }
+
+      .export-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      /* Prevent iOS/Android auto-zoom on input focus */
+      .input-wrap input,
+      .select-wrap select {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Decorative Studio Curves -->
+  <svg class="bg-wave-top" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#DC2626" fill-opacity="0.06" d="M0,0 L1440,0 L1440,120 C1220,195 960,40 620,115 C320,180 140,95 0,145 Z"></path>
+    <path fill="#DC2626" fill-opacity="0.04" d="M0,0 L1440,0 L1440,85 C1150,155 820,25 480,95 C230,145 90,65 0,105 Z"></path>
+  </svg>
+  <svg class="bg-wave-bottom" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#DC2626" fill-opacity="0.07" d="M0,110 L1440,110 L1440,35 C1140,95 820,10 470,65 C220,105 90,50 0,75 Z"></path>
+  </svg>
+
+  <main class="studio-wrapper">
+    <!-- HEADER -->
+    <header class="studio-header">
+      <div class="visual-box" aria-hidden="true">
+        <svg viewBox="0 0 144 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="studioGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#EF4444" stop-opacity="0.30"/>
+              <stop offset="70%" stop-color="#DC2626" stop-opacity="0.09"/>
+              <stop offset="100%" stop-color="#DC2626" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="filmGrad" x1="16" y1="22" x2="78" y2="88" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#374151"/>
+              <stop offset="100%" stop-color="#111827"/>
+            </linearGradient>
+            <linearGradient id="redGrad" x1="78" y1="28" x2="128" y2="88" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#EF4444"/>
+              <stop offset="100%" stop-color="#B91C1C"/>
+            </linearGradient>
+          </defs>
+          <circle cx="72" cy="58" r="54" fill="url(#studioGlow)"/>
+
+          <!-- Video Frame Card -->
+          <rect x="14" y="24" width="64" height="62" rx="12" fill="url(#filmGrad)" stroke="#4B5563" stroke-width="1.5"/>
+          <!-- Film Perforations -->
+          <rect x="20" y="31" width="6" height="6" rx="1.5" fill="#9CA3AF" fill-opacity="0.45"/>
+          <rect x="20" y="43" width="6" height="6" rx="1.5" fill="#9CA3AF" fill-opacity="0.45"/>
+          <rect x="20" y="55" width="6" height="6" rx="1.5" fill="#9CA3AF" fill-opacity="0.45"/>
+          <rect x="20" y="67" width="6" height="6" rx="1.5" fill="#9CA3AF" fill-opacity="0.45"/>
+          <!-- Play Triangle inside Video -->
+          <polygon points="39,43 59,55 39,67" fill="#FFFFFF" fill-opacity="0.92"/>
+
+          <!-- Extraction Arrow Badge -->
+          <circle cx="74" cy="55" r="13" fill="#FFFFFF" stroke="#FECDD3" stroke-width="2"/>
+          <path d="M69 55H79M79 55L75 51M79 55L75 59" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- High-Quality Audio Wave / MP3 Output Bars -->
+          <rect x="92" y="45" width="5" height="20" rx="2.5" fill="#FCA5A5"/>
+          <rect x="100" y="33" width="5" height="44" rx="2.5" fill="url(#redGrad)"/>
+          <rect x="108" y="24" width="5" height="62" rx="2.5" fill="url(#redGrad)"/>
+          <rect x="116" y="37" width="5" height="36" rx="2.5" fill="#EF4444"/>
+          <rect x="124" y="47" width="5" height="16" rx="2.5" fill="#FCA5A5"/>
+
+          <!-- MP3 Mini Tag -->
+          <rect x="92" y="91" width="38" height="15" rx="7.5" fill="#DC2626"/>
+          <text x="111" y="101.5" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="800" font-family="sans-serif">MP3</text>
+        </svg>
+      </div>
+
+      <div class="header-content">
+        <div class="studio-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="23 7 16 12 23 17 23 7"/>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+          </svg>
+          <span>Video-to-Audio Studio • High-Quality MP3</span>
+        </div>
+        <h1 class="header-title"><span class="highlight">Video</span> to MP3 Extractor</h1>
+        <p class="header-subtitle">যেকোনো ভিডিও থেকে সর্বোচ্চ ৩২০ kbps স্টুডিও কোয়ালিটির অডিও MP3 আলাদা করুন</p>
+      </div>
+    </header>
+
+    <!-- STEP 1: VIDEO UPLOAD & EXTRACT -->
+    <section class="card">
+      <div class="card-top-bar">
+        <div class="step-pill">
+          <span class="step-num">1</span>
+          <span>ধাপ ১ • ভিডিও নির্বাচন</span>
+        </div>
+        <div class="quality-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+          </svg>
+          <span>সর্বোচ্চ স্টুডিও মান • 320 kbps পর্যন্ত</span>
+        </div>
+      </div>
+
+      <div class="step1-grid">
+        <label class="upload-zone" id="uploadZone">
+          <input type="file"
+                 id="videoFileInput"
+                 accept="video/*,.mp4,.mkv,.mov,.webm,.avi,.m4v,.3gp,.3g2,.flv,.ts,.mts,.m2ts,.wmv,.mpeg,.mpg,.ogv,.vob" />
+          <div class="upload-icon-circle">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="3"/>
+              <polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="choose-file-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span>Choose Video File</span>
+          </div>
+          <div class="file-info" id="fileInfo">
+            সকল ভিডিও ফরম্যাট সাপোর্টেড<br>(MP4, MKV, MOV, WEBM, AVI, 3GP ইত্যাদি)
+          </div>
+        </label>
+
+        <div class="step1-controls">
+          <label class="toggle-card">
+            <div class="toggle-left">
+              <div class="toggle-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                  <path d="M4 19v-5M9 19V9M14 19V5M19 19v-8"/>
+                </svg>
+              </div>
+              <div class="toggle-text">
+                <strong>Normalize Audio (-1 dB)</strong>
+                <small>কম ভলিউম সমান ও ক্লিপিং-মুক্ত রাখবে</small>
+              </div>
+            </div>
+            <div class="switch">
+              <input type="checkbox" id="normalizeCheck" checked />
+              <span class="slider"></span>
+            </div>
+          </label>
+
+          <label class="toggle-card">
+            <div class="toggle-left">
+              <div class="toggle-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                  <path d="M3 12h2M7 7v10M11 4v16M15 8v8M19 10v4M21 12h1"/>
+                </svg>
+              </div>
+              <div class="toggle-text">
+                <strong>Preserve Stereo HD Sound</strong>
+                <small>বন্ধ করলে ভয়েসের জন্য Mono হবে</small>
+              </div>
+            </div>
+            <div class="switch">
+              <input type="checkbox" id="stereoCheck" checked />
+              <span class="slider"></span>
+            </div>
+          </label>
+
+          <button class="btn btn-primary-red" id="extractBtn" type="button" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+            <span>Extract High-Quality Audio</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+
+          <div class="progress-wrap" id="extractProgressWrap">
+            <div class="progress-row">
+              <svg class="progress-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9" stroke="#FECDD3"/>
+                <path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor"/>
+              </svg>
+              <div class="progress-bar-col">
+                <div class="progress-track">
+                  <div class="progress-fill" id="extractProgressFill"></div>
+                </div>
+                <div class="progress-info">
+                  <span id="extractProgressLabel">অডিও আলাদা হচ্ছে...</span>
+                  <span id="extractProgressPercent">0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-box info" id="extractStatus">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <span>ভিডিও সিলেক্ট করে উপরের বাটনে ক্লিক করুন</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: AUDIO PREVIEW -->
+    <section class="card preview-card" id="previewSection">
+      <div class="card-top-bar">
+        <div class="step-pill">
+          <span class="step-num">2</span>
+          <span>ধাপ ২ • অডিও প্রিভিউ</span>
+        </div>
+
+        <div class="stats-inline">
+          <div class="stat-chip">
+            <span class="stat-chip-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </span>
+            <div class="stat-chip-text">
+              <span>মোট সময়</span>
+              <strong id="statDuration">00:00</strong>
+            </div>
+          </div>
+
+          <div class="stat-chip">
+            <span class="stat-chip-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M4 12h2M8 7v10M12 4v16M16 7v10M20 12h-2"/>
+              </svg>
+            </span>
+            <div class="stat-chip-text">
+              <span>স্যাম্পল ও চ্যানেল</span>
+              <strong id="statRate">48 kHz Stereo</strong>
+            </div>
+          </div>
+
+          <div class="stat-chip">
+            <span class="stat-chip-icon verified">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <polyline points="9 12 11 14 15 10"/>
+              </svg>
+            </span>
+            <div class="stat-chip-text">
+              <span>কোয়ালিটি</span>
+              <strong id="statQuality" style="color: var(--success);">Studio HD</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-shell" id="playerShell">
+        <audio id="audioPreview" preload="metadata" style="display:none;"></audio>
+
+        <div class="player-main-row">
+          <button class="play-circle-btn" id="playPauseBtn" type="button" aria-label="Play or Pause">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="7 4 20 12 7 20 7 4"/>
+            </svg>
+          </button>
+
+          <div class="player-track-area">
+            <div class="player-meta-row">
+              <div>
+                <div class="playing-label" id="playerStateText">
+                  <div class="eq-bars" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                  </div>
+                  <span class="state-label">প্রিভিউ রেডি</span>
+                </div>
+                <div class="player-hint">ওয়েভফর্মে ট্যাপ করে যেকোনো জায়গায় যান</div>
+              </div>
+              <div class="time-readout" id="timeReadout">00:00 / 00:00</div>
+            </div>
+
+            <canvas id="waveformCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="player-controls-row">
+          <div class="skip-group">
+            <button class="mini-pill-btn" id="back10Btn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+              <span>-10s</span>
+            </button>
+            <button class="mini-pill-btn" id="fwd10Btn" type="button">
+              <span>+10s</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                <path d="M21 3v5h-5"/>
+              </svg>
+            </button>
+          </div>
+
+          <button class="jump-end-btn" id="jumpEndBtn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="4 5 13 12 4 19 4 5"/>
+              <polygon points="13 5 22 12 13 19 13 5"/>
+            </svg>
+            <span>শেষের ৩০ সেকেন্ড</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: MP3 EXPORT -->
+    <section class="card">
+      <div class="card-top-bar">
+        <div class="step-pill">
+          <span class="step-num">3</span>
+          <span>ধাপ ৩ • হাই-কোয়ালিটি MP3 এক্সপোর্ট</span>
+        </div>
+      </div>
+
+      <div class="export-grid">
+        <div>
+          <label class="field-label" for="audioNameInput">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>
+            </svg>
+            <span>Audio Name (ফাইলের নাম)</span>
+          </label>
+          <div class="input-wrap">
+            <input type="text" id="audioNameInput" placeholder="যেমন: my_video_audio" />
+            <span class="input-trailing-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="bitrateSelect">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="6 3 18 3 22 9 12 21 2 9 6 3"/>
+              <line x1="2" y1="9" x2="22" y2="9"/>
+            </svg>
+            <span>MP3 কোয়ালিটি (Bitrate)</span>
+          </label>
+          <div class="select-wrap">
+            <select id="bitrateSelect">
+              <option value="320" selected>320 kbps (Studio Max - সর্বোচ্চ কোয়ালিটি)</option>
+              <option value="256">256 kbps (Extreme High Quality)</option>
+              <option value="192">192 kbps (High Quality - ব্যালেন্সড)</option>
+              <option value="128">128 kbps (Standard - কম সাইজ)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="format-indicator-box">
+          <div class="format-indicator-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+            <span>Audio Format (আউটপুট ফরমেট)</span>
+          </div>
+          <span class="format-pill" id="outputFormatPill">MP3 • 320 kbps</span>
+        </div>
+
+        <button class="btn btn-primary-red" id="exportBtn" type="button" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Export MP3</span>
+        </button>
+      </div>
+
+      <div class="progress-wrap" id="exportProgressWrap" style="margin-top: 14px;">
+        <div class="progress-row">
+          <svg class="progress-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9" stroke="#FECDD3"/>
+            <path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor"/>
+          </svg>
+          <div class="progress-bar-col">
+            <div class="progress-track">
+              <div class="progress-fill" id="exportProgressFill"></div>
+            </div>
+            <div class="progress-info">
+              <span id="exportProgressLabel">হাই-কোয়ালিটি MP3 তৈরি হচ্ছে...</span>
+              <span id="exportProgressPercent">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-box" id="exportStatus" style="margin-top: 12px;"></div>
+    </section>
+  </main>
+
+  <script>
+    const SUPPORTED_MP3_RATES = new Set([32000, 44100, 48000]);
+    const VALID_VIDEO_EXTS = new Set([
+      'mp4', 'mkv', 'mov', 'webm', 'avi', 'm4v', '3gp', '3g2',
+      'flv', 'ts', 'mts', 'm2ts', 'wmv', 'mpeg', 'mpg', 'ogv', 'vob', 'f4v'
+    ]);
+
+    const ICON_PLAY_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>';
+    const ICON_PAUSE_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+    const STATUS_ICONS = {
+      info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+      success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+      error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+    };
+
+    const videoFileInput = document.getElementById('videoFileInput');
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInfo = document.getElementById('fileInfo');
+    const normalizeCheck = document.getElementById('normalizeCheck');
+    const stereoCheck = document.getElementById('stereoCheck');
+    const extractBtn = document.getElementById('extractBtn');
+    const extractProgressWrap = document.getElementById('extractProgressWrap');
+    const extractProgressFill = document.getElementById('extractProgressFill');
+    const extractProgressLabel = document.getElementById('extractProgressLabel');
+    const extractProgressPercent = document.getElementById('extractProgressPercent');
+    const extractStatus = document.getElementById('extractStatus');
+
+    const previewSection = document.getElementById('previewSection');
+    const statDuration = document.getElementById('statDuration');
+    const statRate = document.getElementById('statRate');
+    const statQuality = document.getElementById('statQuality');
+
+    const playerShell = document.getElementById('playerShell');
+    const audioPreview = document.getElementById('audioPreview');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playerStateText = document.getElementById('playerStateText');
+    const timeReadout = document.getElementById('timeReadout');
+    const waveformCanvas = document.getElementById('waveformCanvas');
+    const back10Btn = document.getElementById('back10Btn');
+    const fwd10Btn = document.getElementById('fwd10Btn');
+    const jumpEndBtn = document.getElementById('jumpEndBtn');
+
+    const audioNameInput = document.getElementById('audioNameInput');
+    const bitrateSelect = document.getElementById('bitrateSelect');
+    const outputFormatPill = document.getElementById('outputFormatPill');
+    const exportBtn = document.getElementById('exportBtn');
+    const exportProgressWrap = document.getElementById('exportProgressWrap');
+    const exportProgressFill = document.getElementById('exportProgressFill');
+    const exportProgressLabel = document.getElementById('exportProgressLabel');
+    const exportProgressPercent = document.getElementById('exportProgressPercent');
+    const exportStatus = document.getElementById('exportStatus');
+
+    let selectedFile = null;
+    // processedAudio stores Int16Array channels to cut RAM usage by 50% on Android
+    let processedAudio = null;
+    let previewObjectUrl = null;
+    let waveformPeaks = [];
+    let rafId = null;
+
+    function formatTime(sec) {
+      const total = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h > 0) {
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatRateLabel(hz) {
+      if (hz === 48000) return '48 kHz';
+      if (hz === 44100) return '44.1 kHz';
+      return `${(hz / 1000).toFixed(1)} kHz`;
+    }
+
+    function updateFormatPill() {
+      const kbps = bitrateSelect.value || '320';
+      if (processedAudio) {
+        outputFormatPill.textContent = `MP3 • ${formatRateLabel(processedAudio.sampleRate)} • ${kbps}k`;
+      } else {
+        outputFormatPill.textContent = `MP3 • ${kbps} kbps`;
+      }
+    }
+
+    bitrateSelect.addEventListener('change', updateFormatPill);
+
+    function setStatus(el, msg, type = 'info') {
+      el.className = `status-box ${type}`;
+      el.innerHTML = `${STATUS_ICONS[type] || STATUS_ICONS.info}<span>${msg}</span>`;
+    }
+
+    function clearStatus(el) {
+      el.className = 'status-box';
+      el.innerHTML = '';
+    }
+
+    function sanitizeFilename(name) {
+      let cleaned = (name || '').replace(/[\\/:*?"<>|]/g, '_').trim();
+      if (!cleaned) cleaned = 'extracted_audio';
+      cleaned = cleaned.replace(/\.mp3$/i, '');
+      return `${cleaned}.mp3`;
+    }
+
+    function isValidVideoFile(file) {
+      if (!file) return false;
+      const mime = (file.type || '').toLowerCase();
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+
+      if (mime.startsWith('video/')) return true;
+      if (mime && !mime.startsWith('application/octet-stream')) return false;
+      return VALID_VIDEO_EXTS.has(ext);
+    }
+
+    function setPlayerStateLabel(text) {
+      const labelEl = playerStateText.querySelector('.state-label');
+      if (labelEl) labelEl.textContent = text;
+    }
+
+    function stopPlaybackUI() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      audioPreview.pause();
+      playerShell.classList.remove('is-playing');
+      playPauseBtn.innerHTML = ICON_PLAY_SVG;
+      setPlayerStateLabel('প্রিভিউ রেডি');
+    }
+
+    function releasePreviousAudio() {
+      stopPlaybackUI();
+      processedAudio = null;
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+      }
+      audioPreview.removeAttribute('src');
+    }
+
+    function handleFileSelected(file) {
+      if (!file) return;
+
+      if (!isValidVideoFile(file)) {
+        selectedFile = null;
+        extractBtn.disabled = true;
+        exportBtn.disabled = true;
+        videoFileInput.value = '';
+        fileInfo.innerHTML = 'সকল ভিডিও ফরম্যাট সাপোর্টেড<br>(MP4, MKV, MOV, WEBM, AVI, 3GP ইত্যাদি)';
+        setStatus(extractStatus, 'দুঃখিত! অনুগ্রহ করে একটি বৈধ ভিডিও ফাইল (MP4, MKV, MOV, WEBM ইত্যাদি) নির্বাচন করুন।', 'error');
+        return;
+      }
+
+      releasePreviousAudio();
+      selectedFile = file;
+      previewSection.classList.remove('active');
+      exportBtn.disabled = true;
+      clearStatus(exportStatus);
+      exportProgressWrap.classList.remove('active');
+      extractProgressWrap.classList.remove('active');
+      updateFormatPill();
+
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      fileInfo.innerHTML = `সিলেক্টেড ভিডিও: <strong>${file.name}</strong> (${sizeMB} MB)`;
+      setStatus(extractStatus, 'ভিডিও প্রস্তুত। এখন "Extract High-Quality Audio" বাটনে ক্লিক করুন।', 'info');
+
+      const baseName = file.name.replace(/\.[^/.]+$/, '');
+      if (!audioNameInput.value.trim() || audioNameInput.dataset.auto === 'true') {
+        audioNameInput.value = `${baseName}_audio`;
+        audioNameInput.dataset.auto = 'true';
+      }
+
+      extractBtn.disabled = false;
+    }
+
+    audioNameInput.addEventListener('input', () => {
+      audioNameInput.dataset.auto = 'false';
+    });
+
+    videoFileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFileSelected(e.target.files[0]);
+      }
+    });
+
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('dragover');
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFileSelected(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Properly downmix >2 channels (e.g. 5.1 Surround) or convert to Mono/Stereo
+    function mixToTargetChannels(channels, keepStereo) {
+      const count = channels.length;
+      const len = channels[0].length;
+
+      if (!keepStereo || count === 1) {
+        if (count === 1) return [channels[0]];
+        const mono = new Float32Array(len);
+        const inv = 1 / count;
+        for (let i = 0; i < len; i++) {
+          let sum = 0;
+          for (let ch = 0; ch < count; ch++) {
+            const v = channels[ch][i];
+            sum += Number.isFinite(v) ? v : 0;
+          }
+          mono[i] = sum * inv;
+        }
+        return [mono];
+      }
+
+      if (count === 2) {
+        return [channels[0], channels[1]];
+      }
+
+      // Surround (e.g. 5.1: FL, FR, FC, LFE, BL, BR) -> Clean Stereo Downmix
+      const left = new Float32Array(len);
+      const right = new Float32Array(len);
+      const hasCenter = count >= 3;
+      const hasSurround = count >= 6;
+
+      for (let i = 0; i < len; i++) {
+        let l = channels[0][i] || 0;
+        let r = channels[1][i] || 0;
+        if (hasCenter) {
+          const c = (channels[2][i] || 0) * 0.707;
+          l += c;
+          r += c;
+        }
+        if (hasSurround) {
+          l += (channels[4][i] || 0) * 0.707;
+          r += (channels[5][i] || 0) * 0.707;
+        } else {
+          for (let ch = 3; ch < count; ch++) {
+            const extra = (channels[ch][i] || 0) * 0.5;
+            l += extra;
+            r += extra;
+          }
+        }
+        left[i] = l * 0.707;
+        right[i] = r * 0.707;
+      }
+      return [left, right];
+    }
+
+    function pickBestMp3SampleRate(sourceRate) {
+      if (SUPPORTED_MP3_RATES.has(sourceRate)) {
+        return sourceRate; // Keep native 48 kHz or 44.1 kHz without resampling loss!
+      }
+      if (sourceRate > 44100 || sourceRate === 24000 || sourceRate === 16000 || sourceRate === 8000) {
+        return 48000;
+      }
+      return 44100;
+    }
+
+    async function resampleChannels(channels, sourceRate, targetRate) {
+      if (sourceRate === targetRate) return channels;
+
+      const numChannels = channels.length;
+      const srcLength = channels[0].length;
+      const targetLength = Math.ceil((srcLength * targetRate) / sourceRate);
+
+      try {
+        const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const offlineCtx = new OfflineCtx(numChannels, targetLength, targetRate);
+        const srcBuffer = offlineCtx.createBuffer(numChannels, srcLength, sourceRate);
+        for (let ch = 0; ch < numChannels; ch++) {
+          srcBuffer.copyToChannel(channels[ch], ch);
+        }
+        const source = offlineCtx.createBufferSource();
+        source.buffer = srcBuffer;
+        source.connect(offlineCtx.destination);
+        source.start(0);
+        const rendered = await offlineCtx.startRendering();
+
+        const out = [];
+        for (let ch = 0; ch < numChannels; ch++) {
+          out.push(rendered.getChannelData(ch));
+        }
+        return out;
+      } catch (err) {
+        const ratio = sourceRate / targetRate;
+        const out = [];
+        for (let ch = 0; ch < numChannels; ch++) {
+          const input = channels[ch];
+          const output = new Float32Array(targetLength);
+          for (let i = 0; i < targetLength; i++) {
+            const idx = i * ratio;
+            const i0 = Math.floor(idx);
+            const i1 = Math.min(i0 + 1, srcLength - 1);
+            const frac = idx - i0;
+            output[i] = input[i0] * (1 - frac) + input[i1] * frac;
+          }
+          out.push(output);
+        }
+        return out;
+      }
+    }
+
+    function cleanNormalizeAndPackInt16(channels, doNormalize) {
+      let globalPeak = 0;
+
+      for (let ch = 0; ch < channels.length; ch++) {
+        const data = channels[ch];
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) {
+          if (!Number.isFinite(data[i])) data[i] = 0;
+          sum += data[i];
+        }
+        const dcOffset = sum / (data.length || 1);
+
+        for (let i = 0; i < data.length; i++) {
+          const val = data[i] - dcOffset;
+          data[i] = val;
+          const abs = Math.abs(val);
+          if (abs > globalPeak) globalPeak = abs;
+        }
+      }
+
+      // -1 dB (0.89125) prevents MP3 inter-sample clipping distortion while maximizing loudness
+      let gain = 1;
+      if (doNormalize && globalPeak > 0.0001) {
+        gain = 0.89125 / globalPeak;
+      } else if (globalPeak > 0.99) {
+        gain = 0.99 / globalPeak;
+      }
+
+      const int16Channels = [];
+      for (let ch = 0; ch < channels.length; ch++) {
+        const src = channels[ch];
+        const dst = new Int16Array(src.length);
+        for (let i = 0; i < src.length; i++) {
+          const s = Math.max(-0.99, Math.min(0.99, src[i] * gain));
+          dst[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+        }
+        int16Channels.push(dst);
+      }
+
+      return int16Channels;
+    }
+
+    function buildPreviewWavBlobFromInt16(int16Channels, sampleRate) {
+      const numChannels = int16Channels.length;
+      const numSamples = int16Channels[0].length;
+
+      // For very long videos (>12 mins), build a lighter 22.05kHz Mono preview WAV
+      // to keep Android RAM low, while Step 3 still exports FULL 48kHz/44.1kHz Stereo!
+      const duration = numSamples / sampleRate;
+      const useCompactPreview = duration > 720;
+
+      let outChannels = numChannels;
+      let outRate = sampleRate;
+      let step = 1;
+
+      if (useCompactPreview) {
+        step = Math.max(1, Math.round(sampleRate / 22050));
+        outRate = Math.round(sampleRate / step);
+        outChannels = 1;
+      }
+
+      const outSamples = Math.floor(numSamples / step);
+      const dataSize = outSamples * outChannels * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeStr = (off, s) => {
+        for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, outChannels, true);
+      view.setUint32(24, outRate, true);
+      view.setUint32(28, outRate * outChannels * 2, true);
+      view.setUint16(32, outChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      if (useCompactPreview) {
+        const ch0 = int16Channels[0];
+        const ch1 = int16Channels.length > 1 ? int16Channels[1] : null;
+        for (let i = 0; i < outSamples; i++) {
+          const idx = i * step;
+          const val = ch1 ? ((ch0[idx] + ch1[idx]) >> 1) : ch0[idx];
+          view.setInt16(offset, val, true);
+          offset += 2;
+        }
+      } else {
+        for (let i = 0; i < outSamples; i++) {
+          for (let ch = 0; ch < outChannels; ch++) {
+            view.setInt16(offset, int16Channels[ch][i], true);
+            offset += 2;
+          }
+        }
+      }
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function computeWaveformPeaksFromInt16(int16Data, barCount = 110) {
+      const peaks = new Float32Array(barCount);
+      const step = Math.max(1, Math.floor(int16Data.length / barCount));
+      const stride = Math.max(1, Math.floor(step / 60));
+
+      for (let i = 0; i < barCount; i++) {
+        const start = i * step;
+        let maxAmp = 0;
+        for (let j = 0; j < step && start + j < int16Data.length; j += stride) {
+          const a = Math.abs(int16Data[start + j]) / 32768;
+          if (a > maxAmp) maxAmp = a;
+        }
+        peaks[i] = maxAmp;
+      }
+      return peaks;
+    }
+
+    function renderWaveform(progressRatio = 0) {
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = waveformCanvas.clientWidth || 340;
+      const cssH = waveformCanvas.clientHeight || 68;
+
+      if (waveformCanvas.width !== Math.floor(cssW * dpr) || waveformCanvas.height !== Math.floor(cssH * dpr)) {
+        waveformCanvas.width = Math.floor(cssW * dpr);
+        waveformCanvas.height = Math.floor(cssH * dpr);
+      }
+
+      const ctx = waveformCanvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const count = waveformPeaks.length;
+      if (!count) {
+        ctx.restore();
+        return;
+      }
+
+      const paddingX = 8;
+      const usableW = cssW - paddingX * 2;
+      const slotW = usableW / count;
+      const barW = Math.max(2, slotW * 0.58);
+      const midY = cssH / 2;
+      const maxBarH = cssH - 14;
+
+      for (let i = 0; i < count; i++) {
+        const barRatio = (i + 0.5) / count;
+        const amp = Math.max(0.08, waveformPeaks[i]);
+        const h = Math.max(4, amp * maxBarH);
+        const x = paddingX + i * slotW + (slotW - barW) / 2;
+        const y = midY - h / 2;
+
+        ctx.fillStyle = barRatio <= progressRatio ? '#DC2626' : '#E5E7EB';
+        ctx.fillRect(x, y, barW, h);
+      }
+
+      if (progressRatio > 0 && progressRatio < 1) {
+        const headX = paddingX + progressRatio * usableW;
+        ctx.fillStyle = '#B91C1C';
+        ctx.fillRect(headX - 1, 4, 2, cssH - 8);
+      }
+
+      ctx.restore();
+    }
+
+    function updatePlaybackLoop() {
+      if (!processedAudio) return;
+      const dur = processedAudio.duration || 1;
+      const cur = audioPreview.currentTime || 0;
+      const ratio = Math.min(1, Math.max(0, cur / dur));
+
+      timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      renderWaveform(ratio);
+
+      if (!audioPreview.paused && !audioPreview.ended) {
+        rafId = requestAnimationFrame(updatePlaybackLoop);
+      }
+    }
+
+    // Player controls
+    playPauseBtn.addEventListener('click', () => {
+      if (!processedAudio) return;
+      if (audioPreview.paused) {
+        audioPreview.play().catch(() => {});
+      } else {
+        audioPreview.pause();
+      }
+    });
+
+    audioPreview.addEventListener('play', () => {
+      playerShell.classList.add('is-playing');
+      playPauseBtn.innerHTML = ICON_PAUSE_SVG;
+      setPlayerStateLabel('চলছে...');
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updatePlaybackLoop);
+    });
+
+    audioPreview.addEventListener('pause', () => {
+      playerShell.classList.remove('is-playing');
+      playPauseBtn.innerHTML = ICON_PLAY_SVG;
+      setPlayerStateLabel('বিরতি');
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      updatePlaybackLoop();
+    });
+
+    audioPreview.addEventListener('ended', () => {
+      playerShell.classList.remove('is-playing');
+      playPauseBtn.innerHTML = ICON_PLAY_SVG;
+      setPlayerStateLabel('সম্পন্ন');
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      renderWaveform(1);
+    });
+
+    waveformCanvas.addEventListener('click', (e) => {
+      if (!processedAudio) return;
+      const rect = waveformCanvas.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      audioPreview.currentTime = ratio * processedAudio.duration;
+      updatePlaybackLoop();
+    });
+
+    back10Btn.addEventListener('click', () => {
+      if (!processedAudio) return;
+      audioPreview.currentTime = Math.max(0, audioPreview.currentTime - 10);
+      updatePlaybackLoop();
+    });
+
+    fwd10Btn.addEventListener('click', () => {
+      if (!processedAudio) return;
+      audioPreview.currentTime = Math.min(processedAudio.duration, audioPreview.currentTime + 10);
+      updatePlaybackLoop();
+    });
+
+    jumpEndBtn.addEventListener('click', () => {
+      if (!processedAudio) return;
+      audioPreview.currentTime = Math.max(0, processedAudio.duration - 30);
+      audioPreview.play().catch(() => {});
+    });
+
+    window.addEventListener('resize', () => {
+      if (processedAudio) {
+        const ratio = (audioPreview.currentTime || 0) / (processedAudio.duration || 1);
+        renderWaveform(ratio);
+      }
+    });
+
+    // Engine 1: Mediabunny streaming extraction (handles large MP4/MKV/MOV/WEBM on Android)
+    async function extractWithMediabunny(file, onProgress) {
+      if (typeof window.Mediabunny === 'undefined') {
+        throw new Error('MEDIABUNNY_UNAVAILABLE');
+      }
+
+      const { Input, ALL_FORMATS, BlobSource, AudioBufferSink } = window.Mediabunny;
+      const input = new Input({
+        formats: ALL_FORMATS,
+        source: new BlobSource(file)
+      });
+
+      try {
+        const audioTrack = await input.getPrimaryAudioTrack();
+        if (!audioTrack) {
+          const err = new Error('এই ভিডিও ফাইলটিতে কোনো অডিও ট্র্যাক নেই!');
+          err.noAudioTrack = true;
+          throw err;
+        }
+
+        const canDecode = await audioTrack.canDecode();
+        if (!canDecode) {
+          throw new Error('CODEC_UNSUPPORTED_BY_WEBCODECS');
+        }
+
+        const duration = await input.computeDuration();
+        const sink = new AudioBufferSink(audioTrack);
+
+        let sampleRate = await audioTrack.getSampleRate();
+        let numChannels = await audioTrack.getNumberOfChannels();
+        let chunkLists = Array.from({ length: numChannels }, () => []);
+        let totalSamples = 0;
+        let lastUiUpdate = 0;
+
+        for await (const { buffer, timestamp } of sink.buffers()) {
+          if (totalSamples === 0) {
+            sampleRate = buffer.sampleRate || sampleRate;
+            if (buffer.numberOfChannels !== numChannels) {
+              numChannels = buffer.numberOfChannels;
+              chunkLists = Array.from({ length: numChannels }, () => []);
+            }
+          }
+
+          for (let ch = 0; ch < numChannels; ch++) {
+            const chIdx = Math.min(ch, buffer.numberOfChannels - 1);
+            chunkLists[ch].push(new Float32Array(buffer.getChannelData(chIdx)));
+          }
+          totalSamples += buffer.length;
+
+          const now = performance.now();
+          if (now - lastUiUpdate > 100 && duration > 0) {
+            lastUiUpdate = now;
+            const pct = Math.min(92, Math.round((timestamp / duration) * 90));
+            onProgress(pct, 'ভিডিও থেকে অডিও ডিকোড হচ্ছে...');
+          }
+        }
+
+        if (totalSamples === 0) {
+          throw new Error('ভিডিও থেকে কোনো অডিও ডেটা পাওয়া যায়নি।');
+        }
+
+        const merged = [];
+        for (let ch = 0; ch < numChannels; ch++) {
+          const out = new Float32Array(totalSamples);
+          let offset = 0;
+          for (const chunk of chunkLists[ch]) {
+            out.set(chunk, offset);
+            offset += chunk.length;
+          }
+          chunkLists[ch] = null; // Free chunk refs immediately
+          merged.push(out);
+        }
+
+        return { channels: merged, sampleRate };
+      } finally {
+        if (typeof input.dispose === 'function') {
+          input.dispose();
+        }
+      }
+    }
+
+    // Engine 2: Web Audio API decodeAudioData fallback
+    async function extractWithWebAudioFallback(file, onProgress) {
+      onProgress(20, 'বিকল্প ডিকোডার দিয়ে ভিডিও লোড হচ্ছে...');
+      const arrayBuffer = await file.arrayBuffer();
+
+      onProgress(55, 'অডিও ট্র্যাক আলাদা করা হচ্ছে...');
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+
+      try {
+        const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+        const channels = [];
+        for (let ch = 0; ch < audioBuffer.numberOfChannels; ch++) {
+          channels.push(new Float32Array(audioBuffer.getChannelData(ch)));
+        }
+        return { channels, sampleRate: audioBuffer.sampleRate };
+      } finally {
+        if (audioCtx && audioCtx.close) {
+          audioCtx.close().catch(() => {});
+        }
+      }
+    }
+
+    function updateExtractProgress(pct, label) {
+      extractProgressFill.style.width = `${pct}%`;
+      extractProgressPercent.textContent = `${pct}%`;
+      if (label) extractProgressLabel.textContent = label;
+    }
+
+    // STEP 1 ACTION: Extract High-Quality Audio from Video
+    extractBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+
+      releasePreviousAudio();
+      extractBtn.disabled = true;
+      exportBtn.disabled = true;
+      clearStatus(exportStatus);
+      extractProgressWrap.classList.add('active');
+      updateExtractProgress(5, 'ভিডিও বিশ্লেষণ করা হচ্ছে...');
+      setStatus(extractStatus, 'ভিডিও থেকে অডিও আলাদা করা হচ্ছে... অনুগ্রহ করে অপেক্ষা করুন।', 'info');
+
+      try {
+        let extracted;
+        try {
+          extracted = await extractWithMediabunny(selectedFile, updateExtractProgress);
+        } catch (primaryErr) {
+          if (primaryErr.noAudioTrack) {
+            throw primaryErr;
+          }
+          console.warn('Mediabunny fallback triggered:', primaryErr.message);
+          extracted = await extractWithWebAudioFallback(selectedFile, updateExtractProgress);
+        }
+
+        updateExtractProgress(94, 'হাই-কোয়ালিটি অডিও অপ্টিমাইজ হচ্ছে...');
+        await new Promise((r) => setTimeout(r, 20));
+
+        // 1. Mix channels (Preserve Stereo by default, or Mono if toggle turned off)
+        let working = mixToTargetChannels(extracted.channels, stereoCheck.checked);
+        extracted.channels = null;
+
+        // 2. Keep native 48kHz / 44.1kHz whenever possible (zero resampling loss)
+        const targetRate = pickBestMp3SampleRate(extracted.sampleRate);
+        if (extracted.sampleRate !== targetRate) {
+          working = await resampleChannels(working, extracted.sampleRate, targetRate);
+        }
+
+        // 3. Clean DC offset, optional -1 dB peak normalize, and pack directly to Int16
+        const int16Channels = cleanNormalizeAndPackInt16(working, normalizeCheck.checked);
+        working = null;
+
+        const duration = int16Channels[0].length / targetRate;
+        processedAudio = {
+          channels: int16Channels,
+          sampleRate: targetRate,
+          duration
+        };
+
+        updateExtractProgress(98, 'প্রিভিউ প্লেয়ার তৈরি হচ্ছে...');
+        await new Promise((r) => setTimeout(r, 15));
+
+        const previewBlob = buildPreviewWavBlobFromInt16(int16Channels, targetRate);
+        previewObjectUrl = URL.createObjectURL(previewBlob);
+        audioPreview.src = previewObjectUrl;
+
+        waveformPeaks = computeWaveformPeaksFromInt16(int16Channels[0], 110);
+        statDuration.textContent = formatTime(duration);
+        statRate.textContent = `${formatRateLabel(targetRate)} ${int16Channels.length === 1 ? 'Mono' : 'Stereo'}`;
+        statQuality.textContent = targetRate === 48000 ? '48k Studio HD' : 'Studio HD';
+        timeReadout.textContent = `00:00 / ${formatTime(duration)}`;
+
+        updateFormatPill();
+        updateExtractProgress(100, 'সম্পন্ন!');
+
+        previewSection.classList.add('active');
+        requestAnimationFrame(() => renderWaveform(0));
+        exportBtn.disabled = false;
+
+        setStatus(
+          extractStatus,
+          `সফল! ${formatTime(duration)} দৈর্ঘ্যের হাই-কোয়ালিটি অডিও আলাদা হয়েছে। নিচে প্রিভিউ শুনে ৩২০ kbps MP3 এক্সপোর্ট করুন।`,
+          'success'
+        );
+      } catch (err) {
+        console.error(err);
+        extractProgressWrap.classList.remove('active');
+        setStatus(
+          extractStatus,
+          `সমস্যা হয়েছে: ${err.message || 'এই ভিডিও ফাইলটির অডিও কোডেক ব্রাউজারে সাপোর্ট করছে না।'}`,
+          'error'
+        );
+      } finally {
+        extractBtn.disabled = false;
+      }
+    });
+
+    // STEP 3 ACTION: Export High-Quality MP3
+    exportBtn.addEventListener('click', async () => {
+      if (!processedAudio) return;
+
+      if (typeof window.lamejs === 'undefined') {
+        setStatus(exportStatus, 'MP3 এনকোডার লোড হয়নি। ইন্টারনেট কানেকশন চেক করে পেজ রিলোড দিন।', 'error');
+        return;
+      }
+
+      exportBtn.disabled = true;
+      extractBtn.disabled = true;
+      clearStatus(exportStatus);
+      exportProgressWrap.classList.add('active');
+      exportProgressFill.style.width = '0%';
+      exportProgressPercent.textContent = '0%';
+      exportProgressLabel.textContent = 'হাই-কোয়ালিটি MP3 এনকোডিং চলছে...';
+
+      try {
+        const { channels, sampleRate } = processedAudio;
+        const numChannels = channels.length;
+        const kbps = parseInt(bitrateSelect.value, 10) || 320;
+        const totalSamples = channels[0].length;
+
+        const mp3encoder = new lamejs.Mp3Encoder(numChannels, sampleRate, kbps);
+        const mp3Chunks = [];
+        const CHUNK_SIZE = 1152 * 40;
+
+        for (let i = 0; i < totalSamples; i += CHUNK_SIZE) {
+          const end = Math.min(totalSamples, i + CHUNK_SIZE);
+          const leftSub = channels[0].subarray(i, end);
+
+          let mp3buf;
+          if (numChannels === 1) {
+            mp3buf = mp3encoder.encodeBuffer(leftSub);
+          } else {
+            const rightSub = channels[1].subarray(i, end);
+            mp3buf = mp3encoder.encodeBuffer(leftSub, rightSub);
+          }
+
+          if (mp3buf.length > 0) {
+            mp3Chunks.push(mp3buf);
+          }
+
+          const pct = Math.min(99, Math.round((end / totalSamples) * 100));
+          exportProgressFill.style.width = `${pct}%`;
+          exportProgressPercent.textContent = `${pct}%`;
+
+          // Yield to UI thread so Android stays smooth & responsive
+          await new Promise((r) => setTimeout(r, 0));
+        }
+
+        const endBuf = mp3encoder.flush();
+        if (endBuf.length > 0) {
+          mp3Chunks.push(endBuf);
+        }
+
+        exportProgressFill.style.width = '100%';
+        exportProgressPercent.textContent = '100%';
+        exportProgressLabel.textContent = 'সম্পন্ন! ডাউনলোড হচ্ছে...';
+
+        const mp3Blob = new Blob(mp3Chunks, { type: 'audio/mpeg' });
+        const downloadUrl = URL.createObjectURL(mp3Blob);
+        const fileName = sanitizeFilename(audioNameInput.value);
+
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 15000);
+
+        const finalMB = (mp3Blob.size / (1024 * 1024)).toFixed(2);
+        setStatus(
+          exportStatus,
+          `ডাউনলোড সম্পন্ন! <strong>${fileName}</strong> (${finalMB} MB • ${kbps} kbps ${formatRateLabel(sampleRate)})`,
+          'success'
+        );
+      } catch (err) {
+        console.error(err);
+        setStatus(exportStatus, `MP3 এক্সপোর্টে সমস্যা হয়েছে: ${err.message}`, 'error');
+      } finally {
+        exportBtn.disabled = false;
+        extractBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
