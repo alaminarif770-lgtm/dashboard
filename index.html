@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Studio Dashboard • Creator Hub</title>
+  <style>
+    :root {
+      --primary: #DC2626;
+      --secondary: #B91C1C;
+      --bg: #F8F9FC;
+      --card: #FFFFFF;
+      --soft-accent: #FFF1F2;
+      --soft-accent-border: #FECDD3;
+      --border: #E5E7EB;
+      --text: #111827;
+      --text-secondary: #6B7280;
+      --success: #16A34A;
+      --success-bg: #F0FDF4;
+      --success-border: #BBF7D0;
+      --shadow-card: 0 8px 28px rgba(17, 24, 39, 0.05), 0 1px 4px rgba(17, 24, 39, 0.03);
+      --shadow-red: 0 8px 20px rgba(220, 38, 38, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 18px 12px 54px;
+    }
+
+    /* Decorative Studio Curves */
+    .bg-wave-top {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 220px;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .bg-wave-bottom {
+      position: fixed;
+      bottom: 0; left: 0; width: 100%; height: 110px;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+
+    .dashboard-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ================= HEADER ================= */
+    .studio-header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(254, 205, 211, 0.85);
+      border-radius: 22px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .hub-visual-box {
+      width: 88px;
+      height: 82px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hub-visual-box svg { width: 100%; height: 100%; display: block; }
+
+    .studio-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--soft-accent);
+      border: 1px solid var(--soft-accent-border);
+      color: var(--secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+    }
+
+    .header-title {
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.4px;
+      margin-bottom: 4px;
+    }
+    .header-title .highlight { color: var(--primary); }
+    .header-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      font-weight: 500;
+    }
+
+    .clock-card {
+      background: linear-gradient(135deg, #FFF5F6 0%, #FFF1F2 100%);
+      border: 1px solid var(--soft-accent-border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      text-align: right;
+      min-width: 175px;
+    }
+    .clock-greeting {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 2px;
+    }
+    .clock-time {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .clock-date {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* ================= TOOLBAR ================= */
+    .toolbar-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #F9FAFB;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    }
+    .search-box input:focus {
+      background: #FFFFFF;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 12px;
+      background: #FFFBFB;
+      border: 1px solid var(--soft-accent-border);
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch { position: relative; width: 38px; height: 21px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #D1D5DB; border-radius: 999px; transition: 0.2s; }
+    .slider::before {
+      content: ""; position: absolute; width: 15px; height: 15px; left: 3px; top: 3px;
+      border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.22); transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider::before { transform: translateX(17px); }
+
+    /* ================= SECTION HEADINGS ================= */
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 14px 5px 8px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+    }
+    .section-pill .dot {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: #FFFFFF; color: var(--primary);
+      font-size: 11px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .count-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--secondary);
+      background: var(--soft-accent);
+      border: 1px solid var(--soft-accent-border);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    /* ================= TOOLS GRID ================= */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .tool-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tool-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #EF4444, var(--secondary));
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    @media (hover: hover) {
+      .tool-card:hover {
+        transform: translateY(-3px);
+        border-color: #FCA5A5;
+        box-shadow: 0 14px 32px rgba(220, 38, 38, 0.09);
+      }
+      .tool-card:hover::before { opacity: 1; }
+    }
+    .tool-card:active { transform: scale(0.99); }
+
+    .tool-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tool-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      background: var(--soft-accent);
+      border: 1px solid var(--soft-accent-border);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tool-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #F3F4F6;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tool-tag.hot {
+      background: var(--soft-accent);
+      color: var(--secondary);
+      border-color: var(--soft-accent-border);
+    }
+    .tool-tag.ok {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .tool-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 5px;
+      line-height: 1.25;
+    }
+
+    .tool-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .tool-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid #F3F4F6;
+    }
+
+    .tool-file {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: #F9FAFB;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 190px;
+    }
+
+    .launch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #EF4444 0%, var(--primary) 55%, var(--secondary) 100%);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+      white-space: nowrap;
+    }
+
+    /* ================= BOTTOM WIDGETS (NOTES + LINKS) ================= */
+    .widgets-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    textarea.scratchpad {
+      width: 100%;
+      min-height: 145px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #FFFBFB;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    textarea.scratchpad:focus {
+      background: #FFFFFF;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+
+    .note-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .quick-links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .quick-link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: #FAFAFA;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .quick-link-item a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .quick-link-item a:hover { color: var(--primary); }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-sm.red {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .add-link-row {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr auto;
+      gap: 6px;
+    }
+    .add-link-row input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .add-link-row input:focus { border-color: var(--primary); }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--card);
+      border: 1px dashed #FCA5A5;
+      border-radius: 18px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+    }
+
+    footer.hub-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding-top: 4px;
+    }
+
+    /* ================= MOBILE RESPONSIVE ================= */
+    @media (max-width: 680px) {
+      body { padding: 12px 10px 30px; }
+      .studio-header { flex-direction: column; align-items: stretch; padding: 16px; gap: 12px; }
+      .header-left { flex-direction: column; text-align: center; gap: 10px; }
+      .clock-card { text-align: center; width: 100%; }
+      .header-title { font-size: 22px; }
+      .tools-grid, .widgets-grid { grid-template-columns: 1fr; }
+      .add-link-row { grid-template-columns: 1fr; }
+      input, textarea { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Decorative Studio Curves -->
+  <svg class="bg-wave-top" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#DC2626" fill-opacity="0.06" d="M0,0 L1440,0 L1440,120 C1220,195 960,40 620,115 C320,180 140,95 0,145 Z"></path>
+    <path fill="#DC2626" fill-opacity="0.04" d="M0,0 L1440,0 L1440,85 C1150,155 820,25 480,95 C230,145 90,65 0,105 Z"></path>
+  </svg>
+  <svg class="bg-wave-bottom" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#DC2626" fill-opacity="0.07" d="M0,110 L1440,110 L1440,35 C1140,95 820,10 470,65 C220,105 90,50 0,75 Z"></path>
+  </svg>
+
+  <main class="dashboard-wrapper">
+    <!-- HEADER -->
+    <header class="studio-header">
+      <div class="header-left">
+        <div class="hub-visual-box" aria-hidden="true">
+          <svg viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#EF4444" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#DC2626" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="tileRed" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#EF4444"/>
+                <stop offset="100%" stop-color="#B91C1C"/>
+              </linearGradient>
+            </defs>
+            <circle cx="55" cy="50" r="46" fill="url(#hubGlow)"/>
+            <rect x="18" y="16" width="32" height="32" rx="9" fill="url(#tileRed)"/>
+            <rect x="58" y="16" width="32" height="32" rx="9" fill="#1F2937"/>
+            <rect x="18" y="54" width="32" height="32" rx="9" fill="#1F2937"/>
+            <rect x="58" y="54" width="32" height="32" rx="9" fill="#FFF1F2" stroke="#DC2626" stroke-width="2.5"/>
+            <path d="M29 32h10M34 27v10" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M68 35v-6m6 6v-9m6 9v-4" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
+            <polygon points="30,64 41,70 30,76" fill="#FFFFFF"/>
+            <path d="M67 70h14M74 63l7 7-7 7" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div>
+          <div class="studio-badge">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span>Personal Creator Hub • Private Suite</span>
+          </div>
+          <h1 class="header-title"><span class="highlight">Studio</span> Control Dashboard</h1>
+          <p class="header-subtitle">আপনার সব ব্যক্তিগত অডিও, ভিডিও ও ইউটিলিটি টুল এক জায়গা থেকে চালান</p>
+        </div>
+      </div>
+
+      <div class="clock-card">
+        <div class="clock-greeting" id="clockGreeting">স্বাগতম!</div>
+        <div class="clock-time" id="clockTime">--:--</div>
+        <div class="clock-date" id="clockDate">লোড হচ্ছে...</div>
+      </div>
+    </header>
+
+    <!-- SEARCH & CONTROLS -->
+    <section class="toolbar-card">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="toolSearch" placeholder="টুল খুঁজুন (যেমন: voice, mp3, glitch, email)..." />
+      </div>
+
+      <div class="toolbar-right">
+        <label class="toggle-pill" title="চালু থাকলে প্রতিটি টুল নতুন ব্রাউজার ট্যাবে খুলবে">
+          <span>নতুন ট্যাবে খুলুন</span>
+          <div class="switch">
+            <input type="checkbox" id="newTabToggle" />
+            <span class="slider"></span>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <!-- TOOLS SECTION -->
+    <section>
+      <div class="section-bar">
+        <div class="section-pill">
+          <span class="dot">4</span>
+          <span>আপনার স্টুডিও টুলসমূহ</span>
+        </div>
+        <span class="count-badge" id="voiceDbCount">Voice Studio DB: চেক হচ্ছে...</span>
+      </div>
+
+      <div class="tools-grid" id="toolsGrid"></div>
+    </section>
+
+    <!-- PERSONAL SCRATCHPAD & QUICK BOOKMARKS -->
+    <section class="widgets-grid">
+      <div class="card">
+        <div class="section-bar" style="margin-bottom:10px;">
+          <strong style="font-size:15px;">📝 ব্যক্তিগত নোটপ্যাড (Scratchpad)</strong>
+          <button type="button" class="btn-sm" id="clearNoteBtn">মুছুন</button>
+        </div>
+        <textarea class="scratchpad" id="scratchpad" placeholder="এখানে গল্পের আইডিয়া, ভয়েস স্টাইল প্রম্পট বা কাজের লিস্ট লিখে রাখতে পারেন... (অটো সেভ হবে)"></textarea>
+        <div class="note-meta">
+          <span id="noteStatus">ব্রাউজারে অটো-সেভড থাকে</span>
+          <span id="noteChars">0 অক্ষর</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-bar" style="margin-bottom:10px;">
+          <strong style="font-size:15px;">🔗 কুইক শর্টকাট লিংক</strong>
+          <span style="font-size:11.5px; color:var(--text-secondary);">কাস্টম বুকমার্ক</span>
+        </div>
+        <div class="quick-links-list" id="quickLinksList"></div>
+        <div class="add-link-row">
+          <input type="text" id="linkNameInput" placeholder="নাম (যেমন: R2)" />
+          <input type="url" id="linkUrlInput" placeholder="https://..." />
+          <button type="button" class="btn-sm red" id="addLinkBtn">+ যোগ</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="hub-footer">
+      Personal Dashboard • সব প্রসেসিং আপনার নিজের ব্রাউজারে চলে
+    </footer>
+  </main>
+
+  <script>
+    const TOOLS = [
+      {
+        id: "voice-studio",
+        title: "AI Voice Story Studio",
+        badge: "AI TTS + R2 Vault",
+        badgeClass: "hot",
+        desc: "গল্পের স্ক্রিপ্ট (.JSON / .TXT) আপলোড, মাল্টি-কী অটো-সুইচ, R2 ক্লাউড ব্যাকআপ এবং কমপ্লিট MP3 এক্সপোর্ট।",
+        href: "voice-studio.html",
+        fileLabel: "voice-studio.html",
+        keywords: "ai voice story studio tts gemini r2 mp3 script json",
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`
+      },
+      {
+        id: "glitch-fixer",
+        title: "AI Voice Glitch Fixer",
+        badge: "Audio Repair",
+        badgeClass: "ok",
+        desc: "লম্বা AI ভয়েসের শেষের গ্লিচ ও ব্রোকেন WAV হেডার ফিক্স করে -1 dB নর্মালাইজসহ ফ্রেশ MP3 এক্সপোর্ট।",
+        href: "ai-voice-glitch%20fixer.html",
+        fileLabel: "ai-voice-glitch fixer.html",
+        keywords: "ai voice glitch fixer repair wav normalize mono mp3 audio",
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`
+      },
+      {
+        id: "video-to-mp3",
+        title: "Video to MP3 Extractor",
+        badge: "Up to 320 kbps",
+        badgeClass: "hot",
+        desc: "MP4, MKV, MOV, WEBM সহ যেকোনো ভিডিও থেকে সর্বোচ্চ ৩২০ kbps স্টুডিও কোয়ালিটির অডিও MP3 আলাদা করুন।",
+        href: "video-to-mp3.html",
+        fileLabel: "video-to-mp3.html",
+        keywords: "video to mp3 extractor audio 320 kbps mp4 mkv mov stereo",
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>`
+      },
+      {
+        id: "gmail-alias",
+        title: "Gmail Demo & Alias Generator",
+        badge: "Utility Tool",
+        badgeClass: "",
+        desc: "মূল Gmail থেকে একবারেই আনলিমিটেড ডট (.) ও প্লাস (+) ডেমো ইমেইল তৈরি করুন, সব OTP মূল ইনবক্সেই আসবে।",
+        href: "balk-emails.html",
+        fileLabel: "balk-emails.html",
+        keywords: "gmail demo alias generator bulk email dot plus otp",
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`
+      }
+    ];
+
+    const DEFAULT_LINKS = [
+      { name: "Cloudflare Dashboard", url: "https://dash.cloudflare.com" },
+      { name: "Google AI Studio", url: "https://aistudio.google.com" },
+      { name: "GitHub Repository", url: "https://github.com/alaminarif770-lgtm/dashboard" }
+    ];
+
+    const $ = id => document.getElementById(id);
+
+    // Clock & Greeting
+    function updateClock() {
+      const now = new Date();
+      const hr = now.getHours();
+      let greet = "শুভ সকাল!";
+      if (hr >= 12 && hr < 16) greet = "শুভ দুপুর!";
+      else if (hr >= 16 && hr < 19) greet = "শুভ বিকাল!";
+      else if (hr >= 19 || hr < 5) greet = "শুভ রাত্রি!";
+
+      $("clockGreeting").textContent = greet;
+      $("clockTime").textContent = now.toLocaleTimeString("en-US", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+      });
+      $("clockDate").textContent = now.toLocaleDateString("bn-BD", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // New Tab Preference
+    const newTabToggle = $("newTabToggle");
+    try {
+      newTabToggle.checked = localStorage.getItem("hub_new_tab") === "true";
+    } catch {}
+    newTabToggle.addEventListener("change", () => {
+      try { localStorage.setItem("hub_new_tab", newTabToggle.checked ? "true" : "false"); } catch {}
+      renderTools($("toolSearch").value);
+    });
+
+    // Render Tools
+    function renderTools(query = "") {
+      const q = query.trim().toLowerCase();
+      const grid = $("toolsGrid");
+      const openNew = newTabToggle.checked;
+      const filtered = TOOLS.filter(t => !q || `${t.title} ${t.desc} ${t.keywords} ${t.fileLabel}`.toLowerCase().includes(q));
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state">"${query}" নামে কোনো টুল পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(t => `
+        <a class="tool-card" href="${t.href}" ${openNew ? 'target="_blank" rel="noopener"' : ''}>
+          <div>
+            <div class="tool-top">
+              <div class="tool-icon">${t.icon}</div>
+              <span class="tool-tag ${t.badgeClass}">${t.badge}</span>
+            </div>
+            <h2 class="tool-title" style="margin-top:12px;">${t.title}</h2>
+            <p class="tool-desc">${t.desc}</p>
+          </div>
+          <div class="tool-footer">
+            <span class="tool-file" title="${t.fileLabel}">${t.fileLabel}</span>
+            <span class="launch-btn">ওপেন করুন ${openNew ? '↗' : '→'}</span>
+          </div>
+        </a>
+      `).join("");
+    }
+
+    $("toolSearch").addEventListener("input", e => renderTools(e.target.value));
+    renderTools();
+
+    // Check Saved Voice Projects Count in IndexedDB (same origin)
+    function checkVoiceProjectsCount() {
+      const badge = $("voiceDbCount");
+      try {
+        const req = indexedDB.open("VoiceStoryStudioDB", 2);
+        req.onupgradeneeded = e => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains("projects")) d.createObjectStore("projects", { keyPath: "id" });
+          if (!d.objectStoreNames.contains("cache")) d.createObjectStore("cache", { keyPath: "key" });
+        };
+        req.onsuccess = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("projects")) {
+            badge.textContent = "Saved Stories: 0টি";
+            return;
+          }
+          const tx = db.transaction("projects", "readonly");
+          const countReq = tx.objectStore("projects").count();
+          countReq.onsuccess = () => {
+            badge.textContent = `Saved Stories: ${countReq.result}টি`;
+          };
+          countReq.onerror = () => { badge.textContent = "4টি টুল প্রস্তুত"; };
+        };
+        req.onerror = () => { badge.textContent = "4টি টুল প্রস্তুত"; };
+      } catch {
+        badge.textContent = "4টি টুল প্রস্তুত";
+      }
+    }
+    checkVoiceProjectsCount();
+
+    // Scratchpad
+    const scratchpad = $("scratchpad");
+    function updateNoteMeta() {
+      $("noteChars").textContent = `${scratchpad.value.length} অক্ষর`;
+    }
+    try {
+      scratchpad.value = localStorage.getItem("hub_scratchpad") || "";
+    } catch {}
+    updateNoteMeta();
+
+    scratchpad.addEventListener("input", () => {
+      updateNoteMeta();
+      try { localStorage.setItem("hub_scratchpad", scratchpad.value); } catch {}
+      $("noteStatus").textContent = "সেভ হয়েছে ✓";
+    });
+    $("clearNoteBtn").addEventListener("click", () => {
+      if (!scratchpad.value || confirm("নোটপ্যাডের সব লেখা মুছে ফেলতে চান?")) {
+        scratchpad.value = "";
+        try { localStorage.setItem("hub_scratchpad", ""); } catch {}
+        updateNoteMeta();
+      }
+    });
+
+    // Quick Links
+    let quickLinks = [...DEFAULT_LINKS];
+    try {
+      const saved = localStorage.getItem("hub_quick_links");
+      if (saved) quickLinks = JSON.parse(saved);
+    } catch {}
+
+    function saveLinks() {
+      try { localStorage.setItem("hub_quick_links", JSON.stringify(quickLinks)); } catch {}
+    }
+
+    function renderQuickLinks() {
+      const list = $("quickLinksList");
+      if (!quickLinks.length) {
+        list.innerHTML = `<div style="font-size:12px; color:var(--text-secondary); padding:8px; text-align:center;">কোনো শর্টকাট নেই</div>`;
+        return;
+      }
+      list.innerHTML = "";
+      quickLinks.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "quick-link-item";
+
+        const a = document.createElement("a");
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = `↗ ${item.name}`;
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn-sm";
+        del.textContent = "✕";
+        del.style.padding = "3px 8px";
+        del.onclick = () => {
+          quickLinks.splice(idx, 1);
+          saveLinks();
+          renderQuickLinks();
+        };
+
+        row.appendChild(a);
+        row.appendChild(del);
+        list.appendChild(row);
+      });
+    }
+    renderQuickLinks();
+
+    $("addLinkBtn").addEventListener("click", () => {
+      const name = $("linkNameInput").value.trim();
+      let url = $("linkUrlInput").value.trim();
+      if (!name || !url) return alert("লিংকের নাম এবং URL দুইটাই লিখুন!");
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+      quickLinks.push({ name, url });
+      saveLinks();
+      renderQuickLinks();
+      $("linkNameInput").value = "";
+      $("linkUrlInput").value = "";
+    });
+  </script>
+</body>
+</html>
