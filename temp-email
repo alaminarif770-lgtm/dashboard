@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Temp Email Studio • White & Red</title>
+
+  <!-- QRCodeJS (Primary + Fallback CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+          onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';"></script>
+
+  <style>
+    :root {
+      --primary: #DC2626;
+      --secondary: #B91C1C;
+      --bg: #F8F9FC;
+      --card: #FFFFFF;
+      --soft-accent: #FFF1F2;
+      --soft-accent-border: #FECDD3;
+      --border: #E5E7EB;
+      --text: #111827;
+      --text-secondary: #6B7280;
+      --success: #16A34A;
+      --success-bg: #F0FDF4;
+      --success-border: #BBF7D0;
+      --warning: #D97706;
+      --shadow-card: 0 8px 26px rgba(17, 24, 39, 0.05), 0 1px 4px rgba(17, 24, 39, 0.03);
+      --shadow-red: 0 8px 20px rgba(220, 38, 38, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 14px 12px 36px;
+    }
+
+    .bg-wave-top {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 200px;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .bg-wave-bottom {
+      position: fixed;
+      bottom: 0; left: 0; width: 100%; height: 100px;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+
+    .studio-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ================= HEADER ================= */
+    .studio-header {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(254, 205, 211, 0.9);
+      border-radius: 20px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mail-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #EF4444, #B91C1C);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-red);
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.3px;
+    }
+    .header-title .highlight { color: var(--primary); }
+
+    .header-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .server-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--soft-accent);
+      border: 1px solid var(--soft-accent-border);
+      color: var(--secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ================= MAIN EMAIL CARD ================= */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .email-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .email-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.2px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--soft-accent);
+      border: 1px solid var(--soft-accent-border);
+      color: var(--secondary);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: pulseDot 1.5s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    .email-box {
+      position: relative;
+      background: linear-gradient(135deg, #FFF5F6 0%, #FFF1F2 100%);
+      border: 1.5px solid #FECDD3;
+      border-radius: 16px;
+      padding: 15px 44px 15px 16px;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .email-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text);
+      text-align: center;
+      word-break: break-all;
+    }
+
+    .spinner-wrap {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--primary);
+      display: none;
+    }
+    .spinner-wrap.show { display: flex; }
+
+    .spin-svg {
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* 2x2 Action Buttons */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.14s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-red {
+      background: linear-gradient(135deg, #EF4444 0%, var(--primary) 55%, var(--secondary) 100%);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-red);
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover:not(:disabled) {
+      border-color: #FCA5A5;
+      background: #FFFBFB;
+    }
+
+    .btn-soft {
+      background: var(--soft-accent);
+      border: 1.5px solid var(--soft-accent-border);
+      color: var(--secondary);
+    }
+    .btn-soft:hover:not(:disabled) {
+      background: #FFE4E6;
+    }
+
+    .btn-danger-outline {
+      background: #FEF2F2;
+      border: 1.5px solid #FCA5A5;
+      color: var(--secondary);
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Timer Bar */
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #FFFBFB;
+      border: 1px solid var(--soft-accent-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .timer-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-text.low { color: var(--warning); }
+
+    .extend-btn {
+      border: 1px solid var(--soft-accent-border);
+      background: #FFFFFF;
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .extend-btn:hover { background: var(--soft-accent); }
+
+    .error-diag {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: #FEF2F2;
+      border: 1px solid #FCA5A5;
+      color: var(--secondary);
+      font-size: 12.5px;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+    .error-diag.show { display: block; }
+
+    /* ================= INBOX CARD ================= */
+    .inbox-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inbox-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inbox-badge {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .inbox-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auto-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--success);
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .refresh-mini-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .refresh-mini-btn:hover {
+      border-color: #FCA5A5;
+      color: var(--primary);
+    }
+    .refresh-mini-btn.spinning svg {
+      animation: spin 0.7s linear infinite;
+    }
+
+    .inbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .empty-inbox {
+      text-align: center;
+      padding: 28px 14px;
+      border: 1.5px dashed #FECDD3;
+      background: #FFFBFB;
+      border-radius: 16px;
+    }
+
+    .waiting-ring {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-spinner {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid #FFE4E6;
+      border-top-color: var(--primary);
+      animation: spin 1.4s linear infinite;
+    }
+
+    .ring-mail-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--soft-accent);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-inbox p {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .email-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      background: #FFFBFB;
+      border: 1px solid var(--soft-accent-border);
+      border-radius: 15px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .email-item:hover { border-color: var(--primary); background: var(--soft-accent); }
+    .email-item:active { transform: scale(0.985); }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #EF4444, #B91C1C);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .email-item-body { flex: 1; min-width: 0; }
+    .email-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .email-from {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .email-time {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .email-subject {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .email-preview {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= SLIDE-IN EMAIL DETAILS SCREEN ================= */
+    .details-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+      padding: 14px 12px 18px;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .details-screen.open { display: flex; }
+    .details-screen.visible { transform: translateX(0); }
+
+    .details-inner {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 12px;
+    }
+
+    .details-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .back-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-card);
+    }
+    .back-btn:hover { border-color: #FCA5A5; color: var(--primary); }
+
+    .details-content {
+      flex: 1;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .details-sender-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .details-subject {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+    .details-from {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      word-break: break-all;
+    }
+    .details-date {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .otp-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      border-radius: 13px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .otp-banner.show { display: flex; }
+    .otp-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: #166534;
+      letter-spacing: 1.5px;
+    }
+
+    .email-iframe {
+      width: 100%;
+      min-height: 300px;
+      border: 1px solid #F3F4F6;
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+
+    /* ================= QR CODE MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(17, 24, 39, 0.55);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #FFFFFF;
+      border: 1px solid var(--soft-accent-border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .qr-box {
+      display: flex;
+      justify-content: center;
+      padding: 14px;
+      background: #FFFBFB;
+      border: 1px solid var(--soft-accent-border);
+      border-radius: 16px;
+      margin: 14px 0 12px;
+    }
+
+    /* ================= TOAST ================= */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #111827;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      border-left: 4px solid var(--primary);
+      animation: fadeUp 0.2s ease-out;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.warning { border-left-color: var(--warning); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      .studio-header { padding: 12px 14px; }
+      .header-title { font-size: 18px; }
+      .card { padding: 15px; }
+      .email-text { font-size: 14px; }
+      .btn { padding: 11px 10px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="bg-wave-top" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#DC2626" fill-opacity="0.06" d="M0,0 L1440,0 L1440,115 C1220,185 960,35 620,105 C320,165 140,85 0,135 Z"></path>
+  </svg>
+  <svg class="bg-wave-bottom" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#DC2626" fill-opacity="0.07" d="M0,100 L1440,100 L1440,30 C1140,85 820,10 470,60 C220,95 90,45 0,70 Z"></path>
+  </svg>
+
+  <!-- HOME SCREEN -->
+  <main class="studio-wrapper" id="homeScreen">
+    <header class="studio-header">
+      <div class="header-left">
+        <div class="mail-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="header-title"><span class="highlight">Temp</span> Email</h1>
+          <div class="header-sub">Instant Disposable Inbox • White &amp; Red</div>
+        </div>
+      </div>
+
+      <select class="server-select" id="serverSelect" aria-label="Server">
+        <option value="auto">⚡ Auto (4 Servers)</option>
+        <option value="tempmail.lol">Server: TempMail.lol</option>
+        <option value="guerrilla">Server: Guerrilla</option>
+        <option value="mail.tm">Server: Mail.tm</option>
+        <option value="mail.gw">Server: Mail.gw</option>
+      </select>
+    </header>
+
+    <!-- EMAIL & ACTIONS CARD -->
+    <section class="card">
+      <div class="email-top-row">
+        <div class="email-label">Your Temporary Email Address</div>
+        <div class="live-pill">
+          <span class="live-dot"></span>
+          <span id="serverBadge">Connecting...</span>
+        </div>
+      </div>
+
+      <div class="email-box">
+        <div class="email-text" id="currentEmail">Loading...</div>
+        <div class="spinner-wrap show" id="loadingSpinner">
+          <svg class="spin-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="actions-grid">
+        <button type="button" class="btn btn-red" id="changeMailBtn" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+          <span id="changeBtnText">Change</span>
+        </button>
+
+        <button type="button" class="btn btn-outline" id="copyBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span id="copyBtnText">Copy</span>
+        </button>
+
+        <button type="button" class="btn btn-soft" id="qrCodeBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"/>
+            <rect x="14" y="3" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/>
+            <path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 21h2"/>
+          </svg>
+          <span>QR Code</span>
+        </button>
+
+        <button type="button" class="btn btn-danger-outline" id="deleteMailBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+          <span>Delete Mail</span>
+        </button>
+      </div>
+
+      <div class="timer-bar">
+        <div class="timer-text" id="timerWrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>Expired in: <strong id="timerEl">10m 00s</strong></span>
+        </div>
+        <button type="button" class="extend-btn" id="extendBtn">+5m Extend</button>
+      </div>
+
+      <div class="error-diag" id="errorDiag"></div>
+    </section>
+
+    <!-- INBOX CARD -->
+    <section class="card">
+      <div class="inbox-header">
+        <div class="inbox-title-wrap">
+          <h2 style="font-size:18px; font-weight:800;">Inbox</h2>
+          <span class="inbox-badge" id="inboxCount">0</span>
+        </div>
+        <div class="inbox-right-controls">
+          <span class="auto-sync-pill" id="autoSyncBadge">● Auto 4s</span>
+          <button type="button" class="refresh-mini-btn" id="refreshBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="inbox-list" id="inbox">
+        <div class="empty-inbox" id="emptyInboxState">
+          <div class="waiting-ring">
+            <div class="ring-spinner"></div>
+            <div class="ring-mail-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+            </div>
+          </div>
+          <p>Waiting for New Email...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SLIDE-IN EMAIL DETAILS SCREEN -->
+  <section class="details-screen" id="emailDetails">
+    <div class="details-inner">
+      <div class="details-topbar">
+        <button type="button" class="back-btn" id="backBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+          <span>Back</span>
+        </button>
+
+        <button type="button" class="btn btn-danger-outline" id="deleteMessageBtn" style="padding:9px 14px; font-size:13px;">
+          🗑️ Delete Message
+        </button>
+      </div>
+
+      <div class="details-content">
+        <div class="details-sender-row">
+          <div class="avatar-circle" id="senderAvatar">U</div>
+          <div style="flex:1; min-width:0;">
+            <div class="details-subject" id="emailSubject">Email Subject</div>
+            <div class="details-from" id="emailFrom">sender@example.com</div>
+            <div class="details-date" id="emailDate">Date</div>
+          </div>
+        </div>
+
+        <div class="otp-banner" id="otpBanner">
+          <div>
+            <div style="font-size:11px; font-weight:700; color:#166534;">🔑 Detected Verification Code / OTP:</div>
+            <div class="otp-code" id="otpCodeText">------</div>
+          </div>
+          <button type="button" class="btn btn-red" id="copyOtpBtn" style="padding:7px 14px; font-size:12px;">📋 Copy OTP</button>
+        </div>
+
+        <iframe id="emailFrame" class="email-iframe" sandbox="allow-popups allow-popups-to-escape-sandbox" title="Email Body"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- QR CODE MODAL -->
+  <div class="modal-backdrop" id="qrCodeModal">
+    <div class="modal-card">
+      <h2 style="font-size:18px; font-weight:800; color:var(--text);">Scan Email Address</h2>
+      <div class="qr-box" id="qrCode"></div>
+      <p id="qrEmailDisplay" style="font-size:12.5px; font-weight:700; color:var(--text-secondary); word-break:break-all; margin-bottom:6px;"></p>
+      <p id="qrExpireTimeDisplay" style="font-size:13px; font-weight:800; color:var(--primary); margin-bottom:14px;">Expires in: 10m 00s</p>
+      <button type="button" class="btn btn-red" id="closeQrModalBtn" style="width:100%;">Close</button>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const PROVIDERS = ["tempmail.lol", "guerrilla", "mail.tm", "mail.gw"];
+    const MAILTM_FALLBACK_DOMAINS = ["mvrht.com", "laste.email", "wuesf.com", "gexu.me", "mail.tm"];
+    const INITIAL_SECONDS = 600;
+    const AUTO_REFRESH_SEC = 4;
+
+    let session = null;
+    let emails = [];
+    let currentViewingId = null;
+    let timerSeconds = INITIAL_SECONDS;
+    let autoRefreshCountdown = AUTO_REFRESH_SEC;
+    let isFetchingInbox = false;
+    let timerInterval = null;
+    let inboxRefreshInterval = null;
+    let changeCooldown = 0;
+    let changeCooldownInterval = null;
+    let isQrModalOpen = false;
+
+    const $ = id => document.getElementById(id);
+
+    const currentEmailEl = $("currentEmail");
+    const loadingSpinner = $("loadingSpinner");
+    const changeMailBtn = $("changeMailBtn");
+    const changeBtnText = $("changeBtnText");
+    const copyBtn = $("copyBtn");
+    const copyBtnText = $("copyBtnText");
+    const qrCodeBtn = $("qrCodeBtn");
+    const deleteMailBtn = $("deleteMailBtn");
+    const timerEl = $("timerEl");
+    const timerWrap = $("timerWrap");
+    const extendBtn = $("extendBtn");
+    const inboxEl = $("inbox");
+    const emptyInboxState = $("emptyInboxState");
+    const inboxCountEl = $("inboxCount");
+    const autoSyncBadge = $("autoSyncBadge");
+    const refreshBtn = $("refreshBtn");
+    const emailDetails = $("emailDetails");
+    const backBtn = $("backBtn");
+    const deleteMessageBtn = $("deleteMessageBtn");
+    const qrCodeModal = $("qrCodeModal");
+    const qrEmailDisplay = $("qrEmailDisplay");
+    const qrExpireTimeDisplay = $("qrExpireTimeDisplay");
+    const closeQrModalBtn = $("closeQrModalBtn");
+    const serverSelect = $("serverSelect");
+    const errorDiag = $("errorDiag");
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+    }
+
+    function showToast(message, type = "info") {
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      $("toastContainer").appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function generateRandomUsername() {
+      const adjectives = ["quick", "bright", "calm", "bold", "swift", "eager", "silent", "red", "smart", "lucky"];
+      const nouns = ["fox", "tiger", "eagle", "hawk", "wolf", "lion", "bear", "river", "star", "spark"];
+      const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
+      const noun = nouns[Math.floor(Math.random() * nouns.length)];
+      const num = Math.floor(100 + Math.random() * 900);
+      return `${adj}${noun}${num}`;
+    }
+
+    function isDefaultGuerrillaWelcome(mailFrom, mailSubject) {
+      const from = (mailFrom || "").toLowerCase();
+      const subj = (mailSubject || "").toLowerCase();
+      return from.includes("no-reply@guerrillamail.com") && subj.includes("welcome to guerrilla mail");
+    }
+
+    async function createOnProvider(provider) {
+      if (provider === "tempmail.lol") {
+        const res = await fetch("https://api.tempmail.lol/v2/inbox/create", { method: "POST" });
+        if (!res.ok) throw new Error(`TempMail.lol HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data.address || !data.token) throw new Error("Invalid TempMail.lol response");
+        return {
+          provider: "tempmail.lol",
+          label: "TempMail.lol Live",
+          address: data.address,
+          token: data.token
+        };
+      }
+
+      if (provider === "guerrilla") {
+        const res = await fetch("https://api.guerrillamail.com/ajax.php?f=get_email_address&lang=en");
+        if (!res.ok) throw new Error(`Guerrilla HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data.email_addr || !data.sid_token) throw new Error("Invalid Guerrilla response");
+        return {
+          provider: "guerrilla",
+          label: "Guerrilla Live",
+          address: data.email_addr,
+          sid: data.sid_token
+        };
+      }
+
+      const base = provider === "mail.gw" ? "https://api.mail.gw" : "https://api.mail.tm";
+      let domain = MAILTM_FALLBACK_DOMAINS[Math.floor(Math.random() * MAILTM_FALLBACK_DOMAINS.length)];
+      try {
+        const domRes = await fetch(`${base}/domains`);
+        if (domRes.ok) {
+          const domData = await domRes.json();
+          const list = domData["hydra:member"] || domData.member || (Array.isArray(domData) ? domData : []);
+          const valid = list.filter(d => !d.isRetired && d.isActive !== false);
+          if (valid.length) domain = valid[Math.floor(Math.random() * valid.length)].domain;
+        }
+      } catch {}
+
+      const address = `${generateRandomUsername()}@${domain}`;
+      const password = "tm_" + Math.random().toString(36).slice(2, 12);
+
+      const accRes = await fetch(`${base}/accounts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address, password })
+      });
+      if (!accRes.ok) throw new Error(`${provider} account HTTP ${accRes.status}`);
+      const accData = await accRes.json();
+
+      const tokRes = await fetch(`${base}/token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address, password })
+      });
+      if (!tokRes.ok) throw new Error(`${provider} token HTTP ${tokRes.status}`);
+      const tokData = await tokRes.json();
+
+      return {
+        provider,
+        label: provider === "mail.gw" ? "Mail.gw Live" : "Mail.tm Live",
+        address,
+        token: tokData.token,
+        accountId: accData.id,
+        base
+      };
+    }
+
+    function showDiagnosticError(errors) {
+      const proto = window.location.protocol;
+      let reason = "";
+      if (proto === "file:" || proto === "content:") {
+        reason = "আপনি ফাইলটি সরাসরি ফোন মেমোরি (<code>" + escapeHtml(proto) + "</code>) থেকে ওপেন করেছেন। ফাইলটি আপনার GitHub / Cloudflare Pages (<code>https://</code>) লিংকে আপলোড করে ওপেন করুন।";
+      } else if (!navigator.onLine) {
+        reason = "আপনার ফোনে ইন্টারনেট কানেকশন বন্ধ আছে।";
+      } else {
+        reason = "আপনার মোবাইল নেটওয়ার্ক, AdBlocker অথবা Private DNS (AdGuard ইত্যাদি) টেম্প-মেইল সার্ভারগুলো ব্লক করছে।";
+      }
+      errorDiag.innerHTML = `⚠️ <strong>সার্ভারে কানেক্ট করা যায়নি:</strong> ${reason}<br><small style="opacity:0.8;">(${escapeHtml(errors.join(" | "))})</small>`;
+      errorDiag.classList.add("show");
+    }
+
+    async function createAccount() {
+      currentEmailEl.textContent = "Loading...";
+      loadingSpinner.classList.add("show");
+      changeMailBtn.disabled = true;
+      errorDiag.classList.remove("show");
+
+      const selected = serverSelect.value;
+      const tryOrder = selected === "auto"
+        ? PROVIDERS
+        : [selected, ...PROVIDERS.filter(p => p !== selected)];
+
+      const errors = [];
+      for (const prov of tryOrder) {
+        try {
+          const newSession = await createOnProvider(prov);
+          session = newSession;
+          emails = [];
+          $("serverBadge").textContent = session.label;
+          currentEmailEl.textContent = session.address;
+          loadingSpinner.classList.remove("show");
+
+          if (changeCooldown <= 0) {
+            changeMailBtn.disabled = false;
+            changeBtnText.textContent = "Change";
+          }
+
+          displayEmails();
+          fetchEmails();
+          return;
+        } catch (err) {
+          errors.push(`${prov}: ${err.message}`);
+        }
+      }
+
+      session = null;
+      $("serverBadge").textContent = "Offline / Blocked";
+      currentEmailEl.textContent = "Connection Blocked. Tap Change.";
+      loadingSpinner.classList.remove("show");
+      changeMailBtn.disabled = false;
+      changeBtnText.textContent = "Change";
+      showDiagnosticError(errors);
+      throw new Error("All servers failed");
+    }
+
+    async function fetchEmails() {
+      if (!session || isFetchingInbox) return;
+      isFetchingInbox = true;
+      refreshBtn.classList.add("spinning");
+
+      try {
+        if (session.provider === "tempmail.lol") {
+          const res = await fetch(`https://api.tempmail.lol/v2/inbox?token=${encodeURIComponent(session.token)}&t=${Date.now()}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const list = Array.isArray(data.emails) ? data.emails : [];
+          emails = list.map((m, idx) => {
+            const ts = m.date ? (Number(m.date) < 1e12 ? Number(m.date) * 1000 : Number(m.date)) : Date.now();
+            return {
+              id: m._id || m.id || `lol_${idx}_${ts}`,
+              from: m.from || "Unknown",
+              subject: m.subject || "(No Subject)",
+              intro: m.body ? String(m.body).slice(0, 90) : "Tap to read message",
+              createdAt: new Date(ts).toISOString(),
+              fullBodyText: m.body || "",
+              fullBodyHtml: m.html || ""
+            };
+          });
+          displayEmails();
+          return;
+        }
+
+        if (session.provider === "guerrilla") {
+          const res = await fetch(`https://api.guerrillamail.com/ajax.php?f=get_email_list&offset=0&sid_token=${encodeURIComponent(session.sid)}&_=${Date.now()}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const list = Array.isArray(data.list) ? data.list : [];
+          emails = list
+            .filter(m => !isDefaultGuerrillaWelcome(m.mail_from, m.mail_subject))
+            .map(m => ({
+              id: String(m.mail_id),
+              from: m.mail_from || "Unknown",
+              subject: m.mail_subject || "(No Subject)",
+              intro: m.mail_excerpt || "Tap to read message",
+              createdAt: m.mail_timestamp ? new Date(Number(m.mail_timestamp) * 1000).toISOString() : ""
+            }));
+          displayEmails();
+          return;
+        }
+
+        const res = await fetch(`${session.base}/messages`, {
+          headers: { Authorization: `Bearer ${session.token}` }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = data["hydra:member"] || data.member || (Array.isArray(data) ? data : []);
+        emails = list.map(m => ({
+          id: m.id,
+          from: m.from?.address || "Unknown",
+          subject: m.subject || "(No Subject)",
+          intro: m.intro || m.text || "Tap to read message",
+          createdAt: m.createdAt || ""
+        }));
+        displayEmails();
+      } catch {
+      } finally {
+        isFetchingInbox = false;
+        refreshBtn.classList.remove("spinning");
+      }
+    }
+
+    function displayEmails() {
+      inboxCountEl.textContent = emails.length;
+
+      if (emails.length === 0) {
+        inboxEl.innerHTML = "";
+        emptyInboxState.style.display = "block";
+        inboxEl.appendChild(emptyInboxState);
+        return;
+      }
+
+      emptyInboxState.style.display = "none";
+      inboxEl.innerHTML = "";
+
+      emails.forEach(email => {
+        const initial = (email.from || "U").charAt(0).toUpperCase();
+        const item = document.createElement("div");
+        item.className = "email-item";
+        item.innerHTML = `
+          <div class="avatar-circle">${escapeHtml(initial)}</div>
+          <div class="email-item-body">
+            <div class="email-item-top">
+              <span class="email-from">${escapeHtml(email.from)}</span>
+              <span class="email-time">${escapeHtml(formatDate(email.createdAt))}</span>
+            </div>
+            <div class="email-subject">${escapeHtml(email.subject)}</div>
+            <div class="email-preview">${escapeHtml(email.intro)}</div>
+          </div>
+        `;
+        item.addEventListener("click", () => viewEmail(email.id));
+        inboxEl.appendChild(item);
+      });
+    }
+
+    function detectOtp(subject, text) {
+      const combined = `${subject || ""}\n${text || ""}`;
+      const contextual = combined.match(/(?:code|otp|pin|verify|verification|token|পিন|কোড)[^\d]{0,20}(\d{4,8})\b/i);
+      if (contextual) return contextual[1];
+      const generic = combined.match(/\b(\d{4,8})\b/);
+      return generic ? generic[1] : "";
+    }
+
+    // ================= NAVIGATION & HISTORY HANDLING =================
+    function openEmailDetailsDom() {
+      emailDetails.classList.add("open");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => emailDetails.classList.add("visible"));
+      });
+    }
+
+    function hideEmailDetailsDom() {
+      emailDetails.classList.remove("visible");
+      setTimeout(() => {
+        emailDetails.classList.remove("open");
+        currentViewingId = null;
+      }, 280);
+    }
+
+    function closeEmailDetails() {
+      if (history.state && history.state.view === "email") {
+        history.back();
+      } else {
+        hideEmailDetailsDom();
+      }
+    }
+
+    function hideQrModalDom() {
+      isQrModalOpen = false;
+      qrCodeModal.classList.remove("open");
+    }
+
+    function closeQrModal() {
+      if (history.state && history.state.view === "qr") {
+        history.back();
+      } else {
+        hideQrModalDom();
+      }
+    }
+
+    window.addEventListener("popstate", () => {
+      if (emailDetails.classList.contains("open")) {
+        hideEmailDetailsDom();
+      }
+      if (qrCodeModal.classList.contains("open")) {
+        hideQrModalDom();
+      }
+    });
+
+    async function viewEmail(emailId) {
+      if (!session) return;
+      try {
+        let subject = "", fromAddr = "", createdAt = "", rawHtml = "", plainText = "";
+
+        if (session.provider === "tempmail.lol") {
+          const found = emails.find(e => e.id === emailId);
+          if (!found) throw new Error("Message not found");
+          subject = found.subject;
+          fromAddr = found.from;
+          createdAt = found.createdAt;
+          rawHtml = found.fullBodyHtml || "";
+          plainText = found.fullBodyText || rawHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        } else if (session.provider === "guerrilla") {
+          const res = await fetch(`https://api.guerrillamail.com/ajax.php?f=fetch_email&email_id=${encodeURIComponent(emailId)}&sid_token=${encodeURIComponent(session.sid)}`);
+          if (!res.ok) throw new Error("Failed to fetch");
+          const msg = await res.json();
+          subject = msg.mail_subject || "(No Subject)";
+          fromAddr = msg.mail_from || "Unknown";
+          createdAt = msg.mail_timestamp ? new Date(Number(msg.mail_timestamp) * 1000).toISOString() : "";
+          rawHtml = msg.mail_body || "";
+          plainText = rawHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        } else {
+          const res = await fetch(`${session.base}/messages/${emailId}`, {
+            headers: { Authorization: `Bearer ${session.token}` }
+          });
+          if (!res.ok) throw new Error("Failed to fetch");
+          const msg = await res.json();
+          subject = msg.subject || "(No Subject)";
+          fromAddr = msg.from?.address || "Unknown";
+          createdAt = msg.createdAt || "";
+          rawHtml = Array.isArray(msg.html) ? msg.html.join("\n") : (msg.html || "");
+          plainText = msg.text || rawHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        }
+
+        currentViewingId = emailId;
+        $("senderAvatar").textContent = fromAddr.charAt(0).toUpperCase();
+        $("emailSubject").textContent = subject;
+        $("emailFrom").textContent = fromAddr;
+        $("emailDate").textContent = formatDate(createdAt);
+
+        const otp = detectOtp(subject, plainText);
+        if (otp) {
+          $("otpCodeText").textContent = otp;
+          $("otpBanner").classList.add("show");
+        } else {
+          $("otpBanner").classList.remove("show");
+        }
+
+        const safeDoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><base target="_blank"><style>body{font-family:sans-serif;padding:12px;color:#111827;word-break:break-word;line-height:1.55;}img{max-width:100%;height:auto;}a{color:#DC2626;}</style></head><body>${rawHtml || `<pre style="white-space:pre-wrap;font-family:inherit;">${escapeHtml(plainText || "No content available")}</pre>`}</body></html>`;
+        $("emailFrame").srcdoc = safeDoc;
+
+        history.pushState({ view: "email", id: emailId }, "", "#inbox-mail");
+        openEmailDetailsDom();
+      } catch {
+        showToast("Error loading email content", "warning");
+      }
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return "";
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return "";
+      const diffMins = Math.floor((Date.now() - date.getTime()) / 60000);
+      if (diffMins < 1) return "Just now";
+      if (diffMins < 60) return `${diffMins} min ago`;
+      const diffHours = Math.floor(diffMins / 60);
+      if (diffHours < 24) return `${diffHours} hr${diffHours > 1 ? "s" : ""} ago`;
+      return date.toLocaleDateString();
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+    }
+
+    async function copyEmail() {
+      const email = currentEmailEl.textContent;
+      if (!email || email.includes("Loading") || email.includes("Blocked") || email.includes("Deleting")) {
+        showToast("Please wait for the email address to load.", "warning");
+        return;
+      }
+      await copyToClipboard(email);
+      copyBtn.disabled = true;
+      copyBtnText.textContent = "Copied!";
+      setTimeout(() => {
+        copyBtnText.textContent = "Copy";
+        copyBtn.disabled = false;
+      }, 1800);
+    }
+
+    function handleChangeClick() {
+      if (changeCooldown > 0) {
+        showToast(`Please wait ${changeCooldown}s`, "warning");
+        return;
+      }
+      startChangeCooldown(5);
+      resetAndCreateNew();
+    }
+
+    async function resetAndCreateNew() {
+      clearInterval(timerInterval);
+      clearInterval(inboxRefreshInterval);
+      timerSeconds = INITIAL_SECONDS;
+      autoRefreshCountdown = AUTO_REFRESH_SEC;
+      try {
+        await createAccount();
+        startTimer();
+        startInboxRefresh();
+      } catch {}
+    }
+
+    function startChangeCooldown(seconds) {
+      clearInterval(changeCooldownInterval);
+      changeCooldown = seconds;
+      changeMailBtn.disabled = true;
+      changeBtnText.textContent = `Wait ${changeCooldown}s`;
+      changeCooldownInterval = setInterval(() => {
+        changeCooldown--;
+        if (changeCooldown > 0) {
+          changeBtnText.textContent = `Wait ${changeCooldown}s`;
+        } else {
+          clearInterval(changeCooldownInterval);
+          changeMailBtn.disabled = false;
+          changeBtnText.textContent = "Change";
+        }
+      }, 1000);
+    }
+
+    async function deleteAccount() {
+      if (session && session.accountId && session.token && session.base) {
+        currentEmailEl.textContent = "Deleting...";
+        loadingSpinner.classList.add("show");
+        try {
+          await fetch(`${session.base}/accounts/${session.accountId}`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${session.token}` }
+          });
+        } catch {}
+      }
+      clearInterval(changeCooldownInterval);
+      changeCooldown = 0;
+      showToast("Creating a fresh email...", "success");
+      await resetAndCreateNew();
+    }
+
+    function showQrCode() {
+      const email = currentEmailEl.textContent;
+      if (!email || email.includes("Loading") || email.includes("Blocked")) {
+        showToast("Please wait for email address to load.", "warning");
+        return;
+      }
+      const qrBox = $("qrCode");
+      qrBox.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(qrBox, {
+          text: email,
+          width: 190,
+          height: 190,
+          colorDark: "#111827",
+          colorLight: "#FFFFFF",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } else {
+        qrBox.textContent = "QR Library not loaded";
+      }
+      qrEmailDisplay.textContent = email;
+      isQrModalOpen = true;
+      updateTimerDisplay();
+      history.pushState({ view: "qr" }, "", "#qr");
+      qrCodeModal.classList.add("open");
+    }
+
+    function startTimer() {
+      updateTimerDisplay();
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        updateTimerDisplay();
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          clearInterval(inboxRefreshInterval);
+          timerEl.textContent = "00m 00s (Expired!)";
+          autoSyncBadge.textContent = "● Expired";
+          if (isQrModalOpen) qrExpireTimeDisplay.textContent = "Expired!";
+          showToast("Time expired! Tap Change for a new email.", "warning");
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(Math.max(0, timerSeconds) / 60);
+      const s = Math.max(0, timerSeconds) % 60;
+      const str = `${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+      timerEl.textContent = str;
+      timerWrap.classList.toggle("low", timerSeconds <= 60 && timerSeconds > 0);
+      if (isQrModalOpen) {
+        qrExpireTimeDisplay.textContent = timerSeconds > 0 ? `Expires in: ${str}` : "Expired!";
+      }
+    }
+
+    function extendTimer() {
+      if (timerSeconds > 0) {
+        timerSeconds += 300;
+        updateTimerDisplay();
+        showToast("Extended by 5 minutes!", "success");
+      }
+    }
+
+    function startInboxRefresh() {
+      if (inboxRefreshInterval) clearInterval(inboxRefreshInterval);
+      autoRefreshCountdown = AUTO_REFRESH_SEC;
+      autoSyncBadge.textContent = `● Auto ${autoRefreshCountdown}s`;
+
+      inboxRefreshInterval = setInterval(async () => {
+        if (!session || timerSeconds <= 0) return;
+        autoRefreshCountdown--;
+        if (autoRefreshCountdown <= 0) {
+          autoRefreshCountdown = AUTO_REFRESH_SEC;
+          autoSyncBadge.textContent = "● Checking...";
+          await fetchEmails();
+        }
+        autoSyncBadge.textContent = `● Auto ${autoRefreshCountdown}s`;
+      }, 1000);
+    }
+
+    // Immediate refresh when user switches back from another app/tab
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && session && timerSeconds > 0) {
+        autoRefreshCountdown = AUTO_REFRESH_SEC;
+        fetchEmails();
+      }
+    });
+
+    // Event Listeners
+    copyBtn.addEventListener("click", copyEmail);
+    changeMailBtn.addEventListener("click", handleChangeClick);
+    deleteMailBtn.addEventListener("click", deleteAccount);
+    qrCodeBtn.addEventListener("click", showQrCode);
+    closeQrModalBtn.addEventListener("click", closeQrModal);
+    qrCodeModal.addEventListener("click", e => { if (e.target === qrCodeModal) closeQrModal(); });
+    extendBtn.addEventListener("click", extendTimer);
+    backBtn.addEventListener("click", closeEmailDetails);
+    serverSelect.addEventListener("change", () => resetAndCreateNew());
+
+    refreshBtn.addEventListener("click", async () => {
+      autoRefreshCountdown = AUTO_REFRESH_SEC;
+      await fetchEmails();
+    });
+
+    $("copyOtpBtn").addEventListener("click", async () => {
+      await copyToClipboard($("otpCodeText").textContent.trim());
+      $("copyOtpBtn").textContent = "✓ Copied!";
+      setTimeout(() => { $("copyOtpBtn").textContent = "📋 Copy OTP"; }, 1500);
+    });
+
+    deleteMessageBtn.addEventListener("click", async () => {
+      if (!currentViewingId || !session) return;
+      const delId = currentViewingId;
+      try {
+        if (session.provider === "guerrilla") {
+          await fetch(`https://api.guerrillamail.com/ajax.php?f=del_email&email_ids[]=${encodeURIComponent(delId)}&sid_token=${encodeURIComponent(session.sid)}`);
+        } else if (session.base && session.token) {
+          await fetch(`${session.base}/messages/${delId}`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${session.token}` }
+          });
+        }
+        emails = emails.filter(e => e.id !== delId);
+        displayEmails();
+        showToast("Message deleted!", "success");
+      } catch {
+        showToast("Removed from view", "info");
+      }
+      closeEmailDetails();
+    });
+
+    // Boot
+    (async function init() {
+      try {
+        await createAccount();
+        startTimer();
+        startInboxRefresh();
+      } catch {}
+    })();
+  </script>
+</body>
+</html>
