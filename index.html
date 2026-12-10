@@ -61,7 +61,7 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 860px;
+      max-width: 920px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -121,9 +121,28 @@
       color: var(--text-secondary);
       font-weight: 600;
       margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+    .sync-badge.warn {
+      background: var(--soft-accent);
+      color: var(--secondary);
+      border-color: var(--soft-accent-border);
     }
 
     .header-right {
@@ -252,7 +271,7 @@
       background: linear-gradient(135deg, #FFF1F2 0%, #FFFFFF 58%, #FFF8F8 100%);
       border: 2px solid #FCA5A5;
       border-radius: 20px;
-      padding: 14px 16px;
+      padding: 13px 16px;
       box-shadow: var(--shadow-red);
       display: flex;
       align-items: center;
@@ -285,15 +304,15 @@
     .engine-left {
       display: flex;
       align-items: center;
-      gap: 13px;
+      gap: 12px;
       min-width: 0;
       flex: 1;
     }
 
     .engine-play-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 15px;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
       background: linear-gradient(135deg, #EF4444, #B91C1C);
       color: #FFFFFF;
       display: flex;
@@ -310,7 +329,7 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .badge-main {
@@ -321,9 +340,6 @@
       padding: 2px 8px;
       border-radius: 999px;
       letter-spacing: 0.3px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
     }
 
     .badge-pro {
@@ -337,7 +353,7 @@
     }
 
     .engine-title {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 900;
       color: var(--text);
       letter-spacing: -0.3px;
@@ -348,7 +364,7 @@
       font-size: 12px;
       color: var(--text-secondary);
       margin-top: 2px;
-      line-height: 1.38;
+      line-height: 1.35;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -358,19 +374,19 @@
     .engine-cta {
       background: linear-gradient(135deg, #EF4444 0%, var(--primary) 55%, var(--secondary) 100%);
       color: #FFFFFF;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
-      padding: 10px 16px;
+      padding: 9px 15px;
       border-radius: 999px;
       box-shadow: 0 5px 14px rgba(220, 38, 38, 0.28);
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    /* ================= 2x2 TOOLS GRID ================= */
+    /* ================= TOOLS GRID (3 cols desktop / 2 cols mobile) ================= */
     .tools-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
     }
 
@@ -378,12 +394,12 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 14px;
+      padding: 13px;
       box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 9px;
       text-decoration: none;
       color: inherit;
       position: relative;
@@ -412,13 +428,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .tool-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       background: var(--soft-accent);
       border: 1px solid var(--soft-accent-border);
       color: var(--primary);
@@ -437,7 +453,7 @@
     }
 
     .tool-tag {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
@@ -458,7 +474,7 @@
     }
 
     .tool-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--text);
       margin-bottom: 3px;
@@ -466,9 +482,9 @@
     }
 
     .tool-desc {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-secondary);
-      line-height: 1.4;
+      line-height: 1.38;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -479,13 +495,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding-top: 8px;
+      gap: 6px;
+      padding-top: 7px;
       border-top: 1px solid #F3F4F6;
     }
 
     .tool-meta {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 600;
       color: var(--text-secondary);
       white-space: nowrap;
@@ -496,12 +512,12 @@
     .launch-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       background: linear-gradient(135deg, #EF4444 0%, var(--primary) 55%, var(--secondary) 100%);
       color: #FFFFFF;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       box-shadow: 0 4px 10px rgba(220, 38, 38, 0.2);
       white-space: nowrap;
@@ -527,7 +543,7 @@
 
     textarea.scratchpad {
       width: 100%;
-      min-height: 220px;
+      min-height: 230px;
       padding: 12px 14px;
       border-radius: 14px;
       border: 1px solid var(--border);
@@ -740,10 +756,7 @@
       flex: 1;
     }
 
-    .custom-item-meta {
-      min-width: 0;
-      flex: 1;
-    }
+    .custom-item-meta { min-width: 0; flex: 1; }
     .custom-item-meta strong {
       display: block;
       font-size: 13px;
@@ -774,14 +787,18 @@
       color: var(--primary);
     }
 
-    /* ================= MOBILE COMPACT FIT (ZERO SCROLL) ================= */
+    /* ================= MOBILE COMPACT FIT (2x3) ================= */
+    @media (max-width: 720px) {
+      .tools-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    }
+
     @media (max-width: 600px) {
-      body { padding: 10px 10px 16px; }
+      body { padding: 10px 10px 18px; }
       .dashboard-wrapper { gap: 8px; }
       .studio-header { padding: 9px 11px; border-radius: 16px; }
       .hub-logo { width: 36px; height: 36px; border-radius: 10px; }
       .header-title { font-size: 15.5px; }
-      .header-sub { font-size: 10.5px; }
+      .header-sub { font-size: 10px; }
       .clock-pill { padding: 4px 8px; border-radius: 10px; }
       .clock-time { font-size: 12px; }
       .clock-greet { font-size: 9.5px; }
@@ -795,21 +812,20 @@
       .switch input:checked + .slider::before { transform: translateX(12px); }
 
       .engine-hero-card { padding: 11px 12px; border-radius: 16px; gap: 10px; margin-bottom: 8px; }
-      .engine-play-icon { width: 40px; height: 40px; border-radius: 12px; }
-      .engine-title { font-size: 14.5px; }
-      .engine-desc { font-size: 11px; -webkit-line-clamp: 1; }
+      .engine-play-icon { width: 38px; height: 38px; border-radius: 11px; }
+      .engine-title { font-size: 14px; }
+      .engine-desc { font-size: 10.5px; -webkit-line-clamp: 1; }
       .engine-cta { padding: 7px 11px; font-size: 11px; }
 
-      .tools-grid { gap: 8px; }
-      .tool-card { padding: 11px 10px; border-radius: 15px; gap: 8px; }
-      .tool-icon { width: 34px; height: 34px; border-radius: 10px; }
-      .tool-icon svg { width: 17px; height: 17px; }
+      .tool-card { padding: 10px; border-radius: 14px; gap: 7px; }
+      .tool-icon { width: 32px; height: 32px; border-radius: 9px; }
+      .tool-icon svg { width: 16px; height: 16px; }
       .tool-tag { font-size: 9px; padding: 2px 6px; }
-      .tool-title { font-size: 13px; margin-bottom: 2px; }
-      .tool-desc { font-size: 10.5px; line-height: 1.32; }
+      .tool-title { font-size: 12.5px; margin-bottom: 2px; }
+      .tool-desc { font-size: 10.5px; line-height: 1.3; -webkit-line-clamp: 1; }
       .tool-footer { padding-top: 6px; }
       .tool-meta { display: none; }
-      .launch-btn { width: 100%; justify-content: center; padding: 6px 8px; font-size: 11px; }
+      .launch-btn { width: 100%; justify-content: center; padding: 5px 8px; font-size: 11px; }
 
       .add-link-row { grid-template-columns: 1fr; }
       input, textarea { font-size: 16px; }
@@ -839,7 +855,10 @@
         </div>
         <div class="header-titles">
           <h1 class="header-title"><span class="highlight">Studio</span> Dashboard</h1>
-          <div class="header-sub" id="voiceDbStatus">Personal Creator Hub</div>
+          <div class="header-sub">
+            <span id="voiceDbStatus">Creator Hub</span>
+            <span class="sync-badge" id="cloudSyncBadge">☁️ Syncing...</span>
+          </div>
         </div>
       </div>
 
@@ -860,7 +879,7 @@
     <!-- TABS & OPEN PREFERENCE -->
     <section class="control-bar">
       <div class="tab-group">
-        <button type="button" class="tab-pill active" data-tab="toolsPanel">⚡ টুলস (<span id="totalToolsCount">5</span>)</button>
+        <button type="button" class="tab-pill active" data-tab="toolsPanel">⚡ টুলস (<span id="totalToolsCount">7</span>)</button>
         <button type="button" class="tab-pill" data-tab="notesPanel">📝 নোট</button>
         <button type="button" class="tab-pill" data-tab="linksPanel">🔗 লিংক</button>
       </div>
@@ -874,33 +893,33 @@
       </label>
     </section>
 
-    <!-- PANEL 1: MAIN ENGINE + ZERO-SCROLL 2x2 TOOLS + CUSTOM LINKS -->
+    <!-- PANEL 1: MAIN ENGINE + PERMANENT TOOLS + CLOUD CUSTOM LINKS -->
     <section class="panel active" id="toolsPanel">
       <div id="featuredEngineMount"></div>
       <div class="tools-grid" id="toolsGrid"></div>
     </section>
 
-    <!-- PANEL 2: SCRATCHPAD -->
+    <!-- PANEL 2: CLOUD SCRATCHPAD -->
     <section class="panel" id="notesPanel">
       <div class="card">
         <div class="card-head">
-          <strong style="font-size:15px;">📝 ব্যক্তিগত নোটপ্যাড</strong>
+          <strong style="font-size:15px;">📝 ক্লাউড নোটপ্যাড (সব ডিভাইসে সিঙ্ক)</strong>
           <button type="button" class="btn-sm" id="clearNoteBtn">মুছুন</button>
         </div>
-        <textarea class="scratchpad" id="scratchpad" placeholder="এখানে গল্পের আইডিয়া, ভয়েস স্টাইল প্রম্পট বা জরুরি নোট লিখে রাখুন... (অটো সেভ হবে)"></textarea>
+        <textarea class="scratchpad" id="scratchpad" placeholder="এখানে গল্পের আইডিয়া, ভয়েস স্টাইল প্রম্পট বা জরুরি নোট লিখুন... অটো ক্লাউডে সেভ হবে ও যেকোনো ব্রাউজারে দেখা যাবে!"></textarea>
         <div class="note-meta">
-          <span id="noteStatus">ব্রাউজারে অটো-সেভড থাকে</span>
+          <span id="noteStatus">☁️ ক্লাউড সিঙ্ক রেডি</span>
           <span id="noteChars">0 অক্ষর</span>
         </div>
       </div>
     </section>
 
-    <!-- PANEL 3: QUICK LINKS -->
+    <!-- PANEL 3: CLOUD QUICK LINKS -->
     <section class="panel" id="linksPanel">
       <div class="card">
         <div class="card-head">
-          <strong style="font-size:15px;">🔗 কুইক শর্টকাট লিংক</strong>
-          <span style="font-size:11.5px; color:var(--text-secondary);">কাস্টম বুকমার্ক</span>
+          <strong style="font-size:15px;">🔗 কুইক শর্টকাট লিংক (Cloud Synced)</strong>
+          <span style="font-size:11.5px; color:var(--text-secondary);">সব ব্রাউজারে থাকবে</span>
         </div>
         <div class="quick-links-list" id="quickLinksList"></div>
         <div class="add-link-row">
@@ -917,22 +936,22 @@
     <div class="modal-box">
       <div class="modal-header">
         <div>
-          <strong style="font-size:16px;">⚙️ Dashboard Settings</strong>
-          <div style="font-size:12px; color:var(--text-secondary);">হোম স্ক্রিনে নতুন টুল / লিংক যোগ ও ম্যানেজ করুন</div>
+          <strong style="font-size:16px;">⚙️ Dashboard Settings (Cloud Synced)</strong>
+          <div style="font-size:12px; color:var(--text-secondary);">নতুন লিংক যোগ করলে সব ব্রাউজার ও ডিভাইসে চলে আসবে</div>
         </div>
         <button type="button" class="btn-icon" id="closeSettingsBtn" style="font-size:14px; padding:6px 10px;">✕</button>
       </div>
 
       <div class="form-box">
         <div style="font-size:13.5px; font-weight:800; color:var(--secondary); margin-bottom:10px;" id="formHeading">
-          ➕ Add More Link (হোম পেজে নতুন কার্ড যোগ করুন)
+          ➕ Add More Link (সব ডিভাইসে সেভ থাকবে)
         </div>
 
         <label class="field-label" for="customNameInput">১. নাম (Tool / Link Name) *</label>
         <input type="text" class="form-input" id="customNameInput" placeholder="যেমন: YouTube Studio বা Thumbnail Maker" />
 
         <label class="field-label" for="customDescInput">২. ছোট বিবরণ (ঐচ্ছিক)</label>
-        <input type="text" class="form-input" id="customDescInput" placeholder="যেমন: ভিডিও আপলোড ও অ্যানালিটিক্স ড্যাশবোর্ড" />
+        <input type="text" class="form-input" id="customDescInput" placeholder="যেমন: ভিডিও আপলোড ও অ্যানালিটিক্স" />
 
         <label class="field-label" for="customUrlInput">৩. লিংক (URL) *</label>
         <input type="url" class="form-input" id="customUrlInput" placeholder="https://example.com অথবা tool.html" />
@@ -946,22 +965,41 @@
         </div>
 
         <div style="display:flex; gap:8px; margin-top:4px;">
-          <button type="button" class="btn-primary-full" id="saveCustomToolBtn">+ হোম স্ক্রিনে যোগ করুন</button>
+          <button type="button" class="btn-primary-full" id="saveCustomToolBtn">+ ক্লাউড ও হোমে যোগ করুন</button>
           <button type="button" class="btn-sm" id="cancelEditBtn" style="display:none; white-space:nowrap;">বাতিল</button>
         </div>
       </div>
 
       <div>
         <div style="font-size:13px; font-weight:800; margin-bottom:8px;">
-          📌 আপনার যোগ করা লিংকসমূহ (<span id="customToolsCount">0</span>টি)
+          ☁️ ক্লাউডে সেভ করা কাস্টম লিংক (<span id="customToolsCount">0</span>টি)
         </div>
         <div id="customToolsList"></div>
       </div>
     </div>
   </div>
 
-  <script>
-    const DEFAULT_LINK_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCIgzSbpAQ1H5QUgKVqkR07xrIYygLFiLc",
+      authDomain: "earn-money-1b3e7.firebaseapp.com",
+      projectId: "earn-money-1b3e7",
+      storageBucket: "earn-money-1b3e7.firebasestorage.app",
+      messagingSenderId: "903120060906",
+      appId: "1:903120060906:web:06f5faa873a0b6118ab293",
+      measurementId: "G-F0V3HWMLC0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const HUB_DOC_REF = doc(db, "dashboard_state", "personal_hub");
+
+    const DEFAULT_LINK_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
 
     const MAIN_ENGINE = {
       title: "BHOOT ENGINE",
@@ -971,7 +1009,17 @@
       href: "https://alaminarif770-lgtm.github.io/bhoot-studio/"
     };
 
+    // Permanent Built-in Tools (Always available on every device & browser)
     const BUILTIN_TOOLS = [
+      {
+        title: "CapCut Editor",
+        badge: "Auto SRT",
+        badgeClass: "hot",
+        desc: "ভিডিও ও বাংলা অটো-ক্যাপশন (.SRT) তৈরি।",
+        href: "https://www.capcut.com/my-edit?enter_from=page_header&from_page=work_space",
+        meta: "capcut.com",
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`
+      },
       {
         title: "AI Voice Story Studio",
         badge: "TTS + R2",
@@ -1000,23 +1048,40 @@
         icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>`
       },
       {
-        title: "Gmail Alias Generator",
-        badge: "Email Tool",
-        badgeClass: "",
-        desc: "মূল Gmail দিয়ে আনলিমিটেড ডট ও প্লাস ডেমো ইমেইল।",
+        title: "Gmail Alias Studio",
+        badge: "Cloud Vault",
+        badgeClass: "ok",
+        desc: "আনলিমিটেড ডট ও প্লাস Gmail অ্যালিয়াস ও ক্লাউড সেভ।",
         href: "balk-emails.html",
         meta: "balk-emails.html",
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>`
+      },
+      {
+        title: "Temp Email Studio",
+        badge: "Instant OTP",
+        badgeClass: "",
+        desc: "তাৎক্ষণিক অস্থায়ী ইমেইল ও অটো OTP ইনবক্স।",
+        href: "temp-email.html",
+        meta: "temp-email.html",
         icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`
       }
     ];
 
-    const DEFAULT_LINKS = [
+    const DEFAULT_QUICK_LINKS = [
+      { name: "CapCut WorkSpace", url: "https://www.capcut.com/my-edit?enter_from=page_header&from_page=work_space" },
       { name: "Cloudflare Dashboard", url: "https://dash.cloudflare.com" },
       { name: "Google AI Studio", url: "https://aistudio.google.com" },
       { name: "GitHub Repository", url: "https://github.com/alaminarif770-lgtm/dashboard" }
     ];
 
     const $ = id => document.getElementById(id);
+
+    let customTools = [];
+    let quickLinks = [...DEFAULT_QUICK_LINKS];
+    let scratchpadText = "";
+    let editingIndex = -1;
+    let noteSaveTimer = null;
+    let isTypingNote = false;
 
     function escapeHtml(str) {
       return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
@@ -1028,6 +1093,51 @@
       if (/^javascript:/i.test(val) || /^data:/i.test(val)) return "#";
       if (/^(https?:\/\/|\/|\.\/)/i.test(val) || /^[a-zA-Z0-9_%-]+\.html/i.test(val)) return val;
       return "https://" + val;
+    }
+
+    function setSyncBadge(text, isWarn = false) {
+      const b = $("cloudSyncBadge");
+      b.textContent = text;
+      b.classList.toggle("warn", isWarn);
+    }
+
+    // Load Local Cache First (Instant Render)
+    function loadLocalCache() {
+      try {
+        const ct = localStorage.getItem("hub_custom_tools");
+        if (ct) customTools = JSON.parse(ct);
+        const ql = localStorage.getItem("hub_quick_links");
+        if (ql) quickLinks = JSON.parse(ql);
+        const sp = localStorage.getItem("hub_scratchpad");
+        if (sp !== null) scratchpadText = sp;
+      } catch {}
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem("hub_custom_tools", JSON.stringify(customTools));
+        localStorage.setItem("hub_quick_links", JSON.stringify(quickLinks));
+        localStorage.setItem("hub_scratchpad", scratchpadText);
+      } catch {}
+    }
+
+    async function pushHubToCloud() {
+      saveLocalCache();
+      setSyncBadge("⏳ Saving...");
+      try {
+        await setDoc(HUB_DOC_REF, {
+          customTools,
+          quickLinks,
+          scratchpad: scratchpadText,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        setSyncBadge("☁️ Cloud Synced");
+        $("noteStatus").textContent = "☁️ সব ডিভাইসে সেভ হয়েছে ✓";
+      } catch (err) {
+        console.warn("Cloud sync error:", err.message);
+        setSyncBadge("⚠️ Local Only", true);
+        $("noteStatus").textContent = "⚠️ শুধু এই ব্রাউজারে সেভ হয়েছে";
+      }
     }
 
     // Clock
@@ -1062,35 +1172,21 @@
       renderAllTools();
     });
 
-    // Custom Tools Storage
-    let customTools = [];
-    let editingIndex = -1;
-    try {
-      const saved = localStorage.getItem("hub_custom_tools");
-      if (saved) customTools = JSON.parse(saved);
-    } catch {}
-
-    function saveCustomTools() {
-      try { localStorage.setItem("hub_custom_tools", JSON.stringify(customTools)); } catch {}
-    }
-
     function buildLogoHtml(logoUrl) {
       if (!logoUrl || !logoUrl.trim()) return DEFAULT_LINK_SVG;
       const safe = escapeHtml(sanitizeHref(logoUrl));
       return `<img src="${safe}" alt="Logo" onerror="this.parentElement.innerHTML='${DEFAULT_LINK_SVG.replace(/'/g, "\\'")}'" />`;
     }
 
-    // Render Main Engine + Built-in + Custom Tools
     function renderAllTools() {
       const openNew = newTabToggle.checked;
       const targetAttr = openNew ? 'target="_blank" rel="noopener"' : '';
 
-      // 1. Highlighted Main Engine Card
       $("featuredEngineMount").innerHTML = `
         <a class="engine-hero-card" href="${MAIN_ENGINE.href}" ${targetAttr}>
           <div class="engine-left">
             <div class="engine-play-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="7 4 20 12 7 20 7 4"/>
               </svg>
             </div>
@@ -1107,7 +1203,6 @@
         </a>
       `;
 
-      // 2. Supporting Tools + User Added Custom Tools
       const allGridTools = [
         ...BUILTIN_TOOLS,
         ...customTools.map(ct => ({
@@ -1140,9 +1235,8 @@
         </a>
       `).join("");
     }
-    renderAllTools();
 
-    // ================= SETTINGS MODAL LOGIC =================
+    // ================= SETTINGS MODAL (ADD MORE LINK) =================
     const settingsModal = $("settingsModal");
     const customNameInput = $("customNameInput");
     const customDescInput = $("customDescInput");
@@ -1165,8 +1259,8 @@
       customUrlInput.value = "";
       customLogoInput.value = "";
       updateLogoPreview();
-      $("formHeading").textContent = "➕ Add More Link (হোম পেজে নতুন কার্ড যোগ করুন)";
-      saveCustomToolBtn.textContent = "+ হোম স্ক্রিনে যোগ করুন";
+      $("formHeading").textContent = "➕ Add More Link (সব ডিভাইসে সেভ থাকবে)";
+      saveCustomToolBtn.textContent = "+ ক্লাউড ও হোমে যোগ করুন";
       cancelEditBtn.style.display = "none";
     }
 
@@ -1204,17 +1298,17 @@
           customLogoInput.value = item.logo || "";
           updateLogoPreview();
           $("formHeading").textContent = "✏️ লিংক এডিট করুন";
-          saveCustomToolBtn.textContent = "✓ আপডেট সেভ করুন";
+          saveCustomToolBtn.textContent = "✓ আপডেট ও সিঙ্ক করুন";
           cancelEditBtn.style.display = "inline-block";
         });
 
-        row.querySelector(".del-btn").addEventListener("click", () => {
-          if (!confirm(`"${item.name}" হোম স্ক্রিন থেকে মুছে ফেলতে চান?`)) return;
+        row.querySelector(".del-btn").addEventListener("click", async () => {
+          if (!confirm(`"${item.name}" সব ডিভাইস থেকে মুছে ফেলতে চান?`)) return;
           customTools.splice(idx, 1);
-          saveCustomTools();
           if (editingIndex === idx) resetCustomForm();
           renderCustomToolsManager();
           renderAllTools();
+          await pushHubToCloud();
         });
 
         list.appendChild(row);
@@ -1237,7 +1331,7 @@
     });
     cancelEditBtn.addEventListener("click", resetCustomForm);
 
-    saveCustomToolBtn.addEventListener("click", () => {
+    saveCustomToolBtn.addEventListener("click", async () => {
       const name = customNameInput.value.trim();
       const desc = customDescInput.value.trim();
       const urlRaw = customUrlInput.value.trim();
@@ -1256,57 +1350,39 @@
         customTools.push(entry);
       }
 
-      saveCustomTools();
       resetCustomForm();
       renderCustomToolsManager();
       renderAllTools();
+      await pushHubToCloud();
     });
 
-    // Check Saved Voice Projects Count
-    try {
-      const req = indexedDB.open("VoiceStoryStudioDB", 2);
-      req.onupgradeneeded = e => {
-        const d = e.target.result;
-        if (!d.objectStoreNames.contains("projects")) d.createObjectStore("projects", { keyPath: "id" });
-        if (!d.objectStoreNames.contains("cache")) d.createObjectStore("cache", { keyPath: "key" });
-      };
-      req.onsuccess = e => {
-        const db = e.target.result;
-        if (db.objectStoreNames.contains("projects")) {
-          const c = db.transaction("projects", "readonly").objectStore("projects").count();
-          c.onsuccess = () => {
-            $("voiceDbStatus").textContent = `Creator Hub • ${c.result}টি সেভ করা গল্প`;
-          };
-        }
-      };
-    } catch {}
-
-    // Scratchpad
+    // ================= CLOUD SCRATCHPAD =================
     const scratchpad = $("scratchpad");
     const updateNoteMeta = () => { $("noteChars").textContent = `${scratchpad.value.length} অক্ষর`; };
-    try { scratchpad.value = localStorage.getItem("hub_scratchpad") || ""; } catch {}
-    updateNoteMeta();
+
     scratchpad.addEventListener("input", () => {
+      isTypingNote = true;
+      scratchpadText = scratchpad.value;
       updateNoteMeta();
-      try { localStorage.setItem("hub_scratchpad", scratchpad.value); } catch {}
-      $("noteStatus").textContent = "সেভ হয়েছে ✓";
+      saveLocalCache();
+      $("noteStatus").textContent = "⏳ ক্লাউডে সেভ হচ্ছে...";
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(async () => {
+        await pushHubToCloud();
+        isTypingNote = false;
+      }, 650);
     });
-    $("clearNoteBtn").addEventListener("click", () => {
-      if (!scratchpad.value || confirm("নোটপ্যাডের সব লেখা মুছে ফেলতে চান?")) {
+
+    $("clearNoteBtn").addEventListener("click", async () => {
+      if (!scratchpad.value || confirm("ক্লাউড নোটপ্যাডের সব লেখা মুছে ফেলতে চান?")) {
         scratchpad.value = "";
-        try { localStorage.setItem("hub_scratchpad", ""); } catch {}
+        scratchpadText = "";
         updateNoteMeta();
+        await pushHubToCloud();
       }
     });
 
-    // Quick Links Tab
-    let quickLinks = [...DEFAULT_LINKS];
-    try {
-      const saved = localStorage.getItem("hub_quick_links");
-      if (saved) quickLinks = JSON.parse(saved);
-    } catch {}
-    const saveLinks = () => { try { localStorage.setItem("hub_quick_links", JSON.stringify(quickLinks)); } catch {} };
-
+    // ================= CLOUD QUICK LINKS =================
     function renderQuickLinks() {
       const list = $("quickLinksList");
       if (!quickLinks.length) {
@@ -1323,22 +1399,77 @@
         const del = document.createElement("button");
         del.type = "button"; del.className = "btn-sm"; del.textContent = "✕";
         del.style.padding = "4px 9px";
-        del.onclick = () => { quickLinks.splice(idx, 1); saveLinks(); renderQuickLinks(); };
+        del.onclick = async () => {
+          quickLinks.splice(idx, 1);
+          renderQuickLinks();
+          await pushHubToCloud();
+        };
         row.appendChild(a); row.appendChild(del);
         list.appendChild(row);
       });
     }
-    renderQuickLinks();
 
-    $("addLinkBtn").addEventListener("click", () => {
+    $("addLinkBtn").addEventListener("click", async () => {
       const name = $("linkNameInput").value.trim();
       let url = $("linkUrlInput").value.trim();
       if (!name || !url) return alert("লিংকের নাম এবং URL দুইটাই লিখুন!");
       url = sanitizeHref(url);
       quickLinks.push({ name, url });
-      saveLinks(); renderQuickLinks();
-      $("linkNameInput").value = ""; $("linkUrlInput").value = "";
+      $("linkNameInput").value = "";
+      $("linkUrlInput").value = "";
+      renderQuickLinks();
+      await pushHubToCloud();
     });
+
+    // ================= REAL-TIME FIREBASE LISTENER =================
+    loadLocalCache();
+    scratchpad.value = scratchpadText;
+    updateNoteMeta();
+    renderAllTools();
+    renderQuickLinks();
+
+    onSnapshot(HUB_DOC_REF, snap => {
+      if (snap.exists()) {
+        const data = snap.data();
+        if (Array.isArray(data.customTools)) customTools = data.customTools;
+        if (Array.isArray(data.quickLinks) && data.quickLinks.length) quickLinks = data.quickLinks;
+        if (typeof data.scratchpad === "string" && !isTypingNote && !snap.metadata.hasPendingWrites) {
+          scratchpadText = data.scratchpad;
+          scratchpad.value = scratchpadText;
+          updateNoteMeta();
+        }
+        saveLocalCache();
+        renderAllTools();
+        renderQuickLinks();
+        if (settingsModal.classList.contains("open")) renderCustomToolsManager();
+        setSyncBadge("☁️ Cloud Synced");
+      } else {
+        // First-time init in Firestore
+        pushHubToCloud();
+      }
+    }, err => {
+      console.warn("Firestore snapshot error:", err.message);
+      setSyncBadge("⚠️ Local Only", true);
+    });
+
+    // Voice Studio DB Count
+    try {
+      const req = indexedDB.open("VoiceStoryStudioDB", 2);
+      req.onupgradeneeded = e => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains("projects")) d.createObjectStore("projects", { keyPath: "id" });
+        if (!d.objectStoreNames.contains("cache")) d.createObjectStore("cache", { keyPath: "key" });
+      };
+      req.onsuccess = e => {
+        const dbLocal = e.target.result;
+        if (dbLocal.objectStoreNames.contains("projects")) {
+          const c = dbLocal.transaction("projects", "readonly").objectStore("projects").count();
+          c.onsuccess = () => {
+            $("voiceDbStatus").textContent = `${c.result}টি সেভ করা গল্প`;
+          };
+        }
+      };
+    } catch {}
   </script>
 </body>
 </html>
