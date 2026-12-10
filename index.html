@@ -19,6 +19,7 @@
       --success-bg: #F0FDF4;
       --success-border: #BBF7D0;
       --shadow-card: 0 8px 24px rgba(17, 24, 39, 0.05), 0 1px 3px rgba(17, 24, 39, 0.03);
+      --shadow-red: 0 10px 26px rgba(220, 38, 38, 0.14);
     }
 
     * {
@@ -41,7 +42,7 @@
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      padding: 14px 12px 24px;
+      padding: 12px 12px 26px;
     }
 
     /* Decorative Studio Curves */
@@ -63,7 +64,7 @@
       max-width: 860px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     /* ================= COMPACT HEADER ================= */
@@ -73,25 +74,26 @@
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(254, 205, 211, 0.9);
       border-radius: 20px;
-      padding: 12px 16px;
+      padding: 11px 14px;
       box-shadow: var(--shadow-card);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       min-width: 0;
+      flex: 1;
     }
 
     .hub-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       background: linear-gradient(135deg, #EF4444, #B91C1C);
       color: #FFFFFF;
       display: flex;
@@ -101,12 +103,10 @@
       box-shadow: 0 6px 14px rgba(220, 38, 38, 0.24);
     }
 
-    .header-titles {
-      min-width: 0;
-    }
+    .header-titles { min-width: 0; }
 
     .header-title {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       line-height: 1.2;
       letter-spacing: -0.3px;
@@ -117,53 +117,82 @@
     .header-title .highlight { color: var(--primary); }
 
     .header-sub {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-secondary);
       font-weight: 600;
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .clock-pill {
       background: var(--soft-accent);
       border: 1px solid var(--soft-accent-border);
-      border-radius: 13px;
-      padding: 7px 12px;
+      border-radius: 12px;
+      padding: 6px 10px;
       text-align: right;
-      flex-shrink: 0;
     }
     .clock-time {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--secondary);
       font-variant-numeric: tabular-nums;
-      line-height: 1.2;
+      line-height: 1.15;
     }
     .clock-greet {
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--text-secondary);
       font-weight: 600;
     }
 
-    /* ================= SEGMENTED TABS & NEW TAB TOGGLE ================= */
+    .gear-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--soft-accent-border);
+      background: #FFFFFF;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(17, 24, 39, 0.06);
+      transition: transform 0.2s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .gear-btn:hover {
+      background: var(--soft-accent);
+      color: var(--primary);
+      border-color: #FCA5A5;
+    }
+    .gear-btn:active { transform: scale(0.93) rotate(25deg); }
+
+    /* ================= CONTROL BAR ================= */
     .control-bar {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 8px 10px;
+      border-radius: 15px;
+      padding: 6px 8px;
       box-shadow: var(--shadow-card);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
     .tab-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex: 1;
-      min-width: 210px;
+      min-width: 0;
     }
 
     .tab-pill {
@@ -171,10 +200,10 @@
       border: 1px solid transparent;
       background: #F3F4F6;
       color: var(--text-secondary);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 8px 10px;
-      border-radius: 11px;
+      padding: 7px 8px;
+      border-radius: 10px;
       cursor: pointer;
       white-space: nowrap;
       transition: 0.15s;
@@ -183,57 +212,178 @@
     .tab-pill.active {
       background: var(--primary);
       color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.22);
     }
 
     .toggle-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 10px;
+      gap: 6px;
+      padding: 5px 9px;
       background: #FFFBFB;
       border: 1px solid var(--soft-accent-border);
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--text);
       cursor: pointer;
       user-select: none;
       flex-shrink: 0;
+      white-space: nowrap;
     }
 
-    .switch { position: relative; width: 34px; height: 19px; flex-shrink: 0; }
+    .switch { position: relative; width: 32px; height: 18px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; inset: 0; background: #D1D5DB; border-radius: 999px; transition: 0.2s; }
     .slider::before {
-      content: ""; position: absolute; width: 13px; height: 13px; left: 3px; top: 3px;
+      content: ""; position: absolute; width: 12px; height: 12px; left: 3px; top: 3px;
       border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.22); transition: 0.2s;
     }
     .switch input:checked + .slider { background: var(--primary); }
-    .switch input:checked + .slider::before { transform: translateX(15px); }
+    .switch input:checked + .slider::before { transform: translateX(14px); }
 
     /* ================= PANELS ================= */
     .panel { display: none; }
     .panel.active { display: block; animation: fadeIn 0.18s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* ================= 2x2 ZERO-SCROLL TOOLS GRID ================= */
+    /* ================= FEATURED MAIN ENGINE CARD ================= */
+    .engine-hero-card {
+      background: linear-gradient(135deg, #FFF1F2 0%, #FFFFFF 58%, #FFF8F8 100%);
+      border: 2px solid #FCA5A5;
+      border-radius: 20px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-red);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .engine-hero-card::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0; width: 5px;
+      background: linear-gradient(180deg, #EF4444, #B91C1C);
+    }
+
+    @media (hover: hover) {
+      .engine-hero-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--primary);
+        box-shadow: 0 14px 32px rgba(220, 38, 38, 0.2);
+      }
+    }
+    .engine-hero-card:active { transform: scale(0.985); }
+
+    .engine-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .engine-play-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #EF4444, #B91C1C);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.3);
+    }
+
+    .engine-info { min-width: 0; }
+
+    .engine-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .badge-main {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-pro {
+      background: #FFE4E6;
+      color: var(--secondary);
+      border: 1px solid #FECDD3;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .engine-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .engine-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      line-height: 1.38;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .engine-cta {
+      background: linear-gradient(135deg, #EF4444 0%, var(--primary) 55%, var(--secondary) 100%);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 5px 14px rgba(220, 38, 38, 0.28);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ================= 2x2 TOOLS GRID ================= */
     .tools-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 10px;
     }
 
     .tool-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
+      border-radius: 18px;
+      padding: 14px;
       box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       text-decoration: none;
       color: inherit;
       position: relative;
@@ -244,16 +394,16 @@
     .tool-card::before {
       content: "";
       position: absolute;
-      top: 0; left: 0; right: 0; height: 3.5px;
+      top: 0; left: 0; right: 0; height: 3px;
       background: linear-gradient(90deg, #EF4444, var(--secondary));
-      opacity: 0.85;
+      opacity: 0.8;
     }
 
     @media (hover: hover) {
       .tool-card:hover {
         transform: translateY(-2px);
         border-color: #FCA5A5;
-        box-shadow: 0 12px 28px rgba(220, 38, 38, 0.1);
+        box-shadow: 0 12px 26px rgba(220, 38, 38, 0.09);
       }
     }
     .tool-card:active { transform: scale(0.98); }
@@ -266,9 +416,9 @@
     }
 
     .tool-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       background: var(--soft-accent);
       border: 1px solid var(--soft-accent-border);
       color: var(--primary);
@@ -276,12 +426,20 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .tool-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .tool-tag {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: #F3F4F6;
       color: var(--text-secondary);
@@ -300,17 +458,17 @@
     }
 
     .tool-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: var(--text);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       line-height: 1.25;
     }
 
     .tool-desc {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-secondary);
-      line-height: 1.45;
+      line-height: 1.4;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -322,12 +480,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-top: 10px;
+      padding-top: 8px;
       border-top: 1px solid #F3F4F6;
     }
 
     .tool-meta {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       color: var(--text-secondary);
       white-space: nowrap;
@@ -341,11 +499,11 @@
       gap: 5px;
       background: linear-gradient(135deg, #EF4444 0%, var(--primary) 55%, var(--secondary) 100%);
       color: #FFFFFF;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 7px 13px;
+      padding: 6px 12px;
       border-radius: 999px;
-      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.22);
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.2);
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -455,31 +613,203 @@
     }
     .add-link-row input:focus { border-color: var(--primary); }
 
-    /* ================= MOBILE COMPACT FIT (ZERO SCROLL 2x2) ================= */
+    /* ================= SETTINGS MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(17, 24, 39, 0.55);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.16s ease-out; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 18px;
+      border: 1px solid var(--soft-accent-border);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .form-box {
+      background: #FFFBFB;
+      border: 1px solid var(--soft-accent-border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 13.5px;
+      color: var(--text);
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+
+    .logo-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .logo-preview-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--soft-accent);
+      border: 1px solid var(--soft-accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      color: var(--primary);
+    }
+    .logo-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #EF4444 0%, var(--primary) 55%, var(--secondary) 100%);
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.24);
+      cursor: pointer;
+    }
+
+    .custom-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #F9FAFB;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 8px;
+    }
+
+    .custom-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .custom-item-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .custom-item-meta strong {
+      display: block;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .custom-item-meta small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-icon {
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-icon.del:hover {
+      background: #FEF2F2;
+      border-color: #FCA5A5;
+      color: var(--primary);
+    }
+
+    /* ================= MOBILE COMPACT FIT (ZERO SCROLL) ================= */
     @media (max-width: 600px) {
-      body { padding: 10px 10px 18px; }
-      .dashboard-wrapper { gap: 10px; }
-      .studio-header { padding: 11px 12px; border-radius: 16px; }
-      .hub-logo { width: 38px; height: 38px; border-radius: 11px; }
-      .header-title { font-size: 16.5px; }
-      .header-sub { font-size: 11px; }
-      .clock-pill { padding: 5px 9px; }
-      .clock-time { font-size: 12.5px; }
+      body { padding: 10px 10px 16px; }
+      .dashboard-wrapper { gap: 8px; }
+      .studio-header { padding: 9px 11px; border-radius: 16px; }
+      .hub-logo { width: 36px; height: 36px; border-radius: 10px; }
+      .header-title { font-size: 15.5px; }
+      .header-sub { font-size: 10.5px; }
+      .clock-pill { padding: 4px 8px; border-radius: 10px; }
+      .clock-time { font-size: 12px; }
+      .clock-greet { font-size: 9.5px; }
+      .gear-btn { width: 36px; height: 36px; }
 
-      .control-bar { padding: 7px 8px; border-radius: 14px; }
-      .tab-pill { font-size: 11.5px; padding: 7px 6px; }
-      .toggle-pill { width: 100%; justify-content: space-between; padding: 6px 10px; }
+      .control-bar { padding: 5px 7px; border-radius: 13px; gap: 6px; }
+      .tab-pill { font-size: 11px; padding: 6px 5px; border-radius: 9px; }
+      .toggle-pill { padding: 4px 8px; font-size: 10.5px; gap: 5px; }
+      .switch { width: 28px; height: 16px; }
+      .slider::before { width: 10px; height: 10px; }
+      .switch input:checked + .slider::before { transform: translateX(12px); }
 
-      .tools-grid { gap: 9px; }
-      .tool-card { padding: 12px 11px; border-radius: 16px; gap: 9px; }
-      .tool-icon { width: 36px; height: 36px; border-radius: 10px; }
-      .tool-icon svg { width: 18px; height: 18px; }
-      .tool-tag { font-size: 9.5px; padding: 2px 7px; }
-      .tool-title { font-size: 13.5px; margin-bottom: 3px; }
-      .tool-desc { font-size: 11px; line-height: 1.38; }
-      .tool-footer { padding-top: 8px; }
+      .engine-hero-card { padding: 11px 12px; border-radius: 16px; gap: 10px; margin-bottom: 8px; }
+      .engine-play-icon { width: 40px; height: 40px; border-radius: 12px; }
+      .engine-title { font-size: 14.5px; }
+      .engine-desc { font-size: 11px; -webkit-line-clamp: 1; }
+      .engine-cta { padding: 7px 11px; font-size: 11px; }
+
+      .tools-grid { gap: 8px; }
+      .tool-card { padding: 11px 10px; border-radius: 15px; gap: 8px; }
+      .tool-icon { width: 34px; height: 34px; border-radius: 10px; }
+      .tool-icon svg { width: 17px; height: 17px; }
+      .tool-tag { font-size: 9px; padding: 2px 6px; }
+      .tool-title { font-size: 13px; margin-bottom: 2px; }
+      .tool-desc { font-size: 10.5px; line-height: 1.32; }
+      .tool-footer { padding-top: 6px; }
       .tool-meta { display: none; }
-      .launch-btn { width: 100%; justify-content: center; padding: 7px 10px; font-size: 11.5px; }
+      .launch-btn { width: 100%; justify-content: center; padding: 6px 8px; font-size: 11px; }
 
       .add-link-row { grid-template-columns: 1fr; }
       input, textarea { font-size: 16px; }
@@ -496,11 +826,11 @@
   </svg>
 
   <main class="dashboard-wrapper">
-    <!-- COMPACT HEADER -->
+    <!-- COMPACT HEADER WITH SETTINGS GEAR -->
     <header class="studio-header">
       <div class="header-left">
         <div class="hub-logo" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="7" height="7" rx="1.5"/>
             <rect x="14" y="3" width="7" height="7" rx="1.5"/>
             <rect x="3" y="14" width="7" height="7" rx="1.5"/>
@@ -509,26 +839,34 @@
         </div>
         <div class="header-titles">
           <h1 class="header-title"><span class="highlight">Studio</span> Dashboard</h1>
-          <div class="header-sub" id="voiceDbStatus">Personal Creator Hub • ৪টি টুল</div>
+          <div class="header-sub" id="voiceDbStatus">Personal Creator Hub</div>
         </div>
       </div>
 
-      <div class="clock-pill">
-        <div class="clock-time" id="clockTime">--:--</div>
-        <div class="clock-greet" id="clockGreeting">স্বাগতম</div>
+      <div class="header-right">
+        <div class="clock-pill">
+          <div class="clock-time" id="clockTime">--:--</div>
+          <div class="clock-greet" id="clockGreeting">স্বাগতম</div>
+        </div>
+        <button type="button" class="gear-btn" id="openSettingsBtn" title="Settings & Add More Link" aria-label="Settings">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
       </div>
     </header>
 
     <!-- TABS & OPEN PREFERENCE -->
     <section class="control-bar">
       <div class="tab-group">
-        <button type="button" class="tab-pill active" data-tab="toolsPanel">⚡ সব টুলস (৪)</button>
+        <button type="button" class="tab-pill active" data-tab="toolsPanel">⚡ টুলস (<span id="totalToolsCount">5</span>)</button>
         <button type="button" class="tab-pill" data-tab="notesPanel">📝 নোট</button>
         <button type="button" class="tab-pill" data-tab="linksPanel">🔗 লিংক</button>
       </div>
 
-      <label class="toggle-pill">
-        <span>নতুন ট্যাবে খুলুন</span>
+      <label class="toggle-pill" title="নতুন ট্যাবে ওপেন">
+        <span>নতুন ট্যাব</span>
         <div class="switch">
           <input type="checkbox" id="newTabToggle" />
           <span class="slider"></span>
@@ -536,8 +874,9 @@
       </label>
     </section>
 
-    <!-- PANEL 1: ZERO-SCROLL 2x2 TOOLS -->
+    <!-- PANEL 1: MAIN ENGINE + ZERO-SCROLL 2x2 TOOLS + CUSTOM LINKS -->
     <section class="panel active" id="toolsPanel">
+      <div id="featuredEngineMount"></div>
       <div class="tools-grid" id="toolsGrid"></div>
     </section>
 
@@ -573,8 +912,66 @@
     </section>
   </main>
 
+  <!-- ================= SETTINGS MODAL (ADD MORE LINK) ================= -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <strong style="font-size:16px;">⚙️ Dashboard Settings</strong>
+          <div style="font-size:12px; color:var(--text-secondary);">হোম স্ক্রিনে নতুন টুল / লিংক যোগ ও ম্যানেজ করুন</div>
+        </div>
+        <button type="button" class="btn-icon" id="closeSettingsBtn" style="font-size:14px; padding:6px 10px;">✕</button>
+      </div>
+
+      <div class="form-box">
+        <div style="font-size:13.5px; font-weight:800; color:var(--secondary); margin-bottom:10px;" id="formHeading">
+          ➕ Add More Link (হোম পেজে নতুন কার্ড যোগ করুন)
+        </div>
+
+        <label class="field-label" for="customNameInput">১. নাম (Tool / Link Name) *</label>
+        <input type="text" class="form-input" id="customNameInput" placeholder="যেমন: YouTube Studio বা Thumbnail Maker" />
+
+        <label class="field-label" for="customDescInput">২. ছোট বিবরণ (ঐচ্ছিক)</label>
+        <input type="text" class="form-input" id="customDescInput" placeholder="যেমন: ভিডিও আপলোড ও অ্যানালিটিক্স ড্যাশবোর্ড" />
+
+        <label class="field-label" for="customUrlInput">৩. লিংক (URL) *</label>
+        <input type="url" class="form-input" id="customUrlInput" placeholder="https://example.com অথবা tool.html" />
+
+        <label class="field-label" for="customLogoInput">৪. লোগো ইউআরএল (Logo URL - ঐচ্ছিক)</label>
+        <div class="logo-preview-row">
+          <div class="logo-preview-box" id="logoPreviewBox">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </div>
+          <input type="url" class="form-input" id="customLogoInput" style="margin-bottom:0;" placeholder="https://.../logo.png" />
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <button type="button" class="btn-primary-full" id="saveCustomToolBtn">+ হোম স্ক্রিনে যোগ করুন</button>
+          <button type="button" class="btn-sm" id="cancelEditBtn" style="display:none; white-space:nowrap;">বাতিল</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:13px; font-weight:800; margin-bottom:8px;">
+          📌 আপনার যোগ করা লিংকসমূহ (<span id="customToolsCount">0</span>টি)
+        </div>
+        <div id="customToolsList"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const TOOLS = [
+    const DEFAULT_LINK_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+
+    const MAIN_ENGINE = {
+      title: "BHOOT ENGINE",
+      badge: "MAIN ENGINE",
+      subBadge: "PRO",
+      desc: "episode.zip, voice.mp3, story.srt ও ফন্ট দিয়ে সম্পূর্ণ ভিডিও রেন্ডার ও YouTube মেটাডাটা।",
+      href: "https://alaminarif770-lgtm.github.io/bhoot-studio/"
+    };
+
+    const BUILTIN_TOOLS = [
       {
         title: "AI Voice Story Studio",
         badge: "TTS + R2",
@@ -582,7 +979,7 @@
         desc: "স্ক্রিপ্ট থেকে মাল্টি-স্পিকার AI ভয়েস ও R2 ব্যাকআপ।",
         href: "voice-studio.html",
         meta: "voice-studio.html",
-        icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`
       },
       {
         title: "AI Voice Glitch Fixer",
@@ -591,7 +988,7 @@
         desc: "অডিওর শেষের গ্লিচ ফিক্স ও -1 dB নর্মালাইজ MP3।",
         href: "ai-voice-glitch%20fixer.html",
         meta: "ai-voice-glitch fixer.html",
-        icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`
       },
       {
         title: "Video to MP3 Extractor",
@@ -600,7 +997,7 @@
         desc: "যেকোনো ভিডিও থেকে স্টুডিও কোয়ালিটি MP3 আলাদা করুন।",
         href: "video-to-mp3.html",
         meta: "video-to-mp3.html",
-        icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>`
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>`
       },
       {
         title: "Gmail Alias Generator",
@@ -609,7 +1006,7 @@
         desc: "মূল Gmail দিয়ে আনলিমিটেড ডট ও প্লাস ডেমো ইমেইল।",
         href: "balk-emails.html",
         meta: "balk-emails.html",
-        icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`
       }
     ];
 
@@ -620,6 +1017,18 @@
     ];
 
     const $ = id => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+    }
+
+    function sanitizeHref(raw) {
+      const val = String(raw || "").trim();
+      if (!val) return "#";
+      if (/^javascript:/i.test(val) || /^data:/i.test(val)) return "#";
+      if (/^(https?:\/\/|\/|\.\/)/i.test(val) || /^[a-zA-Z0-9_%-]+\.html/i.test(val)) return val;
+      return "https://" + val;
+    }
 
     // Clock
     function updateClock() {
@@ -650,30 +1059,208 @@
     try { newTabToggle.checked = localStorage.getItem("hub_new_tab") === "true"; } catch {}
     newTabToggle.addEventListener("change", () => {
       try { localStorage.setItem("hub_new_tab", newTabToggle.checked ? "true" : "false"); } catch {}
-      renderTools();
+      renderAllTools();
     });
 
-    // Render 2x2 Grid
-    function renderTools() {
+    // Custom Tools Storage
+    let customTools = [];
+    let editingIndex = -1;
+    try {
+      const saved = localStorage.getItem("hub_custom_tools");
+      if (saved) customTools = JSON.parse(saved);
+    } catch {}
+
+    function saveCustomTools() {
+      try { localStorage.setItem("hub_custom_tools", JSON.stringify(customTools)); } catch {}
+    }
+
+    function buildLogoHtml(logoUrl) {
+      if (!logoUrl || !logoUrl.trim()) return DEFAULT_LINK_SVG;
+      const safe = escapeHtml(sanitizeHref(logoUrl));
+      return `<img src="${safe}" alt="Logo" onerror="this.parentElement.innerHTML='${DEFAULT_LINK_SVG.replace(/'/g, "\\'")}'" />`;
+    }
+
+    // Render Main Engine + Built-in + Custom Tools
+    function renderAllTools() {
       const openNew = newTabToggle.checked;
-      $("toolsGrid").innerHTML = TOOLS.map(t => `
-        <a class="tool-card" href="${t.href}" ${openNew ? 'target="_blank" rel="noopener"' : ''}>
+      const targetAttr = openNew ? 'target="_blank" rel="noopener"' : '';
+
+      // 1. Highlighted Main Engine Card
+      $("featuredEngineMount").innerHTML = `
+        <a class="engine-hero-card" href="${MAIN_ENGINE.href}" ${targetAttr}>
+          <div class="engine-left">
+            <div class="engine-play-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="7 4 20 12 7 20 7 4"/>
+              </svg>
+            </div>
+            <div class="engine-info">
+              <div class="engine-badges">
+                <span class="badge-main">★ ${MAIN_ENGINE.badge}</span>
+                <span class="badge-pro">${MAIN_ENGINE.subBadge}</span>
+              </div>
+              <div class="engine-title">${MAIN_ENGINE.title}</div>
+              <div class="engine-desc">${MAIN_ENGINE.desc}</div>
+            </div>
+          </div>
+          <div class="engine-cta">ওপেন ইঞ্জিন ${openNew ? '↗' : '→'}</div>
+        </a>
+      `;
+
+      // 2. Supporting Tools + User Added Custom Tools
+      const allGridTools = [
+        ...BUILTIN_TOOLS,
+        ...customTools.map(ct => ({
+          title: ct.name,
+          badge: "Custom",
+          badgeClass: "hot",
+          desc: ct.desc || ct.url,
+          href: sanitizeHref(ct.url),
+          meta: ct.url,
+          icon: buildLogoHtml(ct.logo)
+        }))
+      ];
+
+      $("totalToolsCount").textContent = 1 + allGridTools.length;
+
+      $("toolsGrid").innerHTML = allGridTools.map(t => `
+        <a class="tool-card" href="${escapeHtml(t.href)}" ${targetAttr}>
           <div>
             <div class="tool-top">
               <div class="tool-icon">${t.icon}</div>
-              <span class="tool-tag ${t.badgeClass}">${t.badge}</span>
+              <span class="tool-tag ${t.badgeClass}">${escapeHtml(t.badge)}</span>
             </div>
-            <h2 class="tool-title" style="margin-top:10px;">${t.title}</h2>
-            <p class="tool-desc">${t.desc}</p>
+            <h2 class="tool-title" style="margin-top:8px;">${escapeHtml(t.title)}</h2>
+            <p class="tool-desc">${escapeHtml(t.desc)}</p>
           </div>
           <div class="tool-footer">
-            <span class="tool-meta">${t.meta}</span>
+            <span class="tool-meta">${escapeHtml(t.meta)}</span>
             <span class="launch-btn">ওপেন করুন ${openNew ? '↗' : '→'}</span>
           </div>
         </a>
       `).join("");
     }
-    renderTools();
+    renderAllTools();
+
+    // ================= SETTINGS MODAL LOGIC =================
+    const settingsModal = $("settingsModal");
+    const customNameInput = $("customNameInput");
+    const customDescInput = $("customDescInput");
+    const customUrlInput = $("customUrlInput");
+    const customLogoInput = $("customLogoInput");
+    const logoPreviewBox = $("logoPreviewBox");
+    const saveCustomToolBtn = $("saveCustomToolBtn");
+    const cancelEditBtn = $("cancelEditBtn");
+
+    function updateLogoPreview() {
+      const val = customLogoInput.value.trim();
+      logoPreviewBox.innerHTML = val ? buildLogoHtml(val) : DEFAULT_LINK_SVG;
+    }
+    customLogoInput.addEventListener("input", updateLogoPreview);
+
+    function resetCustomForm() {
+      editingIndex = -1;
+      customNameInput.value = "";
+      customDescInput.value = "";
+      customUrlInput.value = "";
+      customLogoInput.value = "";
+      updateLogoPreview();
+      $("formHeading").textContent = "➕ Add More Link (হোম পেজে নতুন কার্ড যোগ করুন)";
+      saveCustomToolBtn.textContent = "+ হোম স্ক্রিনে যোগ করুন";
+      cancelEditBtn.style.display = "none";
+    }
+
+    function renderCustomToolsManager() {
+      $("customToolsCount").textContent = customTools.length;
+      const list = $("customToolsList");
+      if (!customTools.length) {
+        list.innerHTML = `<div style="font-size:12px; color:var(--text-secondary); padding:12px; text-align:center; border:1px dashed var(--border); border-radius:12px;">এখনো কোনো কাস্টম লিংক যোগ করা হয়নি।</div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      customTools.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "custom-list-item";
+        row.innerHTML = `
+          <div class="custom-item-left">
+            <div class="logo-preview-box" style="width:36px; height:36px;">${buildLogoHtml(item.logo)}</div>
+            <div class="custom-item-meta">
+              <strong>${escapeHtml(item.name)}</strong>
+              <small>${escapeHtml(item.url)}</small>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" class="btn-icon edit-btn" title="এডিট">✏️</button>
+            <button type="button" class="btn-icon del del-btn" title="ডিলিট">🗑️</button>
+          </div>
+        `;
+
+        row.querySelector(".edit-btn").addEventListener("click", () => {
+          editingIndex = idx;
+          customNameInput.value = item.name;
+          customDescInput.value = item.desc || "";
+          customUrlInput.value = item.url;
+          customLogoInput.value = item.logo || "";
+          updateLogoPreview();
+          $("formHeading").textContent = "✏️ লিংক এডিট করুন";
+          saveCustomToolBtn.textContent = "✓ আপডেট সেভ করুন";
+          cancelEditBtn.style.display = "inline-block";
+        });
+
+        row.querySelector(".del-btn").addEventListener("click", () => {
+          if (!confirm(`"${item.name}" হোম স্ক্রিন থেকে মুছে ফেলতে চান?`)) return;
+          customTools.splice(idx, 1);
+          saveCustomTools();
+          if (editingIndex === idx) resetCustomForm();
+          renderCustomToolsManager();
+          renderAllTools();
+        });
+
+        list.appendChild(row);
+      });
+    }
+
+    $("openSettingsBtn").addEventListener("click", () => {
+      renderCustomToolsManager();
+      settingsModal.classList.add("open");
+    });
+    $("closeSettingsBtn").addEventListener("click", () => {
+      resetCustomForm();
+      settingsModal.classList.remove("open");
+    });
+    settingsModal.addEventListener("click", e => {
+      if (e.target === settingsModal) {
+        resetCustomForm();
+        settingsModal.classList.remove("open");
+      }
+    });
+    cancelEditBtn.addEventListener("click", resetCustomForm);
+
+    saveCustomToolBtn.addEventListener("click", () => {
+      const name = customNameInput.value.trim();
+      const desc = customDescInput.value.trim();
+      const urlRaw = customUrlInput.value.trim();
+      const logo = customLogoInput.value.trim();
+
+      if (!name || !urlRaw) {
+        return alert("অন্তত 'নাম' এবং 'লিংক (URL)' লিখুন!");
+      }
+
+      const url = sanitizeHref(urlRaw);
+      const entry = { name, desc, url, logo };
+
+      if (editingIndex >= 0) {
+        customTools[editingIndex] = entry;
+      } else {
+        customTools.push(entry);
+      }
+
+      saveCustomTools();
+      resetCustomForm();
+      renderCustomToolsManager();
+      renderAllTools();
+    });
 
     // Check Saved Voice Projects Count
     try {
@@ -688,7 +1275,7 @@
         if (db.objectStoreNames.contains("projects")) {
           const c = db.transaction("projects", "readonly").objectStore("projects").count();
           c.onsuccess = () => {
-            $("voiceDbStatus").textContent = `Personal Hub • ৪টি টুল • ${c.result}টি সেভ করা গল্প`;
+            $("voiceDbStatus").textContent = `Creator Hub • ${c.result}টি সেভ করা গল্প`;
           };
         }
       };
@@ -712,7 +1299,7 @@
       }
     });
 
-    // Quick Links
+    // Quick Links Tab
     let quickLinks = [...DEFAULT_LINKS];
     try {
       const saved = localStorage.getItem("hub_quick_links");
@@ -731,7 +1318,7 @@
         const row = document.createElement("div");
         row.className = "quick-link-item";
         const a = document.createElement("a");
-        a.href = item.url; a.target = "_blank"; a.rel = "noopener";
+        a.href = sanitizeHref(item.url); a.target = "_blank"; a.rel = "noopener";
         a.textContent = `↗ ${item.name}`;
         const del = document.createElement("button");
         del.type = "button"; del.className = "btn-sm"; del.textContent = "✕";
@@ -747,7 +1334,7 @@
       const name = $("linkNameInput").value.trim();
       let url = $("linkUrlInput").value.trim();
       if (!name || !url) return alert("লিংকের নাম এবং URL দুইটাই লিখুন!");
-      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+      url = sanitizeHref(url);
       quickLinks.push({ name, url });
       saveLinks(); renderQuickLinks();
       $("linkNameInput").value = ""; $("linkUrlInput").value = "";
