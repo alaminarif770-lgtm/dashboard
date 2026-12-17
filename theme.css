@@ -1,0 +1,22 @@
+/* Shared look for all tool pages, matching the dashboard. Loaded last so it overrides page styles. */
+:root{--primary:#C8102E;--secondary:#A20D25;--bg:#FBF9F9;--card:#fff;--soft-accent:#FFF4F5;--soft-accent-border:#F1DADD;--border:#EFE6E7;--text:#1A1114;--text-secondary:#75676A;--shadow-card:0 1px 2px rgba(60,10,20,.04),0 10px 30px -22px rgba(60,10,20,.25)}
+html{scrollbar-gutter:stable}
+body{background:var(--bg)!important;padding-top:10px!important}
+.bg-wave-top,.bg-wave-bottom,body>svg[class*=wave]{display:none!important}
+main,.card,.view-panel,.studio-header{animation:none!important}
+.studio-wrapper{gap:10px!important}
+.backbar{width:100%;max-width:920px;margin:0 auto 8px;display:flex}
+.backbar a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--text);font:600 13px/1 system-ui,sans-serif;background:#fff;border:1px solid var(--border);border-radius:11px;padding:9px 13px}
+.backbar a:active{background:var(--soft-accent)}
+body{flex-direction:column!important;justify-content:flex-start!important;align-items:center!important}
+/* compact headers: no big artwork or long explanations */
+.studio-header{border-radius:16px!important;padding:12px 14px!important;box-shadow:none!important;background:#fff!important;border:1px solid var(--border)!important}
+.mic-visual-box,.visual-box,.studio-badge,.header-subtitle,.header-sub,.quality-pill{display:none!important}
+.header-content{text-align:left!important;align-items:flex-start!important;margin:0!important}
+.header-title{font-size:18px!important;margin:0!important}
+.card{border-radius:16px!important;border:1px solid var(--border)!important;box-shadow:var(--shadow-card)!important;padding:14px!important}
+.upload-zone{padding:18px 12px!important;gap:8px!important}
+.upload-icon-circle{width:46px!important;height:46px!important}
+button,.btn,.choose-file-pill{min-height:36px}
+.btn-icon,.edit-email-btn{min-height:0}
+.email-text{word-break:normal!important;overflow-wrap:anywhere;font-size:14px!important}
