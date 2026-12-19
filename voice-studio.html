@@ -2254,8 +2254,24 @@
 
     $("deleteProjectBtn").addEventListener("click", async () => {
       if (!currentProject) return;
-      if (!confirm(`"${currentProject.title}" লোকাল ভল্ট থেকে ডিলিট করতে চান?`)) return;
-      await deleteProjectFromDB(currentProject.id); $("newProjectBtn").click(); toast("প্রজেক্ট ডিলিট করা হয়েছে");
+      if (!confirm(`"${currentProject.title}" লোকাল ভল্ট ও R2 Cloud থেকে (অডিওসহ) ডিলিট করতে চান? API Key মুছবে না।`)) return;
+      const proj = currentProject;
+      let r2Msg = "";
+      if (hasR2Credentials()) {
+        try {
+          // শুধু এই প্রজেক্টের ফোল্ডার (projects/<নাম>-<id>/) মুছবে; config/api_keys.json ছোঁবে না
+          const items = await listR2AllObjects("projects/");
+          const mine = items.filter(it => {
+            const parts = it.key.split("/");
+            return parts.length >= 3 && parts[1].endsWith(`-${proj.id}`);
+          });
+          for (const it of mine) await r2SignedFetch("DELETE", it.key);
+          r2Msg = mine.length ? ` (R2 থেকে ${mine.length}টি ফাইলও মুছেছে)` : "";
+        } catch (err) {
+          alert("R2 থেকে অডিও ডিলিট করা যায়নি: " + err.message + "\nলোকাল প্রজেক্ট ডিলিট হচ্ছে; R2 থেকে পরে 'Cloud প্রজেক্ট দেখুন' দিয়ে মুছুন।");
+        }
+      }
+      await deleteProjectFromDB(proj.id); $("newProjectBtn").click(); toast("প্রজেক্ট ডিলিট করা হয়েছে" + r2Msg);
     });
 
     $("newProjectBtn").addEventListener("click", () => {
