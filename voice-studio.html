@@ -815,6 +815,9 @@
 
       <!-- Tab 2: Permanent R2 Vault + Restore -->
       <div id="r2Tab" class="tab-pane">
+        <div style="font-size:12px; color:var(--text-secondary); background:var(--soft-accent); border:1px solid var(--soft-accent-border); border-radius:12px; padding:9px 12px; margin-bottom:12px; line-height:1.5;">
+          🔒 Access Key ও Secret Key শুধু এই ব্রাউজারে সেভ থাকে, কোডে বা GitHub-এ নেই। নতুন ব্রাউজারে একবার বসিয়ে <strong>"সেটিংস সেভ"</strong> চাপলেই আপনার API Keys R2 থেকে নিজে ফিরে আসবে।
+        </div>
         <div class="grid-2">
           <div>
             <label class="field-label" for="r2Endpoint">R2 Endpoint</label>
@@ -884,8 +887,10 @@
     const PERM_R2 = {
       endpoint: "https://bca09c8cc7fd3d4f7e5980d9e8f84e9c.r2.cloudflarestorage.com",
       bucket: "voice-studio",
-      accessKey: "049f3552b1e18ed152a0122857aa90c3",
-      secretKey: "05a22c0a025e5562c2424bfa533ffee1abd67d3cbafe4f408d0c7b0c9dac6779"
+      // 🔒 Access Key / Secret Key কোডে রাখা হয় না (রিপোজিটরি পাবলিক)।
+      // এগুলো Settings → R2 Cloud Vault-এ একবার বসালে শুধু আপনার ব্রাউজারে সেভ থাকে।
+      accessKey: "",
+      secretKey: ""
     };
 
     const TARGET_SAMPLE_RATE = 44100;
@@ -1290,6 +1295,15 @@
       renderKeyCards();
       if (syncR2 && $("r2AutoSyncCheck").checked && hasR2Credentials()) {
         try {
+          // 🛟 নিরাপত্তা: নতুন তালিকা R2-এর আগের তালিকার চেয়ে ছোট হলে, পুরনোটা আগে ব্যাকআপ ফাইলে রেখে দেওয়া হয়
+          try {
+            const oldRes = await r2SignedFetch("GET", "config/api_keys.json");
+            const oldText = await oldRes.text();
+            const oldList = JSON.parse(oldText);
+            if (Array.isArray(oldList) && oldList.length > clean.length) {
+              await r2SignedFetch("PUT", "config/api_keys.backup.json", {}, oldText, "application/json");
+            }
+          } catch {}
           await r2SignedFetch("PUT", "config/api_keys.json", {}, JSON.stringify(clean, null, 2), "application/json");
         } catch {}
       }
@@ -1375,7 +1389,7 @@
     $("resetKeyQuotaBtn").addEventListener("click", () => { exhaustedKeys.clear(); renderKeyCards(); toast("কোটা স্ট্যাটাস রিসেট হয়েছে!"); });
     $("modelSelect").addEventListener("change", () => { safeSetLS("vss_model", $("modelSelect").value); renderKeyCards(); });
 
-    $("saveR2Btn").addEventListener("click", () => {
+    $("saveR2Btn").addEventListener("click", async () => {
       const c = getActiveR2Config();
       $("r2Endpoint").value = c.ep; $("r2Bucket").value = c.bucket;
       $("r2AccessKey").value = c.ak; $("r2SecretKey").value = c.sk;
@@ -1385,6 +1399,7 @@
       safeSetLS("vss_r2_sk", c.sk);
       safeSetLS("vss_r2_autosync", $("r2AutoSyncCheck").checked ? "true" : "false");
       updateR2Dot();
+      if (hasR2Credentials() && !apiKeyPool.length) { setTimeout(() => restoreKeysFromR2(false), 0); }
       toast("Permanent R2 সেটিংস সেভ হয়েছে!");
     });
     $("r2AutoSyncCheck").addEventListener("change", () => {
@@ -2472,6 +2487,12 @@
       db = await openDB();
       if (!apiKeyPool.length && hasR2Credentials()) {
         await restoreKeysFromR2(true);
+      }
+      // নতুন ব্রাউজার: R2 কী নেই → সরাসরি R2 ট্যাব খুলে দিই
+      if (!hasR2Credentials()) {
+        $("settingsModal").classList.add("open");
+        document.querySelector('[data-tab="r2Tab"]').click();
+        toast("🔒 প্রথমে R2 Access Key ও Secret Key বসিয়ে 'সেটিংস সেভ' চাপুন");
       }
       await autoLoadAllVoices(false);
       await refreshProjectList();
