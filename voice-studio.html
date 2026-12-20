@@ -620,9 +620,23 @@
           </div>
         </div>
 
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="parallelSelect">⚡ একসাথে কয়টি ব্যাচ জেনারেট হবে</label>
+          <select id="parallelSelect">
+            <option value="0" selected>সব একসাথে (প্যারালাল) — সবচেয়ে দ্রুত</option>
+            <option value="8">৮টি একসাথে</option>
+            <option value="4">৪টি একসাথে</option>
+            <option value="2">২টি একসাথে</option>
+            <option value="1">১টি করে (ধীর, সিরিয়াল)</option>
+          </select>
+          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:5px; line-height:1.45;">
+            কোনটা আগে শেষ হলো তাতে কিছু আসে যায় না — প্রতিটি অডিও নিজের ব্যাচ নম্বরেই বসে, মার্জ ও MP3 সবসময় ১, ২, ৩... ক্রমে হয়।
+          </div>
+        </div>
+
         <div class="flex" style="justify-content:space-between;">
           <div class="flex">
-            <button type="button" id="stopBtn" class="btn btn-soft" style="display:none;">⏹ থামান</button>
+            <button type="button" id="stopBtn"class="btn btn-soft" style="display:none;">⏹ থামান</button>
             <button type="button" id="retryFailedBtn" class="btn btn-outline">↻ ফেইল হওয়াগুলো আবার</button>
             <button type="button" id="toggleBlocksEditorBtn" class="btn btn-outline">ব্লক এডিট</button>
           </div>
@@ -848,6 +862,16 @@
           <div id="r2ProjectsList" style="font-size:12.5px; color:var(--text-secondary);">
             "🔄 Cloud প্রজেক্ট দেখুন" বাটনে ক্লিক করলে আপনার R2 বাকেটে সেভ থাকা সব গল্প দেখাবে।
           </div>
+        </div>
+
+        <!-- R2 অডিও ক্লিনআপ (API Keys সুরক্ষিত) -->
+        <div style="margin-top:16px; padding:14px; border:1px solid var(--soft-accent-border); background:var(--soft-accent); border-radius:14px;">
+          <strong style="font-size:13.5px;">🧹 R2 থেকে সব অডিও পরিষ্কার করুন</strong>
+          <div style="font-size:12px; color:var(--text-secondary); margin:6px 0 10px; line-height:1.5;">
+            বাকেটের সব .wav / .mp3 অডিও মুছে যাবে। <strong>API Keys (config/) ও প্রজেক্ট script.json কখনো মুছবে না।</strong>
+          </div>
+          <button type="button" id="cleanR2AudioBtn" class="btn btn-primary-red">🗑️ সব অডিও মুছুন</button>
+          <div id="r2CleanStatus" class="status-box" style="margin-top:10px;"></div>
         </div>
       </div>
     </div>
@@ -1081,13 +1105,13 @@
       });
     }
 
-    async function saveProjectToDB() {
-      if (!db || !currentProject) return;
-      currentProject.updatedAt = Date.now();
+    async function saveProjectToDB(proj = currentProject) {
+      if (!db || !proj) return;
+      proj.updatedAt = Date.now();
       return new Promise(resolve => {
         try {
           const tx = db.transaction("projects", "readwrite");
-          tx.objectStore("projects").put(currentProject);
+          tx.objectStore("projects").put(proj);
           tx.oncomplete = () => { refreshProjectList(); resolve(); };
           tx.onerror = () => resolve();
         } catch { resolve(); }
@@ -1654,8 +1678,9 @@
         `;
         if (batch.audioBuffer) div.querySelector("audio").src = URL.createObjectURL(new Blob([batch.audioBuffer], { type: "audio/wav" }));
         div.querySelector(".gen-one").addEventListener("click", async () => {
+          if (queueRunning) { toast("একসাথে জেনারেট চলছে — শেষ হলে রিটেক করুন"); return; }
           isGenerating = true; updateGenProgress();
-          await generateBatchWithFailover(idx, true);
+          await generateBatchWithFailover(idx, true, currentProject, 0);
           isGenerating = false; updateGenProgress();
         });
         listEl.appendChild(div);
@@ -1688,27 +1713,34 @@
       };
     }
 
-    async function generateBatchWithFailover(idx, singleMode = false) {
+    // proj  : যে প্রজেক্টের জন্য জেনারেট হচ্ছে (মাঝপথে প্রজেক্ট বদলালেও ডেটা গুলিয়ে যাবে না)
+    // keyOffset : প্যারালালে ব্যাচগুলো আলাদা আলাদা Key দিয়ে শুরু করবে, যাতে একটা Key-তেই সব চাপ না পড়ে
+    async function generateBatchWithFailover(idx, singleMode = false, proj = currentProject, keyOffset = 0) {
       if (!apiKeyPool.length) {
         toast("আগে কমপক্ষে ১টি Gemini API Key যোগ করুন!");
         $("settingsModal").classList.add("open"); return false;
       }
 
-      const batch = currentProject.batches[idx];
-      batch.status = "running"; batch.errorMsg = ""; renderBatches();
+      const batch = proj.batches[idx];
+      const isCurrent = () => proj === currentProject;
+      // ক্রম-সুরক্ষা: ফলাফল শুধু এই নির্দিষ্ট ব্যাচ অবজেক্টেই বসবে; ব্যাচ লিস্ট বদলে গেলে ফলাফল ফেলে দেওয়া হবে
+      const stillValid = () => proj.batches[idx] === batch;
+      batch.status = "running"; batch.errorMsg = ""; if (isCurrent()) renderBatches();
 
       const primary = $("modelSelect").value, models = [primary];
       if ($("autoLiteCheck").checked && primary !== "gemini-3.8-flash-lite-tts") models.push("gemini-3.8-flash-lite-tts");
 
       for (const model of models) {
-        for (let kIdx = 0; kIdx < apiKeyPool.length; kIdx++) {
-          const keyObj = apiKeyPool[kIdx];
+        const keyCount = apiKeyPool.length;
+        for (let n = 0; n < keyCount; n++) {
+          const keyObj = apiKeyPool[(n + keyOffset) % keyCount];
+          if (!keyObj) continue;
           if (exhaustedKeys.has(`${keyObj.key}|${model}`)) continue;
 
           for (let attempt = 1; attempt <= 2; attempt++) {
-            if (stopRequested) return false;
+            if (stopRequested) { if (batch.status === "running") batch.status = "idle"; if (isCurrent()) renderBatches(); return false; }
             try {
-              setBoxStatus($("genStatus"), `ব্যাচ ${idx + 1} তৈরি হচ্ছে (${escapeHtml(keyObj.label)} • ${model.includes("lite") ? "Lite" : "Flash"})...`, "info");
+              if (singleMode) setBoxStatus($("genStatus"), `ব্যাচ ${idx + 1} তৈরি হচ্ছে (${escapeHtml(keyObj.label)} • ${model.includes("lite") ? "Lite" : "Flash"})...`, "info");
               const res = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "x-goog-api-key": keyObj.key },
@@ -1716,6 +1748,11 @@
               });
               const data = await res.json();
 
+              // প্যারালালে সাময়িক rate-limit (429) হতে পারে: Key বাতিল করার আগে একবার অপেক্ষা করে আবার চেষ্টা
+              if (res.status === 429 && attempt < 2) {
+                await new Promise(r => setTimeout(r, 4000 + Math.random() * 3000));
+                continue;
+              }
               if (res.status === 429 || res.status === 401 || res.status === 403) {
                 exhaustedKeys.add(`${keyObj.key}|${model}`); renderKeyCards();
                 toast(`${keyObj.label} (${res.status}) — পরের Key দেখা হচ্ছে...`); break;
@@ -1729,6 +1766,9 @@
               const audioBlock = modelStep?.content?.find(c => c.type === "audio");
               if (!audioBlock?.data) throw new Error("অডিও ডেটা পাওয়া যায়নি।");
 
+              // ব্যাচ লিস্ট এর মধ্যে বদলে গেলে (ব্লক এডিট/কাস্টিং পরিবর্তন) এই পুরনো ফলাফল বসানো হবে না
+              if (!stillValid()) return false;
+
               batch.audioBuffer = base64ToArrayBuffer(audioBlock.data);
               batch.status = "done";
               batch.usedKeyHint = `${keyObj.label} · ${model.includes("lite") ? "Lite" : "Flash"}`;
@@ -1736,15 +1776,16 @@
 
               if ($("r2AutoSyncCheck").checked && hasR2Credentials()) {
                 try {
-                  const prefix = getProjectR2Prefix(currentProject);
-                  await r2PutProjectMeta(prefix, currentProject);
+                  const prefix = getProjectR2Prefix(proj);
+                  await r2PutProjectMeta(prefix, proj);
                   await r2SignedFetch("PUT", `${prefix}/batch-${String(idx + 1).padStart(2, "0")}.wav`, {}, batch.audioBuffer, "audio/wav");
                   batch.r2Synced = true;
                 } catch {}
               }
 
-              await saveProjectToDB(); renderBatches(); updateGenProgress();
-              if (singleMode) await mergeAndPreparePreview(true);
+              await saveProjectToDB(proj);
+              if (isCurrent()) { renderBatches(); updateGenProgress(); }
+              if (singleMode && isCurrent()) await mergeAndPreparePreview(true);
               return true;
             } catch (err) {
               if (attempt < 2) { await new Promise(r => setTimeout(r, 2000)); continue; }
@@ -1754,35 +1795,67 @@
         }
       }
 
+      if (!stillValid()) return false;
       batch.status = "error";
       if (!batch.errorMsg) batch.errorMsg = "সব Key-তে কোটা শেষ বা কাজ করছে না! নতুন Key যোগ করে আবার জেনারেট চাপুন।";
-      await saveProjectToDB(); renderBatches(); updateGenProgress();
+      await saveProjectToDB(proj);
+      if (isCurrent()) { renderBatches(); updateGenProgress(); }
       return false;
     }
 
+    let queueRunning = false;
+    let mergeMissingBatches = [];
+
+    // সব পেন্ডিং ব্যাচ একসাথে (প্যারালাল) জেনারেট। ব্যাচ নম্বর অনুযায়ী ফলাফল নিজ নিজ জায়গায় বসে,
+    // তাই কোনটা আগে শেষ হলো তাতে মার্জ/এক্সপোর্টের ক্রম বদলায় না।
     async function runBatchQueue(onlyFailed = false) {
-      if (!currentProject) return;
-      isGenerating = true; stopRequested = false;
+      if (!currentProject || queueRunning) return;
+      const proj = currentProject;
+      const pending = [];
+      proj.batches.forEach((b, i) => {
+        if (b.audioBuffer) return;
+        if (onlyFailed && b.status !== "error") return;
+        pending.push(i);
+      });
+      if (!pending.length) { toast(onlyFailed ? "কোনো ফেইল ব্যাচ নেই" : "সব ব্যাচ আগেই জেনারেট হয়েছে"); return; }
+
+      queueRunning = true; isGenerating = true; stopRequested = false;
       $("generateAllBtn").disabled = true; $("stopBtn").style.display = "inline-flex";
       updateGenProgress();
 
-      for (let i = 0; i < currentProject.batches.length; i++) {
-        if (stopRequested) break;
-        const b = currentProject.batches[i];
-        if (b.audioBuffer) continue;
-        if (onlyFailed && b.status !== "error") continue;
+      const total = proj.batches.length;
+      const showSummary = () => {
+        if (proj !== currentProject) return;
+        const done = proj.batches.filter(b => b.audioBuffer).length;
+        const running = proj.batches.filter(b => b.status === "running").length;
+        const failed = proj.batches.filter(b => b.status === "error").length;
+        setBoxStatus($("genStatus"), `⚡ একসাথে জেনারেট চলছে — ${running}টি চলছে • ${done}/${total} সম্পন্ন${failed ? ` • ${failed}টি ব্যর্থ` : ""}`, "info");
+      };
 
-        const ok = await generateBatchWithFailover(i, false);
-        if (!ok && b.errorMsg.includes("কোটা শেষ")) {
-          setBoxStatus($("genStatus"), `ব্যাচ ${i + 1}-এ সব Key-এর কোটা শেষ। ⚙️ Keys & R2 থেকে নতুন Key যোগ করে আবার চাপুন।`, "error");
-          break;
+      const limit = Number($("parallelSelect").value) || pending.length;
+      let cursor = 0;
+      const worker = async () => {
+        while (!stopRequested) {
+          const n = cursor++;
+          if (n >= pending.length) return;
+          await generateBatchWithFailover(pending[n], false, proj, n);
+          showSummary();
         }
-        if (i < currentProject.batches.length - 1 && !stopRequested) await new Promise(r => setTimeout(r, 1000));
+      };
+      const ticker = setInterval(showSummary, 1500);
+      try {
+        await Promise.all(Array.from({ length: Math.min(limit, pending.length) }, worker));
+      } finally {
+        clearInterval(ticker);
+        queueRunning = false; isGenerating = false;
+        $("generateAllBtn").disabled = false; $("stopBtn").style.display = "none";
       }
 
-      isGenerating = false;
-      $("generateAllBtn").disabled = false; $("stopBtn").style.display = "none";
-      updateGenProgress();
+      if (proj !== currentProject) return;
+      proj.batches.forEach(b => { if (b.status === "running") b.status = b.audioBuffer ? "done" : "idle"; });
+      renderBatches(); updateGenProgress();
+      const quotaFail = proj.batches.some(b => b.status === "error" && (b.errorMsg || "").includes("কোটা শেষ"));
+      if (quotaFail) setBoxStatus($("genStatus"), "কিছু ব্যাচে সব Key-এর কোটা শেষ। ⚙️ Keys থেকে নতুন Key যোগ করে '↻ ফেইল হওয়াগুলো আবার' চাপুন।", "error");
       await mergeAndPreparePreview(true);
     }
 
@@ -1838,8 +1911,14 @@
 
     async function mergeAndPreparePreview(silent = false) {
       if (!currentProject) return;
+      // ready সবসময় ব্যাচ নম্বরের ক্রমে (১, ২, ৩...) — filter ক্রম বদলায় না
       const ready = currentProject.batches.filter(b => b.audioBuffer);
       if (!ready.length) { if (!silent) alert("আগে অন্তত একটি ব্যাচ জেনারেট করুন!"); return; }
+      // মাঝখানের কোনো ব্যাচ বাদ পড়লে ধরা পড়বে (এক্সপোর্টে চুপচাপ অংশ হারিয়ে যাওয়া ঠেকাতে)
+      mergeMissingBatches = currentProject.batches.map((b, i) => b.audioBuffer ? 0 : i + 1).filter(Boolean);
+      if (mergeMissingBatches.length) {
+        setBoxStatus($("genStatus"), `⚠️ ব্যাচ ${mergeMissingBatches.join(", ")} এখনো নেই — প্রিভিউতে এই অংশগুলো বাদ আছে। আগে এগুলো জেনারেট করুন।`, "error");
+      }
 
       stopPlaybackUI();
       try {
@@ -2007,6 +2086,7 @@
 
     $("exportBtn").addEventListener("click", async () => {
       if (!processedAudio) return;
+      if (mergeMissingBatches.length && !confirm(`⚠️ ব্যাচ ${mergeMissingBatches.join(", ")} এখনো জেনারেট হয়নি।\nএই অবস্থায় এক্সপোর্ট করলে MP3 থেকে গল্পের ওই অংশগুলো বাদ যাবে।\n\nতবুও এক্সপোর্ট করবেন?`)) return;
       $("exportBtn").disabled = true;
       const wrap = $("exportProgressWrap");
       wrap.classList.add("active"); wrap.classList.remove("done-state");
@@ -2037,7 +2117,15 @@
       return encodeURIComponent(str).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
     }
 
+    // 🔒 API Key সুরক্ষা: config/ ফোল্ডার ও api_keys ফাইল কোনো অবস্থাতেই R2 থেকে ডিলিট হবে না
+    function isProtectedR2Key(key) {
+      return /^config\//i.test(key || "") || /api_keys/i.test(key || "");
+    }
+
     async function r2SignedFetch(method, objectKey = "", queryParams = {}, bodyData = null, contentType = "") {
+      if (method === "DELETE" && isProtectedR2Key(objectKey)) {
+        throw new Error("🔒 সুরক্ষিত ফাইল (API Keys) ডিলিট করা যাবে না: " + objectKey);
+      }
       const { ep, bucket, ak, sk } = getActiveR2Config();
       const urlObj = new URL(ep), host = urlObj.host;
       const encodedKey = objectKey ? objectKey.split("/").map(rfc3986).join("/") : "";
@@ -2137,7 +2225,8 @@
     async function listR2AllObjects(prefix = "projects/") {
       let keys = [], token = "";
       do {
-        const q = { "list-type": "2", "prefix": prefix };
+        const q = { "list-type": "2" };
+        if (prefix) q["prefix"] = prefix;
         if (token) q["continuation-token"] = token;
         const res = await r2SignedFetch("GET", "", q);
         const xml = new DOMParser().parseFromString(await res.text(), "application/xml");
@@ -2151,6 +2240,62 @@
       } while (token);
       return keys;
     }
+
+    // একসাথে কয়েকটি ফাইল ডিলিট (সুরক্ষিত key বাদ দিয়ে)। ফেরত দেয়: { ok, failed }
+    async function r2DeleteKeys(keys, onProgress) {
+      const safe = keys.filter(k => !isProtectedR2Key(k));
+      let ok = 0, doneCount = 0, firstErr = "";
+      const failed = [];
+      let next = 0;
+      const worker = async () => {
+        while (next < safe.length) {
+          const k = safe[next++];
+          try { await r2SignedFetch("DELETE", k); ok++; }
+          catch (err) { failed.push(k); if (!firstErr) firstErr = err.message || String(err); }
+          doneCount++;
+          if (onProgress) onProgress(doneCount, safe.length);
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(6, safe.length) }, worker));
+      return { ok, failed, firstErr, skipped: keys.length - safe.length };
+    }
+
+    function r2DeleteHint(msg) {
+      return /Failed to fetch|NetworkError|Load failed/i.test(msg || "")
+        ? "\n💡 Cloudflare → R2 → voice-studio → Settings → CORS Policy-তে AllowedMethods-এ DELETE যোগ করুন।"
+        : "";
+    }
+
+    // 🧹 বাকেটের সব অডিও ফাইল মুছুন (API Keys ও script.json অক্ষত)
+    const R2_AUDIO_RE = /\.(wav|mp3|m4a|aac|ogg|opus|flac|webm|weba|mp4)$/i;
+    $("cleanR2AudioBtn").addEventListener("click", async () => {
+      const st = $("r2CleanStatus"), btn = $("cleanR2AudioBtn");
+      if (!hasR2Credentials()) return alert("আগে R2 সেটিংস দিন।");
+      btn.disabled = true;
+      try {
+        setBoxStatus(st, "⏳ বাকেট স্ক্যান করা হচ্ছে...", "info");
+        const all = await listR2AllObjects("");
+        const audio = all.filter(o => R2_AUDIO_RE.test(o.key) && !isProtectedR2Key(o.key));
+        if (!audio.length) { setBoxStatus(st, "✅ বাকেটে কোনো অডিও ফাইল নেই — সব পরিষ্কার।", "success"); return; }
+        const mb = (audio.reduce((a, o) => a + o.size, 0) / (1024 * 1024)).toFixed(2);
+        if (!confirm(`R2 বাকেটে ${audio.length}টি অডিও ফাইল (${mb} MB) আছে।\n\nসবগুলো স্থায়ীভাবে মুছে ফেলবেন?\n✅ API Keys মুছবে না\n✅ প্রজেক্টের script.json মুছবে না`)) {
+          setBoxStatus(st, "বাতিল করা হয়েছে।", "info"); return;
+        }
+        const res = await r2DeleteKeys(audio.map(o => o.key), (d, t) =>
+          setBoxStatus(st, `🗑️ মোছা হচ্ছে... ${d}/${t}`, "info"));
+        if (currentProject) {
+          currentProject.batches.forEach(b => { b.r2Synced = false; });
+          await saveProjectToDB(); renderBatches();
+        }
+        if (res.failed.length) {
+          setBoxStatus(st, `⚠️ ${res.ok}টি মুছেছে, ${res.failed.length}টি পারেনি: ${escapeHtml(res.firstErr)}${escapeHtml(r2DeleteHint(res.firstErr))}`, "error");
+        } else {
+          setBoxStatus(st, `✅ ${res.ok}টি অডিও ফাইল (${mb} MB) মুছে গেছে। API Keys অক্ষত আছে।`, "success");
+        }
+      } catch (err) {
+        setBoxStatus(st, `❌ ত্রুটি: ${escapeHtml(err.message)}`, "error");
+      } finally { btn.disabled = false; }
+    });
 
     $("listR2ProjectsBtn").addEventListener("click", async () => {
       const box = $("r2ProjectsList");
@@ -2194,7 +2339,8 @@
           if (hasScript) row.querySelector(".restore-r2").addEventListener("click", () => restoreProjectFromR2(g));
           row.querySelector(".del-r2").addEventListener("click", async () => {
             if (!confirm(`"${g.name}" Cloud থেকে স্থায়ীভাবে ডিলিট করতে চান?`)) return;
-            for (const fk of g.files) await r2SignedFetch("DELETE", fk);
+            const res = await r2DeleteKeys(g.files);
+            if (res.failed.length) { alert(`${res.failed.length}টি ফাইল মোছা যায়নি: ${res.firstErr}${r2DeleteHint(res.firstErr)}`); $("listR2ProjectsBtn").click(); return; }
             toast("Cloud থেকে ডিলিট হয়েছে"); $("listR2ProjectsBtn").click();
           });
           box.appendChild(row);
@@ -2265,8 +2411,9 @@
             const parts = it.key.split("/");
             return parts.length >= 3 && parts[1].endsWith(`-${proj.id}`);
           });
-          for (const it of mine) await r2SignedFetch("DELETE", it.key);
-          r2Msg = mine.length ? ` (R2 থেকে ${mine.length}টি ফাইলও মুছেছে)` : "";
+          const res = await r2DeleteKeys(mine.map(it => it.key));
+          r2Msg = mine.length ? ` (R2 থেকে ${res.ok}টি ফাইলও মুছেছে)` : "";
+          if (res.failed.length) alert(`R2 থেকে ${res.failed.length}টি ফাইল মোছা যায়নি: ${res.firstErr}${r2DeleteHint(res.firstErr)}\nসেটিংস → R2 Cloud Vault → "সব অডিও মুছুন" দিয়ে পরে আবার চেষ্টা করুন।`);
         } catch (err) {
           alert("R2 থেকে অডিও ডিলিট করা যায়নি: " + err.message + "\nলোকাল প্রজেক্ট ডিলিট হচ্ছে; R2 থেকে পরে 'Cloud প্রজেক্ট দেখুন' দিয়ে মুছুন।");
         }
