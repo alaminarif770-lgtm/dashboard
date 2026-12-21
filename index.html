@@ -206,6 +206,20 @@ a.engine-hero-card,a.engine-hero-card:hover{background:linear-gradient(120deg,#C
         <button type="button" class="btn-icon" id="closeSettingsBtn" style="font-size:14px; padding:6px 10px;">✕</button>
       </div>
 
+      <div class="form-box" id="ytKeyBox" style="padding-bottom:16px; border-bottom:1px solid var(--border);">
+        <div style="font-size:13.5px; font-weight:800; color:var(--secondary); margin-bottom:4px;">YouTube API Key (সব YouTube টুলে কাজ করবে)</div>
+        <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:10px;">একবার এখানে সেভ করলেই সব YouTube টুলে চলবে। Key শুধু এই ব্রাউজারে থাকে, GitHub বা ক্লাউডে যায় না।</div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <input type="password" class="form-input" id="ytKeyInput" style="margin-bottom:0;" placeholder="AIzaSy..." autocomplete="off" />
+          <button type="button" class="btn-sm" id="ytKeyToggle" style="white-space:nowrap;">দেখুন</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-primary-full" id="ytKeySave">API Key সেভ করুন</button>
+          <button type="button" class="btn-sm" id="ytKeyClear" style="white-space:nowrap;">মুছুন</button>
+        </div>
+        <div id="ytKeyStatus" style="font-size:12px; margin-top:8px; min-height:16px;"></div>
+      </div>
+
       <div class="form-box">
         <div style="font-size:13.5px; font-weight:800; color:var(--secondary); margin-bottom:10px;" id="formHeading">
           Add More Link (সব ডিভাইসে সেভ থাকবে)
@@ -760,6 +774,44 @@ a.engine-hero-card,a.engine-hero-card:hover{background:linear-gradient(120deg,#C
       console.warn("Firestore snapshot error:", err.message);
       setSyncBadge("Local Only", true);
     });
+
+    // ================= YOUTUBE API KEY (browser only, never synced to cloud) =================
+    const YT_KEY_NAME = "yt_api_key";
+    const ytKeyInput = $("ytKeyInput");
+    const ytKeyStatus = $("ytKeyStatus");
+    function ytMsg(text, ok) {
+      ytKeyStatus.textContent = text;
+      ytKeyStatus.style.color = ok ? "var(--success)" : "var(--text-secondary)";
+    }
+    function ytLoadKey() {
+      let k = "";
+      try { k = (localStorage.getItem(YT_KEY_NAME) || "").trim(); } catch {}
+      ytKeyInput.value = k;
+      ytMsg(k ? `সেভ করা আছে (••••${k.slice(-4)})` : "এখনো কোনো Key সেভ করা নেই", !!k);
+    }
+    $("ytKeyToggle").addEventListener("click", () => {
+      const hidden = ytKeyInput.type === "password";
+      ytKeyInput.type = hidden ? "text" : "password";
+      $("ytKeyToggle").textContent = hidden ? "লুকান" : "দেখুন";
+    });
+    $("ytKeySave").addEventListener("click", () => {
+      const k = ytKeyInput.value.trim();
+      if (!k) return ytMsg("আগে API Key লিখুন", false);
+      try { localStorage.setItem(YT_KEY_NAME, k); } catch { return ytMsg("এই ব্রাউজারে সেভ করা গেল না (প্রাইভেট মোড?)", false); }
+      ytMsg(`সেভ হয়েছে ✓ (••••${k.slice(-4)}) — সব YouTube টুলে কাজ করবে`, true);
+    });
+    $("ytKeyClear").addEventListener("click", () => {
+      try { localStorage.removeItem(YT_KEY_NAME); } catch {}
+      ytKeyInput.value = "";
+      ytMsg("Key মুছে ফেলা হয়েছে", false);
+    });
+    ytLoadKey();
+    $("openSettingsBtn").addEventListener("click", ytLoadKey);
+    // YouTube tools link here with ?settings=key to open the key box directly
+    if (new URLSearchParams(location.search).get("settings") === "key") {
+      $("openSettingsBtn").click();
+      setTimeout(() => ytKeyInput.focus(), 50);
+    }
 
     // Voice Studio DB Count
     try {

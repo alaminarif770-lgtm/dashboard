@@ -3,35 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HD থাম্বনেইল (লিংক থেকে) • Studio Dashboard</title>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="theme.css">
+  <title>HD থাম্বনেইল • Studio Dashboard</title>
   <link rel="stylesheet" href="yt-tools.css">
+  <link rel="stylesheet" href="theme.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
   <div class="backbar"><a href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ড্যাশবোর্ড</a></div>
-  <main class="yt-wrap">
-    <div class="card">
-      <div class="page-title">
-        <h1>HD থাম্বনেইল (ভিডিও লিংক থেকে)</h1>
-        <p>এক বা একাধিক ভিডিও লিংক দিন — ১২৮০×৭২০ HD সহ সব সাইজের থাম্বনেইল পাবেন। এখানে API Key লাগে না।</p>
-      </div>
-      <label for="linksInput">ভিডিও লিংক বা ID (প্রতি লাইনে একটি)</label>
-      <textarea id="linksInput" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ&#10;https://youtu.be/dQw4w9WgXcQ&#10;https://www.youtube.com/shorts/..."></textarea>
-      <div class="actions">
-        <span class="hint" style="margin:0">watch, youtu.be, shorts, embed ও live লিংক চলবে।</span>
-        <button type="button" class="btn btn-primary" id="goBtn">থাম্বনেইল বের করুন</button>
-      </div>
+  <main class="studio-wrapper">
+    <header class="studio-header">
+      <div class="header-content"><h1 class="header-title"><span class="highlight">HD</span> থাম্বনেইল (লিংক থেকে)</h1></div>
+    </header>
+
+    <section class="card">
+      <div class="card-top-bar"><div class="step-pill"><span class="step-num">1</span><span>ধাপ ১ • ভিডিও লিংক</span></div></div>
+      <label class="field-label" for="linksInput"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>ভিডিও লিংক বা ID (প্রতি লাইনে একটি)</label>
+      <textarea id="linksInput" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/...&#10;https://www.youtube.com/shorts/..."></textarea>
+      <p class="hint" style="margin-bottom:14px">১২৮০×৭২০ HD সহ সব সাইজ পাবেন। এই টুলে API Key লাগে না।</p>
+      <button type="button" class="btn btn-primary block" id="goBtn">থাম্বনেইল বের করুন</button>
       <div id="statusBox" class="status"></div>
       <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
-    </div>
+    </section>
 
-    <div id="toolbar" class="toolbar">
-      <h2 id="countHeading"></h2>
-      <button class="btn btn-ok" id="zipBtn">সেরা কোয়ালিটি সব ZIP</button>
-    </div>
-    <div id="grid" class="grid"></div>
+    <section id="toolbar" class="card result-card">
+      <div class="card-top-bar">
+        <div class="step-pill"><span class="step-num">2</span><span>ধাপ ২ • ডাউনলোড</span></div>
+        <button class="btn btn-ok btn-sm" id="zipBtn">সেরা কোয়ালিটি সব ZIP</button>
+      </div>
+      <div class="result-title" id="countHeading"></div>
+      <div id="grid" class="grid"></div>
+    </section>
   </main>
 
   <script src="yt-common.js"></script>

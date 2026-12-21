@@ -103,25 +103,38 @@
     return ok;
   };
 
-  /* ---------- API key (browser only) ---------- */
-  T.initKeyField = () => {
-    const input = $("apiKey");
-    const toggle = $("toggleKeyBtn");
-    const save = $("saveKeyCheck");
-    try { input.value = localStorage.getItem(KEY_NAME) || ""; } catch (e) {}
-    toggle.addEventListener("click", () => {
-      const hidden = input.type === "password";
-      input.type = hidden ? "text" : "password";
-      toggle.textContent = hidden ? "লুকান" : "দেখুন";
-    });
-    T.readKey = () => {
-      const key = input.value.trim();
-      try {
-        if (save.checked && key) localStorage.setItem(KEY_NAME, key);
-        else localStorage.removeItem(KEY_NAME);
-      } catch (e) {}
-      return key;
+  /* ---------- API key (browser only) ----------
+   * The key is entered ONCE in the dashboard's Settings (gear) and saved in this
+   * browser's localStorage. Every YouTube tool reads it from there. */
+  const KEY_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M16 7l3 3"/></svg>';
+  const getKey = () => { try { return (localStorage.getItem(KEY_NAME) || "").trim(); } catch (e) { return ""; } };
+
+  T.initKey = () => {
+    const mount = $("keyBanner");
+    if (!mount) return;
+    const draw = () => {
+      const k = getKey();
+      if (k) {
+        mount.className = "key-banner ok";
+        mount.innerHTML = KEY_ICON + `<div class="kb-text">API Key সেভ করা আছে (••••${T.escapeHtml(k.slice(-4))})</div><a href="index.html?settings=key">পরিবর্তন</a>`;
+      } else {
+        mount.className = "key-banner";
+        mount.innerHTML = KEY_ICON + `<div class="kb-text">YouTube API Key সেট করা নেই। ড্যাশবোর্ডের ⚙ সেটিংসে একবার দিলেই সব টুলে কাজ করবে।</div><a href="index.html?settings=key">Key দিন</a>`;
+      }
     };
+    draw();
+    window.addEventListener("storage", draw);
+    window.addEventListener("pageshow", draw);
+  };
+
+  T.readKey = () => {
+    const k = getKey();
+    if (!k) {
+      T.showStatus("আগে ড্যাশবোর্ডের ⚙ সেটিংসে YouTube API Key সেভ করুন।", "error");
+      const b = $("keyBanner");
+      if (b && b.scrollIntoView) b.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    return k;
   };
 
   /* ---------- YouTube Data API ---------- */

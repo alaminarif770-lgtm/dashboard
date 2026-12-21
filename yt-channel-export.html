@@ -3,79 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>চ্যানেলের সব টাইটেল ও ডেসক্রিপশন • Studio Dashboard</title>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="theme.css">
+  <title>চ্যানেল ভিডিও এক্সপোর্ট • Studio Dashboard</title>
   <link rel="stylesheet" href="yt-tools.css">
+  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
   <div class="backbar"><a href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ড্যাশবোর্ড</a></div>
-  <main class="yt-wrap">
-    <div class="card">
-      <div class="page-title">
-        <h1>চ্যানেলের ভিডিও লিস্ট এক্সপোর্ট</h1>
-        <p>চ্যানেলের সব ভিডিওর টাইটেল, ডেসক্রিপশন, ট্যাগ, ভিউ ও তারিখ CSV বা TXT ফাইলে নামান।</p>
-      </div>
+  <main class="studio-wrapper">
+    <header class="studio-header">
+      <div class="header-content"><h1 class="header-title"><span class="highlight">চ্যানেল</span> ভিডিও এক্সপোর্ট</h1></div>
+    </header>
 
+    <section class="card">
+      <div class="card-top-bar"><div class="step-pill"><span class="step-num">1</span><span>ধাপ ১ • চ্যানেল ও ফিল্টার</span></div></div>
+      <div id="keyBanner" class="key-banner"></div>
       <div class="form-grid">
-        <div class="field">
-          <label for="apiKey">YouTube API Key</label>
-          <div class="input-wrap">
-            <input type="password" id="apiKey" placeholder="AIzaSy..." autocomplete="off" />
-            <button type="button" class="btn btn-sm" id="toggleKeyBtn">দেখুন</button>
-          </div>
-          <p class="hint">Key শুধু আপনার এই ব্রাউজারে থাকে, কোথাও আপলোড হয় না।</p>
-        </div>
-        <div class="field">
-          <label for="channelInput">চ্যানেলের লিংক, @Handle বা Channel ID</label>
-          <input type="text" id="channelInput" placeholder="যেমন: @MonerBhoot" />
-        </div>
-        <div class="field">
-          <label for="videoTypeSelect">ভিডিওর ধরন</label>
-          <select id="videoTypeSelect">
-            <option value="long_uulf" selected>শুধুমাত্র লং ভিডিও (Shorts বাদ)</option>
-            <option value="long_3min">৩ মিনিটের বড় ভিডিও</option>
-            <option value="all">সব ভিডিও (Shorts সহ)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="limitSelect">কতগুলো ভিডিও?</label>
-          <select id="limitSelect">
-            <option value="50" selected>সর্বোচ্চ ৫০টি (নতুন থেকে)</option>
-            <option value="200">সর্বোচ্চ ২০০টি</option>
-            <option value="all">চ্যানেলের সবগুলো</option>
-          </select>
-        </div>
+        <div class="field wide"><label class="field-label" for="channelInput"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>চ্যানেলের লিংক, @Handle বা Channel ID</label><input type="text" id="channelInput" placeholder="যেমন: @MonerBhoot বা youtube.com/@MonerBhoot" autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="videoTypeSelect"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>ভিডিওর ধরন</label><select id="videoTypeSelect"><option value="long_uulf" selected>শুধুমাত্র লং ভিডিও (Shorts বাদ)</option><option value="long_3min">৩ মিনিটের বড় ভিডিও</option><option value="all">সব ভিডিও (Shorts সহ)</option></select></div>
+        <div class="field"><label class="field-label" for="limitSelect"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>কতগুলো ভিডিও?</label><select id="limitSelect"><option value="50" selected>সর্বোচ্চ ৫০টি (নতুন থেকে)</option><option value="200">সর্বোচ্চ ২০০টি</option><option value="all">চ্যানেলের সবগুলো</option></select></div>
       </div>
-
-      <div class="actions">
-        <label class="check"><input type="checkbox" id="saveKeyCheck" checked /> এই ব্রাউজারে API Key সেভ রাখুন</label>
-        <button type="button" class="btn btn-primary" id="fetchBtn">ভিডিও লিস্ট আনুন</button>
-      </div>
+      <button type="button" class="btn btn-primary block" id="fetchBtn">ভিডিও লিস্ট আনুন</button>
       <div id="statusBox" class="status"></div>
-    </div>
+      <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
+    </section>
 
-    <div id="toolbar" class="toolbar">
-      <h2 id="heading"></h2>
-      <div class="btn-row">
-        <button class="btn btn-sm" id="copyTitlesBtn">সব টাইটেল কপি</button>
-        <button class="btn btn-sm" id="dlTxtBtn">টাইটেল TXT</button>
-        <button class="btn btn-sm btn-ok" id="dlCsvBtn">পুরো CSV</button>
+    <section id="toolbar" class="card result-card">
+      <div class="card-top-bar">
+        <div class="step-pill"><span class="step-num">2</span><span>ধাপ ২ • এক্সপোর্ট</span></div>
+        <div class="btn-row">
+          <button class="btn btn-sm" id="copyTitlesBtn">টাইটেল কপি</button>
+          <button class="btn btn-sm" id="dlTxtBtn">টাইটেল TXT</button>
+          <button class="btn btn-ok btn-sm" id="dlCsvBtn">পুরো CSV</button>
+        </div>
       </div>
-    </div>
-    <div id="table"></div>
+      <div class="result-title" id="heading"></div>
+      <div id="table"></div>
+    </section>
   </main>
 
   <script src="yt-common.js"></script>
   <script>
     const T = YT_TOOLS, $ = T.$;
     let videos = [], chName = "channel";
-    T.initKeyField();
+    T.initKey();
 
     $("fetchBtn").addEventListener("click", async () => {
       const key = T.readKey();
       const parsed = T.parseChannelInput($("channelInput").value);
-      if (!key) return T.showStatus("অনুগ্রহ করে আপনার YouTube API Key দিন।", "error");
+      if (!key) return;
       if (!parsed) return T.showStatus("অনুগ্রহ করে চ্যানেলের সঠিক লিংক বা @Handle দিন।", "error");
       const lv = $("limitSelect").value;
       $("fetchBtn").disabled = true;
