@@ -16,7 +16,7 @@
 
     <section class="card">
       <div class="card-top-bar"><div class="step-pill"><span class="step-num">1</span><span>ধাপ ১ • ভিডিও লিংক</span></div></div>
-      <div id="keyBanner" class="key-banner"></div>
+      <div id="keyBanner" class="key-banner hidden"></div>
       <label class="field-label" for="linksInput"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>ভিডিও লিংক বা ID (প্রতি লাইনে একটি)</label>
       <textarea id="linksInput" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/..."></textarea>
       <p class="hint" style="margin-bottom:14px">টাইটেল, পুরো ডেসক্রিপশন, ট্যাগ ও ভিউ-লাইক বের হবে।</p>
@@ -39,6 +39,7 @@
     </section>
   </main>
 
+  <script type="module" src="yt-key.js"></script>
   <script src="yt-common.js"></script>
   <script>
     const T = YT_TOOLS, $ = T.$;
@@ -87,7 +88,7 @@
     }
 
     $("goBtn").addEventListener("click", async () => {
-      const key = T.readKey();
+      const key = await T.readKey();
       const { ids, invalid } = T.parseVideoIds($("linksInput").value);
       if (!key) return;
       if (!ids.length) return T.showStatus("কোনো সঠিক ভিডিও লিংক পাওয়া যায়নি।", "error");

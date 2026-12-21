@@ -102,6 +102,8 @@ a.engine-hero-card,a.engine-hero-card:hover{background:linear-gradient(120deg,#C
   <link rel="prefetch" href="yt-title-desc.html">
   <link rel="prefetch" href="yt-channel-export.html">
   <link rel="prefetch" href="yt-channel-stats.html">
+  <link rel="prefetch" href="yt-compare.html">
+  <link rel="prefetch" href="yt-playlist.html">
 </head>
 <body>
 
@@ -207,12 +209,9 @@ a.engine-hero-card,a.engine-hero-card:hover{background:linear-gradient(120deg,#C
       </div>
 
       <div class="form-box" id="ytKeyBox" style="padding-bottom:16px; border-bottom:1px solid var(--border);">
-        <div style="font-size:13.5px; font-weight:800; color:var(--secondary); margin-bottom:4px;">YouTube API Key (সব YouTube টুলে কাজ করবে)</div>
-        <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:10px;">একবার এখানে সেভ করলেই সব YouTube টুলে চলবে। Key শুধু এই ব্রাউজারে থাকে, GitHub বা ক্লাউডে যায় না।</div>
-        <div style="display:flex; gap:8px; margin-bottom:8px;">
-          <input type="password" class="form-input" id="ytKeyInput" style="margin-bottom:0;" placeholder="AIzaSy..." autocomplete="off" />
-          <button type="button" class="btn-sm" id="ytKeyToggle" style="white-space:nowrap;">দেখুন</button>
-        </div>
+        <div style="font-size:13.5px; font-weight:800; color:var(--secondary); margin-bottom:4px;">YouTube API Key (সব YouTube টুলের জন্য)</div>
+        <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:10px;">একবার এখানে দিলেই সব YouTube টুলে ও সব ডিভাইসে কাজ করবে। আলাদা পেজে দিতে হবে না। Key GitHub-এ থাকে না।</div>
+        <input type="password" class="form-input" id="ytKeyInput" style="margin-bottom:8px;" placeholder="AIzaSy... (নতুন Key এখানে পেস্ট করুন)" autocomplete="off" />
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn-primary-full" id="ytKeySave">API Key সেভ করুন</button>
           <button type="button" class="btn-sm" id="ytKeyClear" style="white-space:nowrap;">মুছুন</button>
@@ -381,12 +380,30 @@ a.engine-hero-card,a.engine-hero-card:hover{background:linear-gradient(120deg,#C
       }
       ,{
         title: "চ্যানেল অ্যানালাইজার",
-        badge: "Stats",
+        badge: "Deep Stats",
         badgeClass: "",
-        desc: "সাবস্ক্রাইবার, গড় ভিউ, টপ ভিডিও ও জনপ্রিয় ট্যাগ।",
+        desc: "গড় ভিউ, ডিউরেশন, ট্রেন্ড, সেরা আপলোড সময় ও পুরো চ্যানেলের বিশ্লেষণ।",
         href: "yt-channel-stats.html",
         meta: "yt-channel-stats.html",
         icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>`
+      }
+      ,{
+        title: "চ্যানেল তুলনা",
+        badge: "Compare",
+        badgeClass: "ok",
+        desc: "আপনার চ্যানেল বনাম প্রতিযোগী, পাশাপাশি টেবিলে।",
+        href: "yt-compare.html",
+        meta: "yt-compare.html",
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></svg>`
+      }
+      ,{
+        title: "প্লেলিস্ট এক্সপোর্ট",
+        badge: "Playlist",
+        badgeClass: "",
+        desc: "প্লেলিস্টের সব ভিডিওর টাইটেল, লিংক ও ডেটা CSV-তে।",
+        href: "yt-playlist.html",
+        meta: "yt-playlist.html",
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13M3 12h13M3 18h8"/><path d="m16 15 5 3-5 3z"/></svg>`
       }
     ];
 
@@ -775,38 +792,57 @@ a.engine-hero-card,a.engine-hero-card:hover{background:linear-gradient(120deg,#C
       setSyncBadge("Local Only", true);
     });
 
-    // ================= YOUTUBE API KEY (browser only, never synced to cloud) =================
+    // ================= YOUTUBE API KEY (shared by every YouTube tool) =================
+    // Saved in Firestore (dashboard_state/yt_settings) so it follows you across devices,
+    // and cached in localStorage so the tool pages start instantly. Never shown back on screen.
     const YT_KEY_NAME = "yt_api_key";
+    const YT_REF = doc(db, "dashboard_state", "yt_settings");
     const ytKeyInput = $("ytKeyInput");
     const ytKeyStatus = $("ytKeyStatus");
-    function ytMsg(text, ok) {
+    const ytLocalKey = () => { try { return (localStorage.getItem(YT_KEY_NAME) || "").trim(); } catch { return ""; } };
+    const ytSetLocal = k => { try { k ? localStorage.setItem(YT_KEY_NAME, k) : localStorage.removeItem(YT_KEY_NAME); } catch {} };
+    function ytMsg(text, tone) {
       ytKeyStatus.textContent = text;
-      ytKeyStatus.style.color = ok ? "var(--success)" : "var(--text-secondary)";
+      ytKeyStatus.style.color = tone === "ok" ? "var(--success)" : tone === "warn" ? "var(--warn)" : "var(--text-secondary)";
     }
-    function ytLoadKey() {
-      let k = "";
-      try { k = (localStorage.getItem(YT_KEY_NAME) || "").trim(); } catch {}
-      ytKeyInput.value = k;
-      ytMsg(k ? `সেভ করা আছে (••••${k.slice(-4)})` : "এখনো কোনো Key সেভ করা নেই", !!k);
+    function ytShowState(hasKey) {
+      ytKeyInput.placeholder = hasKey ? "•••••••••• (সেভ করা আছে — বদলাতে নতুন Key পেস্ট করুন)" : "AIzaSy... (নতুন Key এখানে পেস্ট করুন)";
+      if (hasKey) ytMsg("✓ API Key সেভ করা আছে — সব YouTube টুলে কাজ করছে", "ok");
+      else ytMsg("এখনো কোনো Key সেভ করা নেই", "");
     }
-    $("ytKeyToggle").addEventListener("click", () => {
-      const hidden = ytKeyInput.type === "password";
-      ytKeyInput.type = hidden ? "text" : "password";
-      $("ytKeyToggle").textContent = hidden ? "লুকান" : "দেখুন";
-    });
-    $("ytKeySave").addEventListener("click", () => {
+    $("ytKeySave").addEventListener("click", async () => {
       const k = ytKeyInput.value.trim();
-      if (!k) return ytMsg("আগে API Key লিখুন", false);
-      try { localStorage.setItem(YT_KEY_NAME, k); } catch { return ytMsg("এই ব্রাউজারে সেভ করা গেল না (প্রাইভেট মোড?)", false); }
-      ytMsg(`সেভ হয়েছে ✓ (••••${k.slice(-4)}) — সব YouTube টুলে কাজ করবে`, true);
-    });
-    $("ytKeyClear").addEventListener("click", () => {
-      try { localStorage.removeItem(YT_KEY_NAME); } catch {}
+      if (!k) return ytMsg("আগে API Key পেস্ট করুন", "warn");
+      ytSetLocal(k);
       ytKeyInput.value = "";
-      ytMsg("Key মুছে ফেলা হয়েছে", false);
+      ytMsg("সেভ হচ্ছে...", "");
+      try {
+        await setDoc(YT_REF, { ytApiKey: k, ytKeyCleared: false, updatedAt: serverTimestamp() }, { merge: true });
+        ytMsg("✓ সেভ হয়েছে — সব ডিভাইস ও সব YouTube টুলে কাজ করবে", "ok");
+      } catch (err) {
+        console.warn("YT key cloud save error:", err.message);
+        ytMsg("শুধু এই ব্রাউজারে সেভ হয়েছে (ক্লাউডে সেভ হয়নি)", "warn");
+      }
+      ytKeyInput.placeholder = "•••••••••• (সেভ করা আছে — বদলাতে নতুন Key পেস্ট করুন)";
     });
-    ytLoadKey();
-    $("openSettingsBtn").addEventListener("click", ytLoadKey);
+    $("ytKeyClear").addEventListener("click", async () => {
+      if (!confirm("সব ডিভাইস থেকে YouTube API Key মুছে ফেলতে চান?")) return;
+      ytSetLocal("");
+      ytKeyInput.value = "";
+      try { await setDoc(YT_REF, { ytApiKey: "", ytKeyCleared: true, updatedAt: serverTimestamp() }, { merge: true }); } catch {}
+      ytShowState(false);
+    });
+    ytShowState(!!ytLocalKey());
+    // keep this box in sync with the cloud copy (and migrate a key that only exists in this browser)
+    onSnapshot(YT_REF, snap => {
+      const d = snap.exists() ? snap.data() : {};
+      const cloud = String(d.ytApiKey || "").trim();
+      if (cloud) { ytSetLocal(cloud); ytShowState(true); }
+      else if (d.ytKeyCleared === true) { ytSetLocal(""); ytShowState(false); }
+      else if (ytLocalKey()) {
+        setDoc(YT_REF, { ytApiKey: ytLocalKey(), ytKeyCleared: false, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+      }
+    }, () => {});
     // YouTube tools link here with ?settings=key to open the key box directly
     if (new URLSearchParams(location.search).get("settings") === "key") {
       $("openSettingsBtn").click();

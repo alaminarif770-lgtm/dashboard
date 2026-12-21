@@ -15,110 +15,221 @@
     </header>
 
     <section class="card">
-      <div class="card-top-bar"><div class="step-pill"><span class="step-num">1</span><span>ধাপ ১ • চ্যানেল</span></div></div>
-      <div id="keyBanner" class="key-banner"></div>
+      <div class="card-top-bar"><div class="step-pill"><span class="step-num">1</span><span>ধাপ ১ • চ্যানেল নির্বাচন</span></div></div>
+      <div id="keyBanner" class="key-banner hidden"></div>
       <div class="form-grid">
-        <div class="field"><label class="field-label" for="channelInput"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>চ্যানেলের লিংক, @Handle বা Channel ID</label><input type="text" id="channelInput" placeholder="যেমন: @MonerBhoot বা youtube.com/@MonerBhoot" autocomplete="off" /></div>
-        <div class="field"><label class="field-label" for="limitSelect"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>কতগুলো সাম্প্রতিক লং ভিডিও?</label><select id="limitSelect"><option value="30">সর্বশেষ ৩০টি</option><option value="50" selected>সর্বশেষ ৫০টি</option><option value="100">সর্বশেষ ১০০টি</option></select></div>
+        <div class="field wide"><label class="field-label" for="channelInput"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>চ্যানেলের লিংক, @Handle বা Channel ID</label><input type="text" id="channelInput" placeholder="যেমন: @MonerBhoot" autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="limitSelect"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>কতগুলো সাম্প্রতিক ভিডিও বিশ্লেষণ?</label><select id="limitSelect"><option value="50">সর্বশেষ ৫০টি</option><option value="100" selected>সর্বশেষ ১০০টি</option><option value="200">সর্বশেষ ২০০টি</option></select></div>
+        <div class="field"><label class="field-label" for="videoTypeSelect"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>ভিডিওর ধরন</label><select id="videoTypeSelect"><option value="long_uulf" selected>শুধুমাত্র লং ভিডিও (Shorts বাদ)</option><option value="all">সব ভিডিও (Shorts সহ)</option></select></div>
       </div>
-      <button type="button" class="btn btn-primary block" id="fetchBtn">বিশ্লেষণ করুন</button>
+      <button type="button" class="btn btn-primary block" id="fetchBtn">পুরো চ্যানেল বিশ্লেষণ করুন</button>
       <div id="statusBox" class="status"></div>
       <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
     </section>
 
     <div id="out" class="out-stack">
       <section class="card">
-        <div class="card-top-bar"><div class="step-pill"><span class="step-num">2</span><span>ধাপ ২ • চ্যানেলের তথ্য</span></div></div>
+        <div class="card-top-bar">
+          <div class="step-pill"><span class="step-num">2</span><span>ধাপ ২ • চ্যানেল প্রোফাইল</span></div>
+          <button class="btn btn-ok btn-sm" id="csvBtn">ভিডিও ডেটা CSV</button>
+        </div>
         <div class="ch-head"><img id="chImg" alt="" /><div><h2 id="chName"></h2><p id="chMeta"></p></div></div>
-        <div class="stats" id="chStats" style="margin-top:12px"></div>
+        <div class="stats" id="chStats" style="margin-top:14px"></div>
+        <div class="ch-desc" id="chDesc"></div>
+        <div class="chips" id="chKeywords" style="margin-top:10px"></div>
       </section>
+
       <section class="card">
-        <div class="card-top-bar"><div class="step-pill"><span class="step-num">3</span><span>ধাপ ৩ • সাম্প্রতিক ভিডিওর হিসাব</span></div></div>
+        <div class="card-top-bar"><div class="step-pill"><span class="step-num">3</span><span>ধাপ ৩ • সাম্প্রতিক পারফরম্যান্স</span></div></div>
+        <p class="card-note" id="sampleNote"></p>
         <div class="stats" id="vidStats"></div>
+        <div id="insights"></div>
       </section>
+
       <section class="card">
-        <div class="card-top-bar"><div class="step-pill"><span class="step-num">4</span><span>ধাপ ৪ • টপ ১০ ভিডিও (ভিউ অনুযায়ী)</span></div></div>
+        <div class="card-top-bar"><div class="step-pill"><span class="step-num">4</span><span>ধাপ ৪ • ভিউ ট্রেন্ড (পুরনো → নতুন)</span></div></div>
+        <div id="trend"></div>
+        <p class="hint">লাল কলাম = গড়ের উপরে চলা ভিডিও। কলামের উপর ধরলে (বা চাপলে) টাইটেল দেখা যাবে।</p>
+      </section>
+
+      <section class="card">
+        <div class="card-top-bar"><div class="step-pill"><span class="step-num">5</span><span>ধাপ ৫ • ডিউরেশন ও আপলোড সময়</span></div></div>
+        <div class="two-col">
+          <div><div class="sub-title">ভিডিওর দৈর্ঘ্য অনুযায়ী গড় ভিউ</div><div id="durBars"></div></div>
+          <div><div class="sub-title">সপ্তাহের বার অনুযায়ী গড় ভিউ</div><div id="dayBars"></div></div>
+          <div><div class="sub-title">দিনের সময় অনুযায়ী গড় ভিউ</div><div id="hourBars"></div></div>
+          <div><div class="sub-title">মাসিক আপলোড (শেষ ১২ মাস)</div><div id="monthCols"></div></div>
+        </div>
+        <p class="hint">সময় আপনার ডিভাইসের টাইমজোন (বাংলাদেশ সময় ধরলে) অনুযায়ী। ছোট নমুনায় ফল নির্দেশক মাত্র।</p>
+      </section>
+
+      <section class="card">
+        <div class="card-top-bar"><div class="step-pill"><span class="step-num">6</span><span>ধাপ ৬ • সেরা ও দুর্বল ভিডিও</span></div></div>
+        <div class="sub-title">সবচেয়ে বেশি ভিউ (টপ ১০)</div>
         <div id="topTable"></div>
+        <div class="sub-title" style="margin-top:16px">সবচেয়ে কম ভিউ (নিচের ৫)</div>
+        <div id="bottomTable"></div>
       </section>
+
       <section class="card">
-        <div class="card-top-bar"><div class="step-pill"><span class="step-num">5</span><span>ধাপ ৫ • জনপ্রিয় ট্যাগ</span></div></div>
+        <div class="card-top-bar"><div class="step-pill"><span class="step-num">7</span><span>ধাপ ৭ • জনপ্রিয় ট্যাগ</span></div></div>
         <div id="tags"></div>
       </section>
     </div>
   </main>
 
+  <script type="module" src="yt-key.js"></script>
   <script src="yt-common.js"></script>
   <script>
     const T = YT_TOOLS, $ = T.$;
     T.initKey();
-    const stat = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+    let sample = [], chName = "channel";
+    const DAYS = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহস্পতি", "শুক্র", "শনি"];
+    const MONTHS = ["জানু", "ফেব্রু", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টে", "অক্টো", "নভে", "ডিসে"];
+
+    function groupAvg(items, keyFn, order) {
+      const m = new Map(order.map((k) => [k, []]));
+      items.forEach((v) => { const k = keyFn(v); if (m.has(k)) m.get(k).push(v.views || 0); });
+      return order.map((k) => ({ key: k, n: m.get(k).length, avg: T.avg(m.get(k)) }));
+    }
+    function bestRows(rows, labelFn) {
+      const withData = rows.filter((r) => r.n > 0);
+      const top = withData.length ? Math.max(...withData.map((r) => r.avg)) : 0;
+      return rows.map((r) => ({
+        label: labelFn(r), value: r.avg, text: r.n ? T.fmtCompact(r.avg) : "—",
+        sub: r.n ? `${r.n}টি ভিডিও` : "কোনো ভিডিও নেই", best: r.n > 0 && r.avg === top && withData.length > 1,
+      }));
+    }
+
+    function render(ch, vids) {
+      const cs = ch.statistics || {}, sn = ch.snippet || {};
+      const subs = Number(cs.subscriberCount || 0), totalViews = Number(cs.viewCount || 0), totalVideos = Number(cs.videoCount || 0);
+      const ageDays = Math.max(1, T.daysSince(sn.publishedAt));
+      $("chImg").src = T.channelAvatar(ch);
+      $("chName").textContent = sn.title || "";
+      $("chMeta").textContent = `${sn.customUrl || ch.id}${sn.country ? " • " + sn.country : ""} • খোলা হয়েছে ${T.fmtDate(sn.publishedAt)}`;
+      $("chStats").innerHTML =
+        T.statTile(cs.hiddenSubscriberCount ? "লুকানো" : T.fmtCompact(subs), "সাবস্ক্রাইবার", cs.hiddenSubscriberCount ? "" : T.fmtNum(subs)) +
+        T.statTile(T.fmtCompact(totalViews), "মোট ভিউ", T.fmtNum(totalViews)) +
+        T.statTile(T.fmtNum(totalVideos), "মোট ভিডিও", "Shorts সহ") +
+        T.statTile(totalVideos ? T.fmtCompact(totalViews / totalVideos) : "—", "গড় ভিউ / ভিডিও", "পুরো চ্যানেলের হিসাবে") +
+        T.statTile(subs && totalVideos ? T.fmtPct(totalViews / totalVideos / subs, 1) : "—", "গড় ভিউ ÷ সাবস্ক্রাইবার", "ভিডিও কতটা সাবস্ক্রাইবারে পৌঁছায়") +
+        T.statTile((ageDays / 365).toFixed(1) + " বছর", "চ্যানেলের বয়স", "") +
+        T.statTile(totalVideos ? (totalVideos / (ageDays / 30.44)).toFixed(1) : "—", "মাসে গড় আপলোড", "পুরো সময়ের হিসাবে");
+      $("chDesc").textContent = sn.description || "";
+      const kws = ((ch.brandingSettings && ch.brandingSettings.channel && ch.brandingSettings.channel.keywords) || "")
+        .match(/"[^"]+"|\S+/g) || [];
+      $("chKeywords").innerHTML = kws.slice(0, 25).map((k) => `<span class="chip">${T.escapeHtml(k.replace(/"/g, ""))}</span>`).join("");
+
+      if (!vids.length) {
+        $("sampleNote").textContent = "";
+        $("vidStats").innerHTML = '<p class="empty">নির্বাচিত ফিল্টারে কোনো ভিডিও পাওয়া যায়নি।</p>';
+        ["insights", "trend", "durBars", "dayBars", "hourBars", "monthCols", "topTable", "bottomTable", "tags"].forEach((id) => ($(id).innerHTML = ""));
+        return;
+      }
+
+      const views = vids.map((v) => v.views || 0), likes = vids.map((v) => v.likes || 0), comments = vids.map((v) => v.comments || 0);
+      const durs = vids.map((v) => v.durationSec), totalV = T.sum(views);
+      const avgViews = T.avg(views);
+      const perDay = vids.map((v) => (v.views || 0) / Math.max(1, T.daysSince(v.publishedAt)));
+      const dates = vids.map((v) => new Date(v.publishedAt).getTime()).sort((a, b) => b - a);
+      const gaps = []; for (let i = 0; i < dates.length - 1; i++) gaps.push((dates[i] - dates[i + 1]) / 86400000);
+      const avgGap = gaps.length ? T.avg(gaps) : 0;
+      const lastDays = Math.round(T.daysSince(vids[0].publishedAt));
+      const maxV = vids.reduce((a, b) => ((b.views || 0) > (a.views || 0) ? b : a));
+      const minV = vids.reduce((a, b) => ((b.views || 0) < (a.views || 0) ? b : a));
+
+      $("sampleNote").textContent = `সর্বশেষ ${vids.length}টি ভিডিও (${T.fmtDate(vids[vids.length - 1].publishedAt)} থেকে ${T.fmtDate(vids[0].publishedAt)}) বিশ্লেষণ করা হয়েছে।`;
+      $("vidStats").innerHTML =
+        T.statTile(T.fmtCompact(avgViews), "গড় ভিউ", T.fmtNum(Math.round(avgViews))) +
+        T.statTile(T.fmtCompact(T.median(views)), "মধ্যমা ভিউ (median)", "সাধারণ একটা ভিডিও এতটা পায়") +
+        T.statTile(T.fmtCompact(views[views.indexOf(Math.max(...views))]), "সর্বোচ্চ ভিউ", "") +
+        T.statTile(T.fmtCompact(Math.min(...views)), "সর্বনিম্ন ভিউ", "") +
+        T.statTile(T.fmtCompact(totalV), "মোট ভিউ (এই নমুনায়)", "") +
+        T.statTile(T.fmtCompact(T.median(perDay)), "দিনে ভিউ (median)", "প্রকাশের পর থেকে") +
+        T.statTile(T.formatDuration(T.avg(durs)), "গড় দৈর্ঘ্য", "") +
+        T.statTile(T.formatDuration(T.median(durs)), "মধ্যমা দৈর্ঘ্য", "") +
+        T.statTile(T.fmtHours(T.sum(durs)), "মোট ভিডিও সময়", "") +
+        T.statTile(T.fmtCompact(T.avg(likes)), "গড় লাইক", "") +
+        T.statTile(T.fmtPct(T.sum(likes) / Math.max(1, totalV)), "লাইক রেট", "ভিউয়ের তুলনায়") +
+        T.statTile((T.sum(comments) / Math.max(1, totalV) * 1000).toFixed(2), "কমেন্ট / ১০০০ ভিউ", "") +
+        T.statTile(T.avg(vids.map((v) => v.title.length)).toFixed(0) + " অক্ষর", "গড় টাইটেল দৈর্ঘ্য", "") +
+        T.statTile(T.avg(vids.map((v) => v.tags.length)).toFixed(1), "গড় ট্যাগ সংখ্যা", "") +
+        T.statTile(avgGap ? avgGap.toFixed(1) + " দিন" : "—", "দুই আপলোডের গড় ফাঁক", avgGap ? `সপ্তাহে ~${(7 / avgGap).toFixed(1)}টি` : "") +
+        T.statTile(lastDays + " দিন আগে", "সর্বশেষ আপলোড", T.fmtDate(vids[0].publishedAt));
+
+      const above = views.filter((x) => x >= avgViews).length;
+      const hits = views.filter((x) => x >= avgViews * 2).length;
+      const lines = [];
+      lines.push(`গড় ভিউ <b>${T.fmtNum(Math.round(avgViews))}</b>, কিন্তু মধ্যমা <b>${T.fmtNum(Math.round(T.median(views)))}</b>` +
+        (avgViews > T.median(views) * 1.5 ? " — কয়েকটা বড় হিট গড় টেনে তুলেছে, সাধারণ ভিডিও তার চেয়ে কম পায়।" : " — ভিউ মোটামুটি সমানভাবে ছড়ানো।"));
+      lines.push(`${vids.length}টির মধ্যে <b>${above}টি</b> গড়ের উপরে, <b>${hits}টি</b> গড়ের দ্বিগুণ বা বেশি।`);
+      lines.push(`সবচেয়ে বেশি ভিউ: <b>${T.escapeHtml(maxV.title)}</b> (${T.fmtNum(maxV.views)})।`);
+      $("insights").innerHTML = lines.map((l) => `<div class="insight">💡<div>${l}</div></div>`).join("");
+
+      // trend (oldest -> newest)
+      const chrono = [...vids].reverse();
+      $("trend").innerHTML = T.vcols(chrono.map((v) => ({ value: v.views || 0, title: `${v.title} — ${T.fmtNum(v.views)} ভিউ` })), avgViews,
+        T.fmtDate(chrono[0].publishedAt), T.fmtDate(chrono[chrono.length - 1].publishedAt));
+
+      // duration buckets
+      const B = [["৫ মিনিটের কম", 0, 300], ["৫–১০ মিনিট", 300, 600], ["১০–২০ মিনিট", 600, 1200], ["২০–৪০ মিনিট", 1200, 2400], ["৪০ মিনিট+", 2400, Infinity]];
+      const bAgg = B.map(([label, lo, hi]) => { const a = vids.filter((v) => v.durationSec >= lo && v.durationSec < hi).map((v) => v.views || 0); return { label, n: a.length, avg: T.avg(a) }; });
+      const bTop = Math.max(...bAgg.filter((r) => r.n).map((r) => r.avg), 0);
+      $("durBars").innerHTML = T.hbars(bAgg.map((r) => ({ label: r.label, value: r.avg, text: r.n ? T.fmtCompact(r.avg) : "—", sub: r.n ? `${r.n}টি ভিডিও` : "কোনো ভিডিও নেই", best: r.n > 0 && r.avg === bTop && bAgg.filter((x) => x.n).length > 1 })));
+
+      // weekday / time of day (viewer's local time)
+      const dRows = groupAvg(vids, (v) => new Date(v.publishedAt).getDay(), [0, 1, 2, 3, 4, 5, 6]);
+      $("dayBars").innerHTML = T.hbars(bestRows(dRows, (r) => DAYS[r.key]));
+      const part = (v) => { const h = new Date(v.publishedAt).getHours(); return h < 6 ? "রাত" : h < 12 ? "সকাল" : h < 18 ? "দুপুর–বিকাল" : "সন্ধ্যা–রাত"; };
+      $("hourBars").innerHTML = T.hbars(bestRows(groupAvg(vids, part, ["সকাল", "দুপুর–বিকাল", "সন্ধ্যা–রাত", "রাত"]), (r) => r.key));
+
+      // monthly uploads, last 12 months
+      const now = new Date(), months = [];
+      for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ y: d.getFullYear(), m: d.getMonth(), n: 0 }); }
+      vids.forEach((v) => { const d = new Date(v.publishedAt); const t = months.find((x) => x.y === d.getFullYear() && x.m === d.getMonth()); if (t) t.n++; });
+      const mAvg = T.avg(months.map((m) => m.n));
+      $("monthCols").innerHTML = T.vcols(months.map((m) => ({ value: m.n, title: `${MONTHS[m.m]} ${m.y}: ${m.n}টি` })), mAvg, MONTHS[months[0].m], MONTHS[months[11].m]);
+
+      const byViews = [...vids].sort((a, b) => (b.views || 0) - (a.views || 0));
+      T.renderVideoTable(byViews.slice(0, 10), $("topTable"));
+      T.renderVideoTable(byViews.slice(-5).reverse(), $("bottomTable"));
+
+      const counts = new Map();
+      vids.forEach((v) => (v.tags || []).forEach((t) => { const k = t.trim().toLowerCase(); if (k) counts.set(k, (counts.get(k) || 0) + 1); }));
+      const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40);
+      $("tags").innerHTML = top.length
+        ? `<div class="chips">${top.map(([t, n]) => `<span class="chip">${T.escapeHtml(t)} <b>×${n}</b></span>`).join("")}</div>`
+        : '<p class="empty">এই ভিডিওগুলোতে কোনো ট্যাগ পাওয়া যায়নি।</p>';
+    }
 
     $("fetchBtn").addEventListener("click", async () => {
-      const key = T.readKey();
-      const parsed = T.parseChannelInput($("channelInput").value);
+      const key = await T.readKey();
       if (!key) return;
+      const parsed = T.parseChannelInput($("channelInput").value);
       if (!parsed) return T.showStatus("অনুগ্রহ করে চ্যানেলের সঠিক লিংক বা @Handle দিন।", "error");
       $("fetchBtn").disabled = true;
       $("out").style.display = "none";
       T.showStatus("বিশ্লেষণ চলছে...", "info");
       try {
-        const ch = await T.resolveChannel(parsed, key, "snippet,contentDetails,statistics");
-        const vids = await T.listChannelVideos(ch, {
-          key, videoType: "long_uulf", limit: parseInt($("limitSelect").value, 10),
+        const ch = await T.resolveChannel(parsed, key, "snippet,contentDetails,statistics,brandingSettings");
+        chName = T.sanitizeFilename(ch.snippet.title || "channel");
+        sample = await T.listChannelVideos(ch, {
+          key, videoType: $("videoTypeSelect").value, limit: parseInt($("limitSelect").value, 10),
           onProgress: (n) => T.showStatus(`ভিডিও বিশ্লেষণ হচ্ছে... (${n}টি)`, "info"),
         });
-
-        const cs = ch.statistics || {};
-        $("chImg").src = (ch.snippet.thumbnails && (ch.snippet.thumbnails.medium || ch.snippet.thumbnails.default) || {}).url || "";
-        $("chName").textContent = ch.snippet.title;
-        $("chMeta").textContent = `${ch.snippet.customUrl || ch.id} • খোলা হয়েছে ${T.fmtDate(ch.snippet.publishedAt)}`;
-        $("chStats").innerHTML =
-          stat(cs.hiddenSubscriberCount ? "লুকানো" : T.fmtNum(cs.subscriberCount), "সাবস্ক্রাইবার") +
-          stat(T.fmtNum(cs.viewCount), "মোট ভিউ") +
-          stat(T.fmtNum(cs.videoCount), "মোট ভিডিও (Shorts সহ)");
-
-        if (!vids.length) {
-          $("vidStats").innerHTML = `<p class="empty">কোনো লং ভিডিও পাওয়া যায়নি।</p>`;
-          $("topTable").innerHTML = "";
-          $("tags").innerHTML = "";
-        } else {
-          const views = vids.map((v) => v.views || 0);
-          const totalViews = views.reduce((a, b) => a + b, 0);
-          const avgDur = vids.reduce((a, v) => a + v.durationSec, 0) / vids.length;
-          let freq = "—";
-          if (vids.length > 1) {
-            const newest = new Date(vids[0].publishedAt), oldest = new Date(vids[vids.length - 1].publishedAt);
-            const days = Math.max(1, (newest - oldest) / 86400000);
-            const perWeek = ((vids.length - 1) / days) * 7;
-            freq = `সপ্তাহে ~${perWeek.toFixed(1)}টি`;
-          }
-          $("vidStats").innerHTML =
-            stat(vids.length, "বিশ্লেষিত ভিডিও") +
-            stat(T.fmtNum(Math.round(totalViews / vids.length)), "গড় ভিউ") +
-            stat(T.fmtNum(Math.round(T.median(views))), "মধ্যমা ভিউ (median)") +
-            stat(T.formatDuration(avgDur), "গড় দৈর্ঘ্য") +
-            stat(freq, "আপলোড গতি") +
-            stat(T.fmtDate(vids[0].publishedAt), "সর্বশেষ আপলোড");
-
-          T.renderVideoTable([...vids].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 10), $("topTable"));
-
-          const counts = new Map();
-          vids.forEach((v) => (v.tags || []).forEach((t) => {
-            const k = t.trim().toLowerCase();
-            if (k) counts.set(k, (counts.get(k) || 0) + 1);
-          }));
-          const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40);
-          $("tags").innerHTML = top.length
-            ? `<div class="chips">${top.map(([t, n]) => `<span class="chip">${T.escapeHtml(t)} <b>×${n}</b></span>`).join("")}</div>`
-            : `<p class="empty">এই ভিডিওগুলোতে কোনো ট্যাগ পাওয়া যায়নি।</p>`;
-        }
+        render(ch, sample);
         $("out").style.display = "flex";
-        T.showStatus("বিশ্লেষণ সম্পূর্ণ!", "success");
+        T.showStatus("বিশ্লেষণ সম্পূর্ণ! নিচে স্ক্রল করে দেখুন।", "success");
       } catch (e) {
         T.showStatus("ত্রুটি: " + e.message, "error");
       } finally {
         $("fetchBtn").disabled = false;
       }
+    });
+
+    $("csvBtn").addEventListener("click", () => {
+      if (sample.length) T.downloadText(T.videosToCSV(sample, { description: false, tags: true }), `${chName}_analysis.csv`, "text/csv");
     });
   </script>
 </body>

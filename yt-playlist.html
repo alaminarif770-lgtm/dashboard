@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>প্লেলিস্ট এক্সপোর্ট • Studio Dashboard</title>
+  <link rel="stylesheet" href="yt-tools.css">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <div class="backbar"><a href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ড্যাশবোর্ড</a></div>
+  <main class="studio-wrapper">
+    <header class="studio-header">
+      <div class="header-content"><h1 class="header-title"><span class="highlight">প্লেলিস্ট</span> এক্সপোর্ট</h1></div>
+    </header>
+
+    <section class="card">
+      <div class="card-top-bar"><div class="step-pill"><span class="step-num">1</span><span>ধাপ ১ • প্লেলিস্ট লিংক</span></div></div>
+      <div id="keyBanner" class="key-banner hidden"></div>
+      <div class="form-grid">
+        <div class="field wide"><label class="field-label" for="plInput"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>প্লেলিস্টের লিংক বা ID</label><input type="text" id="plInput" placeholder="https://www.youtube.com/playlist?list=PL..." autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="limitSelect"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>কতগুলো ভিডিও?</label><select id="limitSelect"><option value="50" selected>সর্বোচ্চ ৫০টি</option><option value="200">সর্বোচ্চ ২০০টি</option><option value="all">প্লেলিস্টের সবগুলো</option></select></div>
+      </div>
+      <button type="button" class="btn btn-primary block" id="fetchBtn">প্লেলিস্ট আনুন</button>
+      <div id="statusBox" class="status"></div>
+      <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
+    </section>
+
+    <section id="toolbar" class="card result-card">
+      <div class="card-top-bar">
+        <div class="step-pill"><span class="step-num">2</span><span>ধাপ ২ • এক্সপোর্ট</span></div>
+        <div class="btn-row">
+          <button class="btn btn-sm" id="copyTitlesBtn">টাইটেল কপি</button>
+          <button class="btn btn-sm" id="copyLinksBtn">লিংক কপি</button>
+          <button class="btn btn-ok btn-sm" id="dlCsvBtn">পুরো CSV</button>
+        </div>
+      </div>
+      <div class="result-title" id="heading"></div>
+      <div id="table"></div>
+    </section>
+  </main>
+
+  <script type="module" src="yt-key.js"></script>
+  <script src="yt-common.js"></script>
+  <script>
+    const T = YT_TOOLS, $ = T.$;
+    T.initKey();
+    let videos = [], plName = "playlist";
+
+    $("fetchBtn").addEventListener("click", async () => {
+      const key = await T.readKey();
+      if (!key) return;
+      const id = T.parsePlaylistId($("plInput").value);
+      if (!id) return T.showStatus("সঠিক প্লেলিস্ট লিংক দিন (list= সহ)।", "error");
+      const lv = $("limitSelect").value;
+      $("fetchBtn").disabled = true;
+      $("toolbar").classList.remove("show");
+      T.showStatus("প্লেলিস্ট খোঁজা হচ্ছে...", "info");
+      try {
+        const info = await T.api("playlists", { part: "snippet", id }, key);
+        if (!info.items || !info.items.length) throw new Error("প্লেলিস্ট পাওয়া যায়নি (প্রাইভেট বা ভুল লিংক হতে পারে)।");
+        plName = T.sanitizeFilename(info.items[0].snippet.title || "playlist");
+        videos = await T.collectVideos(id, {
+          key, limit: lv === "all" ? Infinity : parseInt(lv, 10), minSeconds: 0,
+          onProgress: (n) => T.showStatus(`ভিডিও আনা হচ্ছে... (${n}টি)`, "info"),
+        });
+        if (!videos.length) throw new Error("প্লেলিস্টে কোনো দেখার মতো ভিডিও নেই।");
+        T.renderVideoTable(videos, $("table"));
+        $("heading").textContent = `${info.items[0].snippet.title} — ${videos.length}টি ভিডিও`;
+        $("toolbar").classList.add("show");
+        T.showStatus(`${videos.length}টি ভিডিও পাওয়া গেছে!`, "success");
+      } catch (e) {
+        T.showStatus("ত্রুটি: " + e.message, "error");
+      } finally {
+        $("fetchBtn").disabled = false;
+      }
+    });
+
+    $("copyTitlesBtn").addEventListener("click", (e) => T.copyText(videos.map((v) => v.title).join("\n"), e.currentTarget));
+    $("copyLinksBtn").addEventListener("click", (e) => T.copyText(videos.map((v) => v.url).join("\n"), e.currentTarget));
+    $("dlCsvBtn").addEventListener("click", () => T.downloadText(T.videosToCSV(videos, { description: true, tags: true }), `${plName}_playlist.csv`, "text/csv"));
+  </script>
+</body>
+</html>

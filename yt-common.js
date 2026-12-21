@@ -1,6 +1,6 @@
 /* Shared helpers for the YouTube tools (yt-*.html).
- * The YouTube API key is NEVER stored in this repo. It lives only in the
- * visitor's own browser (localStorage key "yt_api_key"). */
+ * The YouTube API key is NEVER stored in this repo. It is set once in the dashboard
+ * Settings, synced via Firestore and cached in localStorage ("yt_api_key"). */
 (function () {
   "use strict";
   const KEY_NAME = "yt_api_key";
@@ -103,34 +103,38 @@
     return ok;
   };
 
-  /* ---------- API key (browser only) ----------
-   * The key is entered ONCE in the dashboard's Settings (gear) and saved in this
-   * browser's localStorage. Every YouTube tool reads it from there. */
-  const KEY_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M16 7l3 3"/></svg>';
-  const getKey = () => { try { return (localStorage.getItem(KEY_NAME) || "").trim(); } catch (e) { return ""; } };
+  /* ---------- API key ----------
+   * Entered once in the dashboard Settings and synced through Firestore (see yt-key.js).
+   * Pages never display or edit it; they only show a notice when it is missing. */
+  const KEY_NAME_LOCAL = "yt_api_key";
+  const localKey = () => { try { return (localStorage.getItem(KEY_NAME_LOCAL) || "").trim(); } catch (e) { return ""; } };
+  const getKey = async () => {
+    if (window.YT_KEY) return await window.YT_KEY.ensure();
+    return localKey();
+  };
 
   T.initKey = () => {
     const mount = $("keyBanner");
     if (!mount) return;
-    const draw = () => {
-      const k = getKey();
-      if (k) {
-        mount.className = "key-banner ok";
-        mount.innerHTML = KEY_ICON + `<div class="kb-text">API Key সেভ করা আছে (••••${T.escapeHtml(k.slice(-4))})</div><a href="index.html?settings=key">পরিবর্তন</a>`;
-      } else {
-        mount.className = "key-banner";
-        mount.innerHTML = KEY_ICON + `<div class="kb-text">YouTube API Key সেট করা নেই। ড্যাশবোর্ডের ⚙ সেটিংসে একবার দিলেই সব টুলে কাজ করবে।</div><a href="index.html?settings=key">Key দিন</a>`;
-      }
+    const draw = (k) => {
+      if (k) { mount.className = "key-banner hidden"; mount.innerHTML = ""; return; }
+      mount.className = "key-banner";
+      mount.innerHTML =
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M16 7l3 3"/></svg>' +
+        '<div class="kb-text">YouTube API Key এখনো সেট করা হয়নি। ড্যাশবোর্ডের ⚙ সেটিংসে একবার দিলেই সব টুলে ও সব ডিভাইসে কাজ করবে।</div>' +
+        '<a href="index.html?settings=key">Key দিন</a>';
     };
-    draw();
-    window.addEventListener("storage", draw);
-    window.addEventListener("pageshow", draw);
+    const refresh = async () => { const k = localKey(); draw(k); if (!k) draw(await getKey()); };
+    refresh();
+    window.addEventListener("yt-key-changed", refresh);
+    window.addEventListener("storage", refresh);
+    window.addEventListener("pageshow", refresh);
   };
 
-  T.readKey = () => {
-    const k = getKey();
+  T.readKey = async () => {
+    const k = await getKey();
     if (!k) {
-      T.showStatus("আগে ড্যাশবোর্ডের ⚙ সেটিংসে YouTube API Key সেভ করুন।", "error");
+      T.showStatus("আগে ড্যাশবোর্ডের ⚙ সেটিংসে YouTube API Key দিন (একবার দিলেই সব টুলে চলবে)।", "error");
       const b = $("keyBanner");
       if (b && b.scrollIntoView) b.scrollIntoView({ behavior: "smooth", block: "center" });
     }
@@ -380,6 +384,56 @@
       const s = String(c == null ? "" : c);
       return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     }).join(",")).join("\r\n");
+  };
+
+  /* ---------- numbers / charts ---------- */
+  T.sum = (a) => a.reduce((x, y) => x + y, 0);
+  T.avg = (a) => (a.length ? T.sum(a) / a.length : 0);
+
+  T.fmtCompact = (n) => {
+    if (n == null || isNaN(n)) return "—";
+    n = Number(n);
+    const abs = Math.abs(n);
+    if (abs >= 1e9) return (n / 1e9).toFixed(abs >= 1e10 ? 0 : 1).replace(/\.0$/, "") + "B";
+    if (abs >= 1e6) return (n / 1e6).toFixed(abs >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
+    if (abs >= 1e3) return (n / 1e3).toFixed(abs >= 1e4 ? 0 : 1).replace(/\.0$/, "") + "K";
+    return String(Math.round(n));
+  };
+
+  T.fmtPct = (x, d = 2) => (x == null || isNaN(x) ? "—" : (x * 100).toFixed(d) + "%");
+
+  T.daysSince = (iso) => (iso ? Math.max(0, (Date.now() - new Date(iso).getTime()) / 86400000) : 0);
+
+  T.fmtHours = (sec) => {
+    const h = sec / 3600;
+    return h >= 100 ? Math.round(h) + " ঘণ্টা" : h.toFixed(1) + " ঘণ্টা";
+  };
+
+  /* horizontal bars: rows = [{label, value, text, sub}] */
+  T.hbars = (rows) => {
+    const max = Math.max(1, ...rows.map((r) => r.value || 0));
+    return '<div class="hbars">' + rows.map((r) =>
+      `<div class="hb"><div class="hb-top"><span>${T.escapeHtml(r.label)}</span><b>${T.escapeHtml(r.text != null ? r.text : T.fmtNum(r.value))}</b></div>` +
+      `<div class="hb-track"><div class="hb-fill${r.best ? " best" : ""}" style="width:${Math.max(r.value ? 2 : 0, (r.value / max) * 100).toFixed(1)}%"></div></div>` +
+      (r.sub ? `<small>${T.escapeHtml(r.sub)}</small>` : "") + "</div>").join("") + "</div>";
+  };
+
+  /* vertical columns: items = [{value, title}], avg draws a guide line */
+  T.vcols = (items, avg, firstLabel, lastLabel) => {
+    const max = Math.max(1, ...items.map((i) => i.value || 0), avg || 0);
+    const cols = items.map((i) =>
+      `<div class="vc" title="${T.escapeHtml(i.title || "")}"><i class="${avg && i.value >= avg ? "hi" : ""}" style="height:${Math.max(i.value ? 2 : 0, (i.value / max) * 100).toFixed(1)}%"></i></div>`).join("");
+    const line = avg ? `<div class="vc-avg" style="bottom:${((avg / max) * 100).toFixed(1)}%"><span>গড় ${T.fmtCompact(avg)}</span></div>` : "";
+    return `<div class="vcols">${line}${cols}</div>` +
+      (firstLabel || lastLabel ? `<div class="vc-axis"><span>${T.escapeHtml(firstLabel || "")}</span><span>${T.escapeHtml(lastLabel || "")}</span></div>` : "");
+  };
+
+  T.statTile = (value, label, hint) =>
+    `<div class="stat"><span>${T.escapeHtml(label)}</span><b>${T.escapeHtml(String(value))}</b>${hint ? `<em>${T.escapeHtml(hint)}</em>` : ""}</div>`;
+
+  T.channelAvatar = (ch) => {
+    const t = (ch.snippet && ch.snippet.thumbnails) || {};
+    return (t.medium || t.default || t.high || {}).url || "";
   };
 
   window.YT_TOOLS = T;

@@ -16,7 +16,7 @@
 
     <section class="card">
       <div class="card-top-bar"><div class="step-pill"><span class="step-num">1</span><span>ধাপ ১ • চ্যানেল ও ফিল্টার</span></div></div>
-      <div id="keyBanner" class="key-banner"></div>
+      <div id="keyBanner" class="key-banner hidden"></div>
       <div class="form-grid">
         <div class="field wide"><label class="field-label" for="channelInput"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>চ্যানেলের লিংক, @Handle বা Channel ID</label><input type="text" id="channelInput" placeholder="যেমন: @MonerBhoot বা youtube.com/@MonerBhoot" autocomplete="off" /></div>
         <div class="field"><label class="field-label" for="videoTypeSelect"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>ভিডিওর ধরন</label><select id="videoTypeSelect"><option value="long_uulf" selected>শুধুমাত্র লং ভিডিও (Shorts বাদ)</option><option value="long_3min">৩ মিনিটের বড় ভিডিও</option><option value="all">সব ভিডিও (Shorts সহ)</option></select></div>
@@ -41,6 +41,7 @@
     </section>
   </main>
 
+  <script type="module" src="yt-key.js"></script>
   <script src="yt-common.js"></script>
   <script>
     const T = YT_TOOLS, $ = T.$;
@@ -48,7 +49,7 @@
     T.initKey();
 
     $("fetchBtn").addEventListener("click", async () => {
-      const key = T.readKey();
+      const key = await T.readKey();
       const parsed = T.parseChannelInput($("channelInput").value);
       if (!key) return;
       if (!parsed) return T.showStatus("অনুগ্রহ করে চ্যানেলের সঠিক লিংক বা @Handle দিন।", "error");
