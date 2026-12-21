@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>চ্যানেল থাম্বনেইল ডাউনলোডার • Studio Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="yt-tools.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+  <div class="backbar"><a href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ড্যাশবোর্ড</a></div>
+  <main class="yt-wrap">
+    <div class="card">
+      <div class="page-title">
+        <h1>চ্যানেল থাম্বনেইল ডাউনলোডার</h1>
+        <p>Shorts বাদ দিয়ে চ্যানেলের লং ভিডিওগুলোর সর্বোচ্চ কোয়ালিটির থাম্বনেইল বের করুন ও ZIP করে নামান।</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="apiKey">YouTube API Key</label>
+          <div class="input-wrap">
+            <input type="password" id="apiKey" placeholder="AIzaSy..." autocomplete="off" />
+            <button type="button" class="btn btn-sm" id="toggleKeyBtn">দেখুন</button>
+          </div>
+          <p class="hint">Key শুধু আপনার এই ব্রাউজারে থাকে, কোথাও আপলোড হয় না।</p>
+        </div>
+        <div class="field">
+          <label for="channelInput">চ্যানেলের লিংক, @Handle বা Channel ID</label>
+          <input type="text" id="channelInput" placeholder="যেমন: @MonerBhoot বা youtube.com/@MonerBhoot" />
+        </div>
+        <div class="field">
+          <label for="videoTypeSelect">ভিডিওর ধরন</label>
+          <select id="videoTypeSelect">
+            <option value="long_uulf" selected>শুধুমাত্র লং ভিডিও (Shorts বাদ)</option>
+            <option value="long_3min">৩ মিনিটের বড় ভিডিও</option>
+            <option value="all">সব ভিডিও (Shorts সহ)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="limitSelect">কতগুলো থাম্বনেইল?</label>
+          <select id="limitSelect">
+            <option value="50" selected>সর্বোচ্চ ৫০টি (নতুন থেকে)</option>
+            <option value="100">সর্বোচ্চ ১০০টি</option>
+            <option value="all">চ্যানেলের সবগুলো</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <label class="check"><input type="checkbox" id="saveKeyCheck" checked /> এই ব্রাউজারে API Key সেভ রাখুন</label>
+        <button type="button" class="btn btn-primary" id="fetchBtn">থাম্বনেইল লোড করুন</button>
+      </div>
+      <div id="statusBox" class="status"></div>
+      <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
+    </div>
+
+    <div id="toolbar" class="toolbar">
+      <h2 id="channelHeading"></h2>
+      <button class="btn btn-ok" id="downloadZipBtn">সবগুলো ZIP ডাউনলোড</button>
+    </div>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <script src="yt-common.js"></script>
+  <script>
+    const T = YT_TOOLS, $ = T.$;
+    let videos = [];
+    let channelName = "youtube_channel";
+    T.initKeyField();
+
+    const fname = (i, v) => `${String(i + 1).padStart(2, "0")}_${T.sanitizeFilename(v.title)}_${v.id}.jpg`;
+    const urlsOf = (v) => v.thumbOptions.map((o) => o.url);
+
+    function render() {
+      const grid = $("grid");
+      grid.innerHTML = "";
+      videos.forEach((v, i) => {
+        const best = v.thumbOptions[0];
+        const card = document.createElement("div");
+        card.className = "thumb-card";
+        card.innerHTML = `
+          <div class="thumb-img">
+            <img src="${T.escapeHtml(best.url)}" alt="" loading="lazy" />
+            <span class="tag">#${String(i + 1).padStart(2, "0")} • ${best.quality.toUpperCase()}</span>
+            ${v.durationSec ? `<span class="tag dur">${T.formatDuration(v.durationSec)}</span>` : ""}
+          </div>
+          <div class="thumb-body">
+            <div class="thumb-title">${T.escapeHtml(v.title)}</div>
+            <div class="thumb-actions"><button class="btn btn-sm dl">ডাউনলোড (.jpg)</button></div>
+          </div>`;
+        card.querySelector(".dl").addEventListener("click", async () => {
+          try { T.downloadBlob(await T.fetchImageBlob(urlsOf(v)), fname(i, v)); }
+          catch (e) { window.open(best.url, "_blank", "noopener"); }
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    $("fetchBtn").addEventListener("click", async () => {
+      const key = T.readKey();
+      const parsed = T.parseChannelInput($("channelInput").value);
+      if (!key) return T.showStatus("অনুগ্রহ করে আপনার YouTube API Key দিন।", "error");
+      if (!parsed) return T.showStatus("অনুগ্রহ করে চ্যানেলের সঠিক লিংক বা @Handle দিন।", "error");
+      const lv = $("limitSelect").value;
+
+      $("fetchBtn").disabled = true;
+      $("toolbar").classList.remove("show");
+      $("grid").innerHTML = "";
+      videos = [];
+      T.setProgress(null);
+      T.showStatus("চ্যানেলের তথ্য খোঁজা হচ্ছে...", "info");
+      try {
+        const ch = await T.resolveChannel(parsed, key);
+        channelName = T.sanitizeFilename(ch.snippet.title || "channel");
+        videos = await T.listChannelVideos(ch, {
+          key,
+          videoType: $("videoTypeSelect").value,
+          limit: lv === "all" ? Infinity : parseInt(lv, 10),
+          onProgress: (n) => T.showStatus(`ভিডিও খোঁজা হচ্ছে... (${n}টি পাওয়া গেছে)`, "info"),
+        });
+        videos = videos.filter((v) => v.thumbOptions.length);
+        if (!videos.length) throw new Error("নির্বাচিত ফিল্টার অনুযায়ী কোনো ভিডিও পাওয়া যায়নি।");
+        render();
+        $("channelHeading").textContent = `${ch.snippet.title} — ${videos.length}টি থাম্বনেইল`;
+        $("toolbar").classList.add("show");
+        T.showStatus(`${videos.length}টি থাম্বনেইল লোড হয়েছে!`, "success");
+      } catch (e) {
+        T.showStatus("ত্রুটি: " + e.message, "error");
+      } finally {
+        $("fetchBtn").disabled = false;
+      }
+    });
+
+    $("downloadZipBtn").addEventListener("click", async () => {
+      if (typeof JSZip === "undefined") return T.showStatus("JSZip লাইব্রেরি লোড হয়নি। ইন্টারনেট চেক করে পেজ রিলোড দিন।", "error");
+      if (!videos.length) return;
+      $("downloadZipBtn").disabled = $("fetchBtn").disabled = true;
+      const zip = new JSZip();
+      let done = 0, failed = 0;
+      const total = videos.length;
+      T.setProgress(0);
+      for (let i = 0; i < total; i += 5) {
+        await Promise.all(videos.slice(i, i + 5).map(async (v, off) => {
+          try { zip.file(fname(i + off, v), await T.fetchImageBlob(urlsOf(v))); }
+          catch (e) { failed++; }
+          done++;
+          T.setProgress(Math.round((done / total) * 100));
+          T.showStatus(`থাম্বনেইল সংগ্রহ চলছে... (${done}/${total})`, "info");
+        }));
+      }
+      try {
+        if (failed === total) {
+          T.showStatus("ব্রাউজার নিরাপত্তার (CORS) কারণে ZIP করা যায়নি। প্রতিটি কার্ডের বাটন থেকে আলাদা নামান।", "error");
+        } else {
+          T.showStatus("ZIP ফাইল তৈরি হচ্ছে...", "info");
+          T.downloadBlob(await zip.generateAsync({ type: "blob" }), `${channelName}_thumbnails.zip`);
+          T.showStatus(failed ? `ZIP নামানো শুরু হয়েছে (${total - failed}টি সফল, ${failed}টি ব্যর্থ)` : `সবগুলো (${total}টি) থাম্বনেইল ZIP হয়ে নেমেছে!`, "success");
+        }
+      } finally {
+        $("downloadZipBtn").disabled = $("fetchBtn").disabled = false;
+        T.setProgress(null);
+      }
+    });
+  </script>
+</body>
+</html>
