@@ -91,6 +91,7 @@ a.engine-hero-card,a.engine-hero-card:hover{background:linear-gradient(120deg,#C
 .tool-card{align-items:center;justify-content:flex-start;text-align:center;gap:0;padding:14px 6px 12px!important;border-radius:16px;box-shadow:none}
 .tool-card>div{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0}.tool-tag,.tool-desc,.tool-card>.tool-footer{display:none}
 .tool-icon{width:44px;height:44px;border-radius:13px}.tool-title{font-size:12px!important;font-weight:600;margin:8px 0 0!important;line-height:1.3;overflow-wrap:anywhere}
+a.engine-hero-card.lantern,a.engine-hero-card.lantern:hover{background:linear-gradient(120deg,#6A3DE8,#45209F)}.engine-hero-card.lantern .engine-cta{color:#5529C9!important}
 </style>
   <link rel="prefetch" href="ai-voice-glitch%20fixer.html">
   <link rel="prefetch" href="balk-emails.html">
@@ -284,6 +285,12 @@ a.engine-hero-card,a.engine-hero-card:hover{background:linear-gradient(120deg,#C
       subBadge: "PRO",
       desc: "episode.zip, voice.mp3, story.srt ও ফন্ট দিয়ে সম্পূর্ণ ভিডিও রেন্ডার ও YouTube মেটাডাটা।",
       href: "https://alaminarif770-lgtm.github.io/bhoot-studio/"
+    };
+
+    const LANTERN_ENGINE = {
+      ...MAIN_ENGINE,
+      title: "LANTERN STUDIO",
+      href: "https://alaminarif770-lgtm.github.io/lantern-studio/"
     };
 
     // Permanent Built-in Tools (Always available on every device & browser)
@@ -522,8 +529,8 @@ a.engine-hero-card,a.engine-hero-card:hover{background:linear-gradient(120deg,#C
       const openNew = newTabToggle.checked;
       const targetAttr = openNew ? 'target="_blank" rel="noopener"' : '';
 
-      $("featuredEngineMount").innerHTML = `
-        <a class="engine-hero-card" href="${MAIN_ENGINE.href}" ${targetAttr}>
+      $("featuredEngineMount").innerHTML = [MAIN_ENGINE, LANTERN_ENGINE].map(engine => `
+        <a class="engine-hero-card${engine === LANTERN_ENGINE ? ' lantern' : ''}" href="${engine.href}" ${targetAttr}>
           <div class="engine-left">
             <div class="engine-play-icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -532,16 +539,16 @@ a.engine-hero-card,a.engine-hero-card:hover{background:linear-gradient(120deg,#C
             </div>
             <div class="engine-info">
               <div class="engine-badges">
-                <span class="badge-main">${MAIN_ENGINE.badge}</span>
-                <span class="badge-pro">${MAIN_ENGINE.subBadge}</span>
+                <span class="badge-main">${engine.badge}</span>
+                <span class="badge-pro">${engine.subBadge}</span>
               </div>
-              <div class="engine-title">${MAIN_ENGINE.title}</div>
-              <div class="engine-desc">${MAIN_ENGINE.desc}</div>
+              <div class="engine-title">${engine.title}</div>
+              <div class="engine-desc">${engine.desc}</div>
             </div>
           </div>
           <div class="engine-cta">ওপেন ইঞ্জিন ${openNew ? '↗' : '→'}</div>
         </a>
-      `;
+      `).join("");
 
       const allGridTools = [
         ...BUILTIN_TOOLS,
