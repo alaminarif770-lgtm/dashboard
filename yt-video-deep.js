@@ -1,5 +1,5 @@
 /* yt-video-deep.html: per-video deep analysis with the Gemini API (it can watch public YouTube URLs).
- * The Gemini key stays in this browser only. Results are cached in IndexedDB so a long queue can resume. */
+ * The Gemini key is set in the dashboard Settings (see yt-key.js). Results are cached in IndexedDB so a long queue can resume. */
 (function () {
   "use strict";
   const T = YT_TOOLS, $ = T.$, esc = T.escapeHtml;
@@ -9,8 +9,7 @@
   let abort = null;
   T.initKey();
 
-  try { $("gemKey").value = localStorage.getItem("gemini_api_key") || ""; } catch (e) {}
-  $("gemKey").addEventListener("change", () => { try { localStorage.setItem("gemini_api_key", $("gemKey").value.trim()); } catch (e) {} });
+  const gemKey = () => { try { return (localStorage.getItem("gemini_api_key") || "").trim(); } catch (e) { return ""; } };
 
   const params = new URLSearchParams(location.search);
   if (params.get("v")) $("linksInput").value = "https://www.youtube.com/watch?v=" + params.get("v");
@@ -46,7 +45,7 @@
     for (let attempt = 0; ; attempt++) {
       const res = await fetch(url, {
         method: "POST", signal,
-        headers: { "Content-Type": "application/json", "x-goog-api-key": $("gemKey").value.trim() },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": gemKey() },
         body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { mediaResolution: "MEDIA_RESOLUTION_LOW", maxOutputTokens: 65536 } }),
       });
       const data = await res.json().catch(() => ({}));
@@ -189,7 +188,7 @@
   $("goBtn").addEventListener("click", async () => {
     const { ids, invalid } = T.parseVideoIds($("linksInput").value);
     const opts = [...document.querySelectorAll(".opt:checked")].map((c) => c.value);
-    if (!$("gemKey").value.trim()) return T.showStatus("আগে Gemini API Key দিন।", "error");
+    if (!gemKey()) return T.showStatus("আগে ড্যাশবোর্ডের ⚙ সেটিংসে Gemini API Key সেভ করুন।", "error");
     if (!ids.length) return T.showStatus("কোনো সঠিক ভিডিও লিংক পাওয়া যায়নি।", "error");
     if (!opts.length) return T.showStatus("অন্তত একটা অপশন বাছুন।", "error");
     $("goBtn").disabled = true; $("stopBtn").disabled = false;
