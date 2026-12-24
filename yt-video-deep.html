@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ভিডিও ডিপ অ্যানালাইসিস • Studio Dashboard</title>
+  <link rel="stylesheet" href="yt-tools.css">
+  <link rel="stylesheet" href="theme.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+  <div class="backbar"><a href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ড্যাশবোর্ড</a></div>
+  <main class="studio-wrapper">
+    <header class="studio-header">
+      <div class="header-content"><h1 class="header-title"><span class="highlight">ভিডিও</span> ডিপ অ্যানালাইসিস</h1></div>
+    </header>
+
+    <section class="card">
+      <div class="card-top-bar"><div class="step-pill"><span class="step-num">1</span><span>ভিডিও ও অপশন</span></div></div>
+      <div id="keyBanner" class="key-banner hidden"></div>
+      <div class="form-grid">
+        <p class="field wide hint">Gemini API Key ড্যাশবোর্ডের <a href="index.html?settings=key">⚙ সেটিংসে</a> একবার দিলেই হবে।</p>
+        <div class="field wide"><label class="field-label" for="linksInput">ভিডিও লিংক (প্রতি লাইনে একটি)</label><textarea id="linksInput" placeholder="https://www.youtube.com/watch?v=..."></textarea></div>
+        <div class="field"><label class="field-label" for="modelSelect">মডেল</label><select id="modelSelect"><option value="gemini-3.8-flash">Gemini 3.8 Flash (ভালো মান)</option><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (হালকা)</option></select></div>
+        <div class="field"><label class="field-label" for="langSelect">রিপোর্টের ভাষা</label><select id="langSelect"><option value="Bengali">বাংলা</option><option value="English">English</option></select></div>
+        <div class="field wide" style="display:flex;flex-direction:column;gap:8px"><label class="check"><input type="checkbox" value="transcript" class="opt" checked> স্ক্রিপ্ট ও সাবটাইটেল (SRT)</label><label class="check"><input type="checkbox" value="story" class="opt" checked> গল্প / কী কী বলা হয়েছে</label><label class="check"><input type="checkbox" value="scenes" class="opt" checked> দৃশ্য ধরে ধরে বর্ণনা ও স্ক্রিনের লেখা</label><label class="check"><input type="checkbox" value="analysis" class="opt" checked> হুক, গঠন, টাইটেল ও SEO বিশ্লেষণ</label><label class="check"><input type="checkbox" value="thumb" class="opt" checked> থাম্বনেল বিশ্লেষণ</label><label class="check"><input type="checkbox" id="redo"> আগের সেভ করা ফলাফল বাদ দিয়ে নতুন করে করুন</label></div>
+      </div>
+      <div class="btn-row"><button type="button" class="btn btn-primary" id="goBtn">অ্যানালাইসিস শুরু করুন</button><button type="button" class="btn" id="stopBtn" disabled>থামান</button></div>
+      <p class="hint">শুধু পাবলিক ভিডিও চলবে। ফ্রি Key-তে দিনে সর্বোচ্চ ৮ ঘণ্টার ইউটিউব ভিডিও দেওয়া যায়। স্ক্রিপ্ট AI শুনে লেখে, তাই কিছু ভুল থাকতে পারে।</p>
+      <div id="statusBox" class="status"></div>
+      <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
+    </section>
+
+    <section id="toolbar" class="card result-card">
+      <div class="card-top-bar"><div class="step-pill"><span class="step-num">2</span><span>ফলাফল</span></div><button class="btn btn-ok btn-sm" id="zipBtn">সব ফলাফল ZIP</button></div>
+      <div id="results" class="vi-list"></div>
+    </section>
+  </main>
+  <script type="module" src="yt-key.js"></script>
+  <script src="yt-common.js"></script>
+  <script src="yt-video-deep.js"></script>
+</body>
+</html>

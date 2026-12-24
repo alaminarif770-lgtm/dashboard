@@ -105,6 +105,8 @@ a.engine-hero-card.lantern,a.engine-hero-card.lantern:hover{background:linear-gr
   <link rel="prefetch" href="yt-channel-stats.html">
   <link rel="prefetch" href="yt-compare.html">
   <link rel="prefetch" href="yt-playlist.html">
+  <link rel="prefetch" href="yt-channel-full.html">
+  <link rel="prefetch" href="yt-video-deep.html">
 </head>
 <body>
 
@@ -218,6 +220,17 @@ a.engine-hero-card.lantern,a.engine-hero-card.lantern:hover{background:linear-gr
           <button type="button" class="btn-sm" id="ytKeyClear" style="white-space:nowrap;">মুছুন</button>
         </div>
         <div id="ytKeyStatus" style="font-size:12px; margin-top:8px; min-height:16px;"></div>
+      </div>
+
+      <div class="form-box" style="padding-bottom:16px; border-bottom:1px solid var(--border);">
+        <div style="font-size:13.5px; font-weight:800; color:var(--secondary); margin-bottom:4px;">Gemini API Key (ভিডিও ডিপ অ্যানালাইসিসের জন্য)</div>
+        <div style="font-size:11.5px; color:var(--text-secondary); margin-bottom:10px;">একবার এখানে দিলেই সব ডিভাইসে কাজ করবে। Key GitHub-এ থাকে না।</div>
+        <input type="password" class="form-input" id="gemKeyInput" style="margin-bottom:8px;" autocomplete="off" />
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-primary-full" id="gemKeySave">Gemini Key সেভ করুন</button>
+          <button type="button" class="btn-sm" id="gemKeyClear" style="white-space:nowrap;">মুছুন</button>
+        </div>
+        <div id="gemKeyStatus" style="font-size:12px; margin-top:8px; min-height:16px;"></div>
       </div>
 
       <div class="form-box">
@@ -411,6 +424,24 @@ a.engine-hero-card.lantern,a.engine-hero-card.lantern:hover{background:linear-gr
         href: "yt-playlist.html",
         meta: "yt-playlist.html",
         icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13M3 12h13M3 18h8"/><path d="m16 15 5 3-5 3z"/></svg>`
+      }
+      ,{
+        title: "চ্যানেলের সব তথ্য",
+        badge: "Full Data",
+        badgeClass: "hot",
+        desc: "টাইটেল, ডেসক্রিপশন, হ্যাশট্যাগ, কিওয়ার্ড ও থাম্বনেল, সব ভিডিওসহ।",
+        href: "yt-channel-full.html",
+        meta: "yt-channel-full.html",
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>`
+      }
+      ,{
+        title: "ভিডিও ডিপ অ্যানালাইসিস",
+        badge: "AI Script",
+        badgeClass: "hot",
+        desc: "প্রতিটা ভিডিওর স্ক্রিপ্ট, সাবটাইটেল, গল্প, দৃশ্য ও বিশ্লেষণ।",
+        href: "yt-video-deep.html",
+        meta: "yt-video-deep.html",
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>`
       }
     ];
 
@@ -840,6 +871,43 @@ a.engine-hero-card.lantern,a.engine-hero-card.lantern:hover{background:linear-gr
       ytShowState(false);
     });
     ytShowState(!!ytLocalKey());
+
+    // ================= GEMINI API KEY (video deep analysis) =================
+    // Same Firestore document as the YouTube key.
+    const gemLocal = () => { try { return (localStorage.getItem("gemini_api_key") || "").trim(); } catch { return ""; } };
+    const gemSetLocal = k => { try { k ? localStorage.setItem("gemini_api_key", k) : localStorage.removeItem("gemini_api_key"); } catch {} };
+    function gemShow(text) {
+      const has = !!gemLocal();
+      $("gemKeyInput").placeholder = has ? "•••••••••• (সেভ করা আছে — বদলাতে নতুন Key পেস্ট করুন)" : "নতুন Gemini Key এখানে পেস্ট করুন";
+      $("gemKeyStatus").textContent = text || (has ? "✓ Gemini Key সেভ করা আছে" : "এখনো কোনো Key সেভ করা নেই");
+    }
+    async function gemPush(k) {
+      gemSetLocal(k);
+      $("gemKeyInput").value = "";
+      gemShow("সেভ হচ্ছে...");
+      try {
+        await setDoc(YT_REF, { geminiApiKey: k, geminiKeyCleared: !k, updatedAt: serverTimestamp() }, { merge: true });
+        gemShow();
+      } catch (err) {
+        console.warn("Gemini key cloud save error:", err.message);
+        gemShow("শুধু এই ব্রাউজারে বদলেছে (ক্লাউডে সেভ হয়নি)");
+      }
+    }
+    $("gemKeySave").addEventListener("click", () => {
+      const k = $("gemKeyInput").value.trim();
+      if (!k) return gemShow("আগে API Key পেস্ট করুন");
+      gemPush(k);
+    });
+    $("gemKeyClear").addEventListener("click", () => {
+      if (confirm("সব ডিভাইস থেকে Gemini API Key মুছে ফেলতে চান?")) gemPush("");
+    });
+    gemShow();
+    onSnapshot(YT_REF, snap => {
+      const d = snap.exists() ? snap.data() : {};
+      if (d.geminiApiKey) gemSetLocal(String(d.geminiApiKey).trim());
+      else if (d.geminiKeyCleared === true) gemSetLocal("");
+      gemShow();
+    }, () => {});
     // keep this box in sync with the cloud copy (and migrate a key that only exists in this browser)
     onSnapshot(YT_REF, snap => {
       const d = snap.exists() ? snap.data() : {};

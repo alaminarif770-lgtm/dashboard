@@ -41,6 +41,11 @@ window.YT_KEY = {
 onSnapshot(ref, (snap) => {
   if (!snap.exists()) return;
   const d = snap.data();
+  // Gemini key (video deep analysis) lives in the same document
+  try {
+    if (d.geminiApiKey) localStorage.setItem("gemini_api_key", String(d.geminiApiKey).trim());
+    else if (d.geminiKeyCleared === true) localStorage.removeItem("gemini_api_key");
+  } catch (e) {}
   const k = String(d.ytApiKey || "").trim();
   if (k) writeCache(k);
   else if (d.ytKeyCleared === true) writeCache("");
