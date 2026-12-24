@@ -152,16 +152,70 @@
   $("moreBtn").addEventListener("click", renderMore);
   $("tagsBtn").addEventListener("click", (e) => T.copyText(frequency("tags").map((x) => x[0]).join(", "), e.currentTarget));
   $("hashBtn").addEventListener("click", (e) => T.copyText(frequency("hashtags").map((x) => x[0]).join(" "), e.currentTarget));
-  $("jsonBtn").addEventListener("click", () => T.downloadText(JSON.stringify({ channel, videos }, null, 2), `${name}_full.json`, "application/json", false));
-  $("txtBtn").addEventListener("click", () => {
+  $("jsonBtn").addEventListener("click", () => T.downloadText(allJSON(), `${name}_full.json`, "application/json", false));
+  function allText() {
     const one = (o) => Object.entries(o).filter(([k]) => k !== "thumbOptions")
       .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(k === "chapters" ? "\n" : ", ") : v == null ? "" : v}`).join("\n");
-    T.downloadText(["CHANNEL\n" + one(channel), ...videos.map((v, i) => `VIDEO #${i + 1}\n` + one(v))].join("\n\n" + "=".repeat(50) + "\n\n"), `${name}_full.txt`);
-  });
-  $("csvBtn").addEventListener("click", () => {
-    const cols = ["title", "url", "publishedAt", "durationSec", "views", "likes", "comments", "category", "language", "tags", "hashtags", "chapters", "links", "thumbnail", "description"];
-    const rows = [cols].concat(videos.map((v) => cols.map((c) => (Array.isArray(v[c]) ? v[c].join(", ") : v[c]))));
-    T.downloadText(rows.map((r) => r.map(csvCell).join(",")).join("\r\n"), `${name}_full.csv`, "text/csv");
+    return ["CHANNEL\n" + one(channel), ...videos.map((v, i) => `VIDEO #${i + 1}\n` + one(v))].join("\n\n" + "=".repeat(50) + "\n\n");
+  }
+  // every field we have becomes a column
+  function toCSV(list) {
+    const cols = Object.keys(list[0]).filter((c) => c !== "thumbOptions");
+    const rows = [cols].concat(list.map((o) => cols.map((c) => (Array.isArray(o[c]) ? o[c].join(", ") : o[c]))));
+    return rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
+  }
+  const allJSON = () => JSON.stringify({ channel, videos }, null, 2);
+  $("txtBtn").addEventListener("click", () => T.downloadText(allText(), `${name}_full.txt`));
+  $("csvBtn").addEventListener("click", () => T.downloadText(toCSV(videos), `${name}_full.csv`, "text/csv"));
+
+  // results already produced by yt-video-deep.html in this browser
+  function savedAnalyses() {
+    return new Promise((res) => {
+      try {
+        const open = indexedDB.open("yt_deep", 1);
+        open.onupgradeneeded = () => open.result.createObjectStore("videos", { keyPath: "id" });
+        open.onerror = () => res([]);
+        open.onsuccess = () => {
+          const q = open.result.transaction("videos").objectStore("videos").getAll();
+          q.onsuccess = () => res(q.result);
+          q.onerror = () => res([]);
+        };
+      } catch (e) { res([]); }
+    });
+  }
+
+  $("allBtn").addEventListener("click", async () => {
+    if (typeof JSZip === "undefined") return T.showStatus("JSZip লোড হয়নি। পেজ রিলোড দিন।", "error");
+    $("allBtn").disabled = true;
+    try {
+      const zip = new JSZip(), bom = "\uFEFF";
+      zip.file("channel.csv", bom + toCSV([channel]));
+      zip.file("videos.csv", bom + toCSV(videos));
+      zip.file("all_details.txt", bom + allText());
+      zip.file("all_data.json", allJSON());
+      const image = async (path, urls) => {
+        try { zip.file(path, await T.fetchImageBlob(urls)); return true; } catch (e) { return false; }
+      };
+      if (channel.avatar) await image("channel_avatar.jpg", [channel.avatar]);
+      if (channel.banner) await image("channel_banner.jpg", [channel.banner + "=w2560", channel.banner]);
+      const saved = new Map((await savedAnalyses()).map((r) => [r.id, r]));
+      let failed = 0, deep = 0;
+      for (const [i, v] of videos.entries()) {
+        const base = `${i + 1}_${T.sanitizeFilename(v.title)}_${v.id}`;
+        if (!(await image(`thumbnails/${base}.jpg`, v.thumbOptions.map((t) => t.url)))) failed++;
+        const rec = saved.get(v.id);
+        const parts = Object.entries((rec && rec.parts) || {}).filter(([k]) => k !== "details");
+        if (parts.length) deep++;
+        parts.forEach(([k, text]) => zip.file(`analysis/${base}/${k}.txt`, bom + text));
+        T.showStatus(`ZIP তৈরি হচ্ছে... ${i + 1}/${videos.length}`);
+      }
+      T.downloadBlob(await zip.generateAsync({ type: "blob" }), `${name}_complete.zip`);
+      T.showStatus(`ডাউনলোড শুরু হয়েছে: ${videos.length}টি ভিডিওর তথ্য।\nস্ক্রিপ্ট/অ্যানালাইসিস আছে ${deep}টি ভিডিওর।` + (failed ? `\n${failed}টি থাম্বনেল আনা যায়নি।` : ""), "success");
+    } catch (e) {
+      T.showStatus("ZIP বানানো যায়নি: " + e.message, "error");
+    } finally {
+      $("allBtn").disabled = false;
+    }
   });
   $("zipBtn").addEventListener("click", async () => {
     if (typeof JSZip === "undefined") return T.showStatus("JSZip লোড হয়নি। পেজ রিলোড দিন।", "error");
