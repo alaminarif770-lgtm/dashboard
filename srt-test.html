@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SRT টেস্ট</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+body{font-family:system-ui,sans-serif;margin:0;padding:12px;display:flex}
+main{width:100%;max-width:640px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:19px;margin:0}
+.card{display:flex;flex-direction:column;gap:10px}
+label{font-size:13px;font-weight:600}
+input,select,textarea{width:100%;box-sizing:border-box;padding:10px;font-size:14px}
+button{padding:13px;font-size:15px;font-weight:700;border-radius:12px;cursor:pointer}
+small,#status{color:var(--text-secondary);font-size:12.5px}
+#out{white-space:pre-wrap;font-size:12.5px;max-height:320px;overflow:auto}
+</style>
+</head>
+<body>
+<div class="backbar"><a href="index.html">← ড্যাশবোর্ড</a></div>
+<main>
+<h1>অডিও থেকে SRT (টেস্ট)</h1>
+<div class="card">
+  <label for="key">Groq API Key</label>
+  <input type="password" id="key" placeholder="gsk_..." autocomplete="off">
+  <small>শুধু এই ব্রাউজারে সেভ থাকে।</small>
+  <label for="audio">অডিও ফাইল</label>
+  <input type="file" id="audio" accept="audio/*">
+  <label for="script">স্ক্রিপ্ট JSON বা লেখা (না দিলেও চলবে, দিলে বানান ঠিক থাকবে)</label>
+  <textarea id="script" rows="4"></textarea>
+  <input type="file" id="scriptFile" accept=".json,.txt" aria-label="স্ক্রিপ্ট ফাইল">
+  <label for="model">মডেল</label>
+  <select id="model">
+    <option value="whisper-large-v3">whisper-large-v3 (বেশি নির্ভুল)</option>
+    <option value="whisper-large-v3-turbo">whisper-large-v3-turbo (দ্রুত)</option>
+  </select>
+  <button type="button" id="go" class="btn btn-primary-red">প্রসেস করুন</button>
+  <div id="status"></div>
+</div>
+<div class="card" id="result" hidden>
+  <button type="button" id="dl" class="btn btn-primary-red">⬇ SRT ডাউনলোড</button>
+  <div id="out"></div>
+</div>
+</main>
+<script>
+/* ---- core: no DOM here ---- */
+function norm(s){
+  return s.normalize('NFD').toLowerCase()
+    .replace(/[^\u0980-\u09ffa-z0-9]/g,'').replace(/[\u09bc\u0981\u09cd\u09f7\u0964\u0965]/g,'')
+    .replace(/ী/g,'ি').replace(/ূ/g,'ু').replace(/ঈ/g,'ই').replace(/ঊ/g,'উ')
+    .replace(/ণ/g,'ন').replace(/[শষ]/g,'স').replace(/[ড়ঢ়]/g,'র').replace(/য/g,'জ').replace(/ৎ/g,'ত');
+}
+function scriptTexts(raw){
+  const t=raw.trim(); if(!t) return [];
+  if(t[0]==='{'||t[0]==='['){
+    const d=JSON.parse(t), b=Array.isArray(d)?d:d.blocks;
+    if(!Array.isArray(b)) throw new Error("JSON-এ 'blocks' পাওয়া যায়নি।");
+    return b.map(x=>String(x.text||''));
+  }
+  return t.split(/\n+/);
+}
+function splitLines(texts,max){
+  const out=[];
+  for(const text of texts){
+    const clean=text.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+    for(const sent of clean.match(/[^।?!]+[।?!"'”’]*/g)||[]){
+      let cur='';
+      for(const w of sent.trim().split(' ')){
+        if(cur && (cur+' '+w).length>max){out.push(cur);cur=w;}
+        else cur=cur?cur+' '+w:w;
+        if(cur.length>max*0.6 && /[,;—]$/.test(cur)){out.push(cur);cur='';}
+      }
+      if(cur) out.push(cur);
+    }
+  }
+  return out.filter(l=>norm(l));
+}
+/* character level global alignment of the script against what was heard */
+function alignScript(lines,words){
+  const hc=[],hs=[],he=[];
+  for(const w of words){
+    const c=norm(w.word), d=(w.end-w.start)/(c.length||1);
+    for(let i=0;i<c.length;i++){hc.push(c[i]);hs.push(w.start+d*i);he.push(w.start+d*(i+1));}
+  }
+  const sc=[],owner=[];
+  lines.forEach((l,k)=>{for(const ch of norm(l)){sc.push(ch);owner.push(k);}});
+  const n=sc.length,m=hc.length;
+  if(!m) throw new Error('অডিওতে কোনো কথা পাওয়া যায়নি।');
+  if(n*m>2e8) throw new Error('ফাইলটা এই টেস্ট পেজের জন্য বেশি বড়।');
+  const bt=new Uint8Array((n+1)*(m+1));
+  let prev=new Int32Array(m+1),row=new Int32Array(m+1);
+  for(let j=1;j<=m;j++){prev[j]=-j;bt[j]=2;}
+  for(let i=1;i<=n;i++){
+    row[0]=-i;bt[i*(m+1)]=1;
+    for(let j=1;j<=m;j++){
+      let best=prev[j-1]+(sc[i-1]===hc[j-1]?2:-1),dir=0;
+      if(prev[j]-1>best){best=prev[j]-1;dir=1;}
+      if(row[j-1]-1>best){best=row[j-1]-1;dir=2;}
+      row[j]=best;bt[i*(m+1)+j]=dir;
+    }
+    [prev,row]=[row,prev];
+  }
+  const hit=new Array(n).fill(-1);
+  for(let i=n,j=m;i>0&&j>0;){
+    const d=bt[i*(m+1)+j];
+    if(d===0){if(sc[i-1]===hc[j-1])hit[i-1]=j-1;i--;j--;}
+    else if(d===1)i--; else j--;
+  }
+  const cues=lines.map(text=>({text,start:null,end:null,len:norm(text).length}));
+  let matched=0;
+  /* matched letters of one line may scatter far away: keep the biggest close-together group */
+  const groups=lines.map(()=>[]);
+  hit.forEach((j,i)=>{
+    if(j<0)return; matched++;
+    const g=groups[owner[i]], last=g[g.length-1];
+    if(last&&hs[j]-last.end<2){last.end=he[j];last.n++;} else g.push({start:hs[j],end:he[j],n:1});
+  });
+  cues.forEach((c,k)=>{
+    const best=groups[k].sort((x,y)=>y.n-x.n)[0];
+    if(best&&best.n>=c.len*0.3){c.start=best.start;c.end=best.end;}
+  });
+  /* lines that were not heard well share the gap between their neighbours */
+  for(let i=0;i<cues.length;i++){
+    if(cues[i].start!==null)continue;
+    let k=i; while(k<cues.length&&cues[k].start===null)k++;
+    const a=i?cues[i-1].end:hs[0], b=Math.max(a,k<cues.length?cues[k].start:he[m-1]);
+    const total=cues.slice(i,k).reduce((s,c)=>s+c.len,0); let t=a;
+    for(let q=i;q<k;q++){cues[q].start=t;t+=(b-a)*cues[q].len/total;cues[q].end=t;cues[q].guess=true;}
+    i=k-1;
+  }
+  return {cues,match:matched/n};
+}
+function heardCues(words){
+  const cues=[]; let c=null;
+  for(const w of words){
+    const t=w.word.trim(); if(!t)continue;
+    if(c&&(w.start-c.end>0.6||(c.text+' '+t).length>48||w.end-c.start>6)){cues.push(c);c=null;}
+    if(!c)c={text:t,start:w.start,end:w.end}; else{c.text+=' '+t;c.end=w.end;}
+    if(/[।?!.]$/.test(t)){cues.push(c);c=null;}
+  }
+  if(c)cues.push(c);
+  return cues;
+}
+function toSrt(cues){
+  const ts=s=>{const ms=Math.round(s*1000),p=(v,l=2)=>String(v).padStart(l,'0');
+    return `${p(Math.floor(ms/3600000))}:${p(Math.floor(ms/60000)%60)}:${p(Math.floor(ms/1000)%60)},${p(ms%1000,3)}`;};
+  let last=0;
+  return cues.map((c,i)=>{
+    const a=Math.max(c.start,last), b=Math.max(c.end,a+0.2); last=b;
+    return `${i+1}\n${ts(a)} --> ${ts(b)}\n${c.text}\n`;
+  }).join('\n');
+}
+/* ---- page ---- */
+const $=id=>document.getElementById(id);
+const KEY='srtTest.groqKey';
+let srt='',name='story';
+try{$('key').value=localStorage.getItem(KEY)||'';}catch(e){}
+$('scriptFile').onchange=async e=>{const f=e.target.files[0];if(f)$('script').value=await f.text();};
+async function shrink(file){
+  if(file.size<=24e6) return file;
+  const ctx=new AudioContext(), buf=await ctx.decodeAudioData(await file.arrayBuffer()); ctx.close();
+  const off=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000), src=off.createBufferSource();
+  src.buffer=buf;src.connect(off.destination);src.start();
+  const d=(await off.startRendering()).getChannelData(0), v=new DataView(new ArrayBuffer(44+d.length*2));
+  const str=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  str(0,'RIFF');v.setUint32(4,36+d.length*2,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,d.length*2,true);
+  d.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));
+  if(v.byteLength>24e6) throw new Error('অডিওটা অনেক বড়, ছোট MP3 দিন।');
+  return new File([v.buffer],'audio.wav',{type:'audio/wav'});
+}
+$('go').onclick=async()=>{
+  const key=$('key').value.trim(), file=$('audio').files[0], say=t=>$('status').textContent=t;
+  if(!key) return say('আগে Groq API Key দিন।');
+  if(!file) return say('অডিও ফাইল বেছে নিন।');
+  $('go').disabled=true;$('result').hidden=true;
+  const t0=Date.now();
+  try{
+    try{localStorage.setItem(KEY,key);}catch(e){}
+    const texts=scriptTexts($('script').value);
+    say('অডিও Groq-এ পাঠানো হচ্ছে...');
+    const fd=new FormData();
+    fd.append('file',await shrink(file));
+    fd.append('model',$('model').value);
+    fd.append('language','bn');
+    fd.append('response_format','verbose_json');
+    fd.append('timestamp_granularities[]','word');
+    const r=await fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:fd});
+    if(!r.ok) throw new Error('Groq '+r.status+': '+(await r.text()).slice(0,200));
+    const words=(await r.json()).words||[];
+    if(!words.length) throw new Error('Groq কোনো শব্দের সময় দেয়নি।');
+    say('SRT বানানো হচ্ছে...');
+    await new Promise(z=>setTimeout(z,30));
+    let cues,note='';
+    if(texts.length){
+      const a=alignScript(splitLines(texts,48),words); cues=a.cues;
+      const guessed=cues.filter(c=>c.guess).length;
+      note=` স্ক্রিপ্টের মিল ${Math.round(a.match*100)}%, আন্দাজে বসানো লাইন ${guessed}টি।`;
+      if(a.match<0.55) note+=' ⚠️ মিল কম, স্ক্রিপ্ট আর অডিও একই গল্পের কি না দেখুন।';
+    } else cues=heardCues(words);
+    srt=toSrt(cues); name=file.name.replace(/\.[^.]+$/,'');
+    $('out').textContent=srt;$('result').hidden=false;
+    say(`হয়ে গেছে: ${cues.length} লাইন, ${Math.round((Date.now()-t0)/1000)} সেকেন্ড।`+note);
+  }catch(e){say('সমস্যা: '+e.message);}
+  $('go').disabled=false;
+};
+$('dl').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([srt],{type:'text/plain;charset=utf-8'}));
+  a.download=name+'.srt';document.body.appendChild(a);a.click();a.remove();
+};
+</script>
+</body>
+</html>
