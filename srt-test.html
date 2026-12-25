@@ -142,6 +142,60 @@ function heardCues(words){
   if(c)cues.push(c);
   return cues;
 }
+/* ---- timing from the real pauses in the audio; Whisper times are only a hint ---- */
+function findPauses(x,rate){
+  const hop=Math.round(rate*0.01), e=[];
+  for(let i=0;i+hop<=x.length;i+=hop){let s=0;for(let k=i;k<i+hop;k++)s+=x[k]*x[k];e.push(Math.sqrt(s/hop));}
+  const top=[...e].sort((a,b)=>a-b)[Math.floor(e.length*0.95)]||0, th=top*0.06, out=[];
+  for(let i=0;i<e.length;){
+    if(e[i]>th){i++;continue;}
+    let k=i;while(k<e.length&&e[k]<=th)k++;
+    if(k-i>=18||i===0||k===e.length)out.push([i*0.01,k*0.01]);
+    i=k;
+  }
+  return out;
+}
+function fitToPauses(cues,pauses,words,duration){
+  let first=0,last=duration;
+  if(pauses.length&&pauses[0][0]<0.05)first=pauses[0][1];
+  if(pauses.length&&pauses[pauses.length-1][1]>duration-0.05)last=pauses[pauses.length-1][0];
+  const inner=pauses.filter(p=>p[0]>first+0.05&&p[1]<last-0.05);
+  const cand=inner.map(p=>({end:p[0],start:p[1],len:p[1]-p[0]}));
+  /* a long line can also end where there is no pause (worse choice) */
+  for(const w of words)
+    if(w.end>first&&w.end<last&&!cand.some(c=>w.end>c.end-0.3&&w.end<c.start+0.3))cand.push({end:w.end,start:w.end,len:0});
+  cand.sort((a,b)=>a.end-b.end);
+  const C=[{end:first,start:first,len:0},...cand,{end:last,start:last,len:0}],M=C.length,N=cues.length;
+  if(M<N+1)return false;
+  const sil=t=>pauses.reduce((s,p)=>s+Math.max(0,Math.min(t,p[1])-p[0]),0);
+  const S=C.map(c=>[sil(c.start),sil(c.end)]);
+  const letters=cues.map(c=>norm(c.text).length), total=letters.reduce((a,b)=>a+b,0);
+  const rate=(last-first-(sil(last)-sil(first)))/total;
+  let prev=new Array(M).fill(Infinity);prev[0]=0;const back=[];
+  for(let i=0;i<N;i++){
+    const cur=new Array(M).fill(Infinity),bk=new Int32Array(M),want=letters[i]*rate,c=cues[i];
+    const stop=/[।?!]["'”’]*$/.test(c.text),comma=/[,;]$/.test(c.text);
+    for(let b=1;b<M;b++){
+      if(i===N-1&&b!==M-1)continue;
+      const cut=C[b];
+      let after=0;
+      if(b<M-1){
+        after=cut.len===0?3:-Math.min(cut.len,1.2)*(stop?2.5:comma?1.5:0.5);
+        if(c.end!==null&&!c.guess)after+=Math.min(Math.abs(cut.end-c.end),3)*0.3;
+      }
+      for(let a=b-1;a>=0;a--){
+        const dur=(cut.end-C[a].start)-(S[b][1]-S[a][0]);
+        if(dur>want*3+4)break;
+        const cost=prev[a]+4*(dur-want)*(dur-want)/(want+0.5)+after;
+        if(cost<cur[b]){cur[b]=cost;bk[b]=a;}
+      }
+    }
+    back.push(bk);prev=cur;
+  }
+  if(!isFinite(prev[M-1]))return false;
+  for(let i=N-1,b=M-1;i>=0;i--){const a=back[i][b];cues[i].start=C[a].start;cues[i].end=C[b].end;b=a;}
+  return true;
+}
 function toSrt(cues){
   const ts=s=>{const ms=Math.round(s*1000),p=(v,l=2)=>String(v).padStart(l,'0');
     return `${p(Math.floor(ms/3600000))}:${p(Math.floor(ms/60000)%60)}:${p(Math.floor(ms/1000)%60)},${p(ms%1000,3)}`;};
@@ -157,6 +211,10 @@ const KEY='srtTest.groqKey';
 let srt='',name='story';
 try{$('key').value=localStorage.getItem(KEY)||'';}catch(e){}
 $('scriptFile').onchange=async e=>{const f=e.target.files[0];if(f)$('script').value=await f.text();};
+async function readAudio(file){
+  const ctx=new AudioContext(), buf=await ctx.decodeAudioData(await file.arrayBuffer()); ctx.close();
+  return {x:buf.getChannelData(0),rate:buf.sampleRate,duration:buf.duration};
+}
 async function shrink(file){
   if(file.size<=24e6) return file;
   const ctx=new AudioContext(), buf=await ctx.decodeAudioData(await file.arrayBuffer()); ctx.close();
@@ -188,7 +246,9 @@ $('go').onclick=async()=>{
     fd.append('timestamp_granularities[]','word');
     const r=await fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:fd});
     if(!r.ok) throw new Error('Groq '+r.status+': '+(await r.text()).slice(0,200));
-    const words=(await r.json()).words||[];
+    const sound=await readAudio(file);
+    /* Whisper can report times past the end of the audio: drop those */
+    const words=((await r.json()).words||[]).filter(w=>w.start<sound.duration).map(w=>({...w,end:Math.min(w.end,sound.duration)}));
     if(!words.length) throw new Error('Groq কোনো শব্দের সময় দেয়নি।');
     say('SRT বানানো হচ্ছে...');
     await new Promise(z=>setTimeout(z,30));
@@ -197,6 +257,7 @@ $('go').onclick=async()=>{
       const a=alignScript(splitLines(texts,48),words); cues=a.cues;
       const guessed=cues.filter(c=>c.guess).length;
       note=` স্ক্রিপ্টের মিল ${Math.round(a.match*100)}%, আন্দাজে বসানো লাইন ${guessed}টি।`;
+      if(fitToPauses(cues,findPauses(sound.x,sound.rate),words,sound.duration)) note=` স্ক্রিপ্টের মিল ${Math.round(a.match*100)}%, সময় অডিওর বিরতি দেখে বসানো।`;
       if(a.match<0.55) note+=' ⚠️ মিল কম, স্ক্রিপ্ট আর অডিও একই গল্পের কি না দেখুন।';
     } else cues=heardCues(words);
     srt=toSrt(cues); name=file.name.replace(/\.[^.]+$/,'');
