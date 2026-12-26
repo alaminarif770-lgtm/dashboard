@@ -623,16 +623,24 @@
         </div>
 
         <div style="margin-bottom:12px;">
-          <label class="field-label" for="parallelSelect">⚡ একসাথে কয়টি ব্যাচ জেনারেট হবে</label>
-          <select id="parallelSelect">
-            <option value="0" selected>সব একসাথে (প্যারালাল) — সবচেয়ে দ্রুত</option>
-            <option value="8">৮টি একসাথে</option>
-            <option value="4">৪টি একসাথে</option>
-            <option value="2">২টি একসাথে</option>
-            <option value="1">১টি করে (ধীর, সিরিয়াল)</option>
-          </select>
+          <div class="grid-2" style="gap:8px;">
+            <div>
+              <label class="field-label" for="perKeyLimit">🔑 এক Key-তে দিনে কয়টা</label>
+              <input type="number" id="perKeyLimit" value="8" min="1" max="100" step="1" />
+            </div>
+            <div>
+              <label class="field-label" for="parallelSelect">⚡ একসাথে কয়টা Key চলবে</label>
+              <select id="parallelSelect">
+                <option value="1">১টা (সবচেয়ে ধীর)</option>
+                <option value="2">২টা</option>
+                <option value="4" selected>৪টা (ভালো)</option>
+                <option value="8">৮টা</option>
+                <option value="0">সব একসাথে (ফেইল বেশি হয়)</option>
+              </select>
+            </div>
+          </div>
           <div style="font-size:11.5px; color:var(--text-secondary); margin-top:5px; line-height:1.45;">
-            প্রতিটি Key-তে একসাথে ১টি রিকোয়েস্ট যায় (Google-এর সীমা এড়াতে) — তাই ৩০টি Key থাকলে ৩০টি ব্যাচ একসাথে চলবে। কোনটা আগে শেষ হলো তাতে কিছু আসে যায় না — প্রতিটি অডিও নিজের ব্যাচ নম্বরেই বসে, মার্জ ও MP3 সবসময় ১, ২, ৩... ক্রমে হয়।
+            একটা Key-র ভাগ শেষ হলে তবে পরের Key খোলে, বাকি Key-গুলো অক্ষত থাকে। গুগল ব্যস্ত হলে নিজে থেকে কমে গিয়ে অপেক্ষা করে। কোনটা আগে শেষ হলো তাতে কিছু আসে যায় না, মার্জ ও MP3 সবসময় ১, ২, ৩... ক্রমে হয়।
           </div>
         </div>
 
@@ -664,6 +672,12 @@
           <span id="genStatusText">স্ক্রিপ্ট প্রস্তুত — জেনারেট করতে উপরের লাল বাটনে ক্লিক করুন।</span>
           <button type="button" id="jumpToPreviewBtn" class="btn btn-soft" style="display:none; padding:5px 11px; font-size:11.5px;">প্রিভিউ ও MP3-তে যান ↓</button>
         </div>
+
+        <details id="failLogBox" style="display:none; margin-top:10px; border:1px solid var(--border); border-radius:12px; padding:9px 12px; font-size:12.5px;">
+          <summary style="cursor:pointer; font-weight:600;">📋 কোন ব্যাচ কেন আটকেছে (<span id="failLogCount">0</span>)</summary>
+          <div id="failLogList" style="margin-top:8px; line-height:1.55; word-break:break-word;"></div>
+          <button type="button" id="clearFailLogBtn" class="btn btn-outline" style="padding:5px 11px; font-size:12px; margin-top:8px;">তালিকা মুছুন</button>
+        </details>
 
         <div class="batch-list" id="batchesList"></div>
       </div>
@@ -1423,7 +1437,7 @@
       }
       const usage = readUsage();
       apiKeyPool.forEach((item, idx) => {
-        const isDead = exhaustedKeys.has(`${item.key}|${model}`);
+        const isDead = isKeyDead(item, model, usage);
         const isCooling = !isDead && (keyCooldown.get(`${item.key}|${model}`) || 0) > Date.now();
         const card = document.createElement("div");
         card.className = `key-card ${isDead ? "dead" : ""}`;
@@ -1469,7 +1483,7 @@
       if (allVoices.length <= 30) autoLoadAllVoices(true);
     });
 
-    $("resetKeyQuotaBtn").addEventListener("click", () => { exhaustedKeys.clear(); keyCooldown.clear(); key429Streak.clear(); renderKeyCards(); toast("কোটা স্ট্যাটাস রিসেট হয়েছে!"); });
+    $("resetKeyQuotaBtn").addEventListener("click", () => { exhaustedKeys.clear(); keyCooldown.clear(); key429Streak.clear(); keyLastSent.clear(); clearDeadToday(); renderKeyCards(); toast("কোটা স্ট্যাটাস রিসেট হয়েছে!"); });
     $("modelSelect").addEventListener("change", () => { safeSetLS("vss_model", $("modelSelect").value); renderKeyCards(); });
 
     $("saveR2Btn").addEventListener("click", async () => {
@@ -1658,7 +1672,8 @@
           index: idx, signature: sig, blocks: bList,
           status: prev?.audioBuffer ? "done" : "idle",
           audioBuffer: prev?.audioBuffer || null,
-          usedKeyHint: prev?.usedKeyHint || "", r2Synced: prev?.r2Synced || false, errorMsg: ""
+          usedKeyHint: prev?.usedKeyHint || "", r2Synced: prev?.r2Synced || false, errorMsg: "",
+          pending: prev?.audioBuffer ? null : prev?.pending || null
         };
       });
     }
@@ -1883,23 +1898,66 @@
       };
     }
 
-    // ==================== KEY SCHEDULER (প্যারালাল জেনারেশনের জন্য) ====================
-    // নিয়ম: প্রতিটি Key-তে একসাথে ১টির বেশি রিকোয়েস্ট যাবে না। Key-এর সংখ্যাই আসল "একসাথে" সীমা।
-    // 429 এলে দুই ধরন আলাদা করা হয়:
-    //   • দিনের কোটা শেষ (PerDay) → ওই Key আজকের জন্য বাদ (exhaustedKeys)
-    //   • সাময়িক rate-limit → Key কিছুক্ষণ ঠান্ডা (cooldown), তারপর আবার ব্যবহার হবে
+    // ==================== KEY SCHEDULER ====================
+    // নিয়ম (২৬ ডিসেম্বর ২০২৬):
+    //   • একটা Key-র দিনের ভাগ (perKeyLimit, ৮) শেষ হলে তবে পরের Key খোলে; বাকিরা অক্ষত থাকে।
+    //   • একসাথে মাত্র কয়েকটা Key চলে (lanes.cap)। গুগল ব্যস্ত (5xx) হলে সবাই থামে, তারপর একটা দিয়ে শুরু, প্রতি সফলতায় একটা করে বাড়ে।
+    //   • তৈরি অডিও হারায় না: গুগলের দেওয়া id ব্যাচে লেখা থাকে (batch.pending), নেট কাটলে বা পাতা বন্ধ হলে ওই id দিয়ে আবার আনা হয়, নতুন রিকোয়েস্ট লাগে না।
+    //   • 429: দিনের কোটা শেষ → ওই Key আজকের জন্য বাদ; মিনিটের সীমা → Key কিছুক্ষণ ঠান্ডা।
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     const keyBusy = new Set();         // এই মুহূর্তে রিকোয়েস্ট চলছে এমন Key
     const keyCooldown = new Map();     // "key|model" → কখন পর্যন্ত ঠান্ডা (ms timestamp)
     const key429Streak = new Map();    // "key|model" → পরপর কতবার 429 পেয়েছে
-    let keyRR = 0;                     // Key ঘোরানোর পয়েন্টার (সবাইকে সমানভাবে ব্যবহারের জন্য)
+    const keyLastSent = new Map();     // key → শেষ কখন পাঠানো হয়েছে
+    const KEY_GAP = 21000;             // এক Key-তে মিনিটে ৩টার বেশি নয়
     let COOLDOWN_UNKNOWN_BASE = 25;    // কারণ জানা না থাকলে প্রথম ঠান্ডা হওয়ার সেকেন্ড (২৫, ৫০, ৭৫...)
 
     const keyIdOf = (keyObj, model) => `${keyObj.key}|${model}`;
 
-    // গুগলের সার্ভার ব্যস্ত (5xx) হলে সবাই থামে, তারপর একটা মাত্র রিকোয়েস্ট পাঠিয়ে দেখা হয়; ব্যর্থ রিকোয়েস্টও কোটা খেতে পারে
-    const serverBusy = { fails: 0, until: 0, probing: false };
+    const serverBusy = { fails: 0, until: 0, last: 0 };
     const SERVER_BUSY_MAX = 5;
+    const lanes = { cap: 4, now: 1, active: 0, left: 1 };   // left: আর কয়টা ব্যাচ পাঠানো বাকি
+    const perKeyLimit = () => Math.max(1, Number($("perKeyLimit").value) || 8);
+    function resetLanes() {
+      lanes.cap = Number($("parallelSelect").value) || Math.max(1, apiKeyPool.length);
+      lanes.now = bgMode() ? lanes.cap : 1;      // প্রথমবার একটা দিয়ে পরখ
+      serverBusy.fails = 0; serverBusy.until = 0; serverBusy.last = 0; lanes.left = 1;
+    }
+    function noteBusy(sentAt) {                  // একই ধাক্কায় ফেরত আসা অনেকগুলো একবারই গোনা হয়
+      const now = Date.now();
+      lanes.now = 1;
+      if (sentAt < serverBusy.last) return;
+      serverBusy.fails++; serverBusy.last = now; serverBusy.until = now + Math.min(240000, 20000 * 2 ** (serverBusy.fails - 1));
+    }
+    function noteGood(sentAt) {                  // ব্যস্ততার আগে পাঠানো কাজ সফল হলে "সব ঠিক" ধরা হয় না
+      if (sentAt <= serverBusy.last) return;
+      serverBusy.fails = 0; if (lanes.now < lanes.cap) lanes.now++;
+    }
+
+    // গুগল কাজটা পেছনে করে (background) আর সাথে সাথে id দেয়। TTS মডেল এটা না নিলে নিজে থেকে পুরনো নিয়মে ফেরে, ৭ দিন পর আবার পরখ।
+    function bgMode() {                          // "" = এখনো পরখ হয়নি, "ok", "no"
+      const [m, t] = safeGetLS("vss_bg", "").split("|");
+      return m === "no" && Date.now() - Number(t) > 7 * 864e5 ? "" : m || "";
+    }
+    const setBgMode = m => safeSetLS("vss_bg", `${m}|${Date.now()}`);
+
+    // ব্যর্থতার তালিকা: কোন ব্যাচ, কোন Key, গুগল কী বলেছে (Key-র লেখা কখনো থাকে না)
+    const readLog = () => { try { return JSON.parse(safeGetLS("vss_log", "[]")) || []; } catch { return []; } };
+    function addLog(idx, keyObj, msg) {
+      const l = readLog(); l.unshift({ t: Date.now(), b: idx + 1, k: keyObj ? keyObj.label : "", m: String(msg).slice(0, 220) });
+      safeSetLS("vss_log", JSON.stringify(l.slice(0, 60))); renderLog();
+    }
+    function renderLog() {
+      const l = readLog();
+      $("failLogBox").style.display = l.length ? "block" : "none"; $("failLogCount").textContent = l.length;
+      $("failLogList").innerHTML = l.map(e => `<div>${new Date(e.t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })} • ব্যাচ ${e.b}${e.k ? ` • Key ${escapeHtml(e.k)}` : ""} • ${escapeHtml(e.m)}</div>`).join("");
+    }
+    $("clearFailLogBtn").addEventListener("click", () => { safeSetLS("vss_log", "[]"); renderLog(); });
+    [["perKeyLimit", "vss_per_key"], ["parallelSelect", "vss_lanes"]].forEach(([id, k]) => {
+      const v = safeGetLS(k, ""); if (v) $(id).value = v;
+      $(id).addEventListener("change", () => safeSetLS(k, $(id).value));
+    });
+    renderLog();
 
     // কোন Key দিয়ে আজ কতবার পাঠানো হলো (গুগলের দিন: প্যাসিফিক সময়ের মাঝরাতে নতুন দিন)
     const quotaDay = () => { try { return new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); } catch { return new Date().toISOString().slice(0, 10); } };
@@ -1907,10 +1965,13 @@
       let u = null; try { u = JSON.parse(safeGetLS("vss_usage", "null")); } catch {}
       return u && u.day === quotaDay() && u.k ? u : { day: quotaDay(), k: {} };
     }
-    function countUse(keyObj, model, what) {      // what: "s" পাঠানো, "o" সফল, "q" কোটার জন্য ফেরত
+    function countUse(keyObj, model, what) {      // what: "s" পাঠানো, "o" সফল, "q" কোটার জন্য ফেরত, "x" আজকের কোটা শেষ
       const u = readUsage(), id = keyObj.id + (model.includes("lite") ? "|L" : "|F"), c = u.k[id] || (u.k[id] = { s: 0, o: 0, q: 0 });
-      c[what]++; safeSetLS("vss_usage", JSON.stringify(u));
+      c[what] = (c[what] || 0) + 1; safeSetLS("vss_usage", JSON.stringify(u));
     }
+    const usedToday = (keyObj, model, u = readUsage()) => u.k[keyObj.id + (model.includes("lite") ? "|L" : "|F")] || { s: 0, o: 0, q: 0 };
+    const isKeyDead = (keyObj, model, u = readUsage()) => exhaustedKeys.has(keyIdOf(keyObj, model)) || !!usedToday(keyObj, model, u).x;
+    function clearDeadToday() { const u = readUsage(); Object.values(u.k).forEach(c => { delete c.x; }); safeSetLS("vss_usage", JSON.stringify(u)); }
     function usageText(keyObj, u = readUsage()) {
       const part = (t, n) => { const c = u.k[keyObj.id + t]; return c ? `${n}: ${c.s} বার, সফল ${c.o}${c.q ? `, কোটায় ফেরত ${c.q}` : ""}` : ""; };
       return [part("|F", "Flash"), part("|L", "Lite")].filter(Boolean).join(" • ") || "আজ একবারও না";
@@ -1945,32 +2006,63 @@
       return { daily, minute: minute && !daily, retrySec };
     }
 
-    // একটি ফাঁকা Key দেয়। না পেলে অপেক্ষা করে। ফেরত: keyObj অথবা "none" | "stop" | "timeout"
+    // একটি Key দেয়, না পেলে অপেক্ষা করে। আগে খোলা Key-টাই শেষ করে, তারপর নতুনটা খোলে।
+    // ফেরত: keyObj অথবা "none" | "stop" | "timeout" | "busy"
     async function acquireKey(model, deadline) {
       while (true) {
         if (stopRequested) return "stop";
-        const now = Date.now(), n = apiKeyPool.length;
+        const now = Date.now();
         if (serverBusy.fails >= SERVER_BUSY_MAX) return "busy";
-        if (serverBusy.fails && (serverBusy.until > now || serverBusy.probing)) {
-          if (now > deadline) return "busy";
-          await sleep(300); continue;
+        if (now > deadline) return "timeout";
+        const u = readUsage(), limit = perKeyLimit();
+        const alive = apiKeyPool.filter(k => !isKeyDead(k, model, u));
+        if (!alive.length) return "none";
+        if (navigator.onLine !== false && serverBusy.until <= now && lanes.active < lanes.now) {
+          const free = k => !keyBusy.has(k.key) && (keyCooldown.get(keyIdOf(k, model)) || 0) <= now && now - (keyLastSent.get(k.key) || 0) >= KEY_GAP;
+          const n = k => usedToday(k, model, u).s;
+          const within = alive.filter(k => n(k) < limit), opened = within.filter(n);
+          let pick = opened.filter(free).sort((a, b) => n(b) - n(a))[0];
+          const room = opened.reduce((t, k) => t + limit - n(k), 0);      // খোলা Key-গুলোতেই বাকি কাজ ধরলে নতুন Key খোলা হয় না
+          if (!pick && opened.length < lanes.cap && room < lanes.left) pick = within.find(k => !n(k) && free(k));
+          if (!pick && !within.length) pick = alive.filter(free).sort((a, b) => n(a) - n(b))[0];   // সবার ভাগ শেষ: গুগল নিজে না করা পর্যন্ত চেষ্টা
+          if (pick) { keyBusy.add(pick.key); lanes.active++; return pick; }
         }
-        let anyAlive = false;
-        for (let i = 0; i < n; i++) {
-          const k = apiKeyPool[(keyRR + i) % n];
-          if (!k) continue;
-          const id = keyIdOf(k, model);
-          if (exhaustedKeys.has(id)) continue;
-          anyAlive = true;
-          if (keyBusy.has(k.key)) continue;
-          if ((keyCooldown.get(id) || 0) > now) continue;
-          keyBusy.add(k.key); keyRR = (keyRR + i + 1) % n;
-          if (serverBusy.fails) serverBusy.probing = true;
-          return k;
-        }
-        if (!anyAlive) return "none";
-        if (Date.now() > deadline) return "timeout";
         await sleep(300);
+      }
+    }
+
+    // উত্তরটা টুকরো টুকরো পড়া: মাঝপথে নেট কাটলেও গুগলের id-টা হাতে থাকে
+    async function readReply(res) {
+      let t = "";
+      try {
+        const rd = res.body.getReader(), dec = new TextDecoder();
+        for (;;) { const { done, value } = await rd.read(); if (done) break; t += dec.decode(value, { stream: true }); }
+        return { data: JSON.parse(t) };
+      } catch { return { data: {}, cut: true, id: (t.match(/"id"\s*:\s*"([^"]{6,})"/) || [])[1] || "" }; }
+    }
+    const audioOf = data => ([...(data.steps || [])].reverse().find(s => s.type === "model_output")?.content || []).find(c => c.type === "audio")?.data || "";
+    const replyError = data => data.error?.message || data.error?.code || "";
+
+    // id দিয়ে গুগলের কাছ থেকে তৈরি অডিও আনা। ফেরত: { data } | { failed } | { gone } | { wait } | { stop }
+    async function collectResult(pending, keyObj) {
+      let trouble = 0; const giveUp = Date.now() + 15 * 60000;
+      while (true) {
+        if (stopRequested) return { stop: true };
+        if (Date.now() > giveUp) return { wait: "গুগলের কাছ থেকে অডিওটা এখনো আসেনি। আবার জেনারেট চাপলে আগের কাজটাই আনা হবে।" };
+        try {
+          if (navigator.onLine === false) throw new Error("offline");
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/interactions/${encodeURIComponent(pending.id)}`, { headers: { "x-goog-api-key": keyObj.key } });
+          if ([400, 401, 403, 404, 410].includes(res.status)) return { gone: `HTTP ${res.status}` };
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const { data, cut } = await readReply(res);
+          if (cut) throw new Error("cut");
+          if (data.status === "in_progress") {
+            if (Date.now() - pending.t > 10 * 60000) return { failed: "গুগল ১০ মিনিটেও শেষ করেনি" };
+            trouble = 0; await sleep(5000); continue;
+          }
+          if (["failed", "cancelled", "incomplete"].includes(data.status)) return { failed: `${data.status}: ${replyError(data) || "কারণ বলেনি"}` };
+          return { data };
+        } catch { trouble++; await sleep(Math.min(30000, 4000 * trouble)); }
       }
     }
 
@@ -1981,7 +2073,7 @@
         $("settingsModal").classList.add("open"); return false;
       }
 
-      if (singleMode && !queueRunning) { serverBusy.fails = 0; serverBusy.until = 0; }
+      if (singleMode && !queueRunning) { stopRequested = false; resetLanes(); }
       const batch = proj.batches[idx];
       const isCurrent = () => proj === currentProject;
       // ক্রম-সুরক্ষা: ফলাফল শুধু এই নির্দিষ্ট ব্যাচ অবজেক্টেই বসবে; ব্যাচ লিস্ট বদলে গেলে ফলাফল ফেলে দেওয়া হবে
@@ -1991,109 +2083,145 @@
       const primary = $("modelSelect").value, models = [primary];
       if ($("autoLiteCheck").checked && primary !== "gemini-3.8-flash-lite-tts") models.push("gemini-3.8-flash-lite-tts");
 
-      const deadline = Date.now() + 12 * 60 * 1000;   // এক ব্যাচের জন্য সর্বোচ্চ ১২ মিনিট অপেক্ষা
+      const deadline = Date.now() + 25 * 60 * 1000;   // এক ব্যাচের জন্য সর্বোচ্চ ২৫ মিনিট অপেক্ষা
       let hardErrors = 0, lastErr = "";
 
       const finishError = async msg => {
         if (!stillValid()) return false;
-        batch.status = "error"; batch.errorMsg = msg;
+        batch.status = "error"; batch.errorMsg = msg; addLog(idx, null, `থেমে গেছে: ${msg}`);
         await saveProjectToDB(proj);
         if (isCurrent()) { renderBatches(); updateGenProgress(); }
         return false;
       };
 
+      const finishDone = async (b64, keyObj, model) => {
+        batch.audioBuffer = base64ToArrayBuffer(b64);
+        batch.status = "done"; batch.pending = null; batch.errorMsg = "";
+        batch.usedKeyHint = `${keyObj.label} · ${model.includes("lite") ? "Lite" : "Flash"}`;
+        if ($("r2AutoSyncCheck").checked && hasR2Credentials()) {
+          try {
+            const prefix = getProjectR2Prefix(proj);
+            await r2PutProjectMeta(prefix, proj);
+            await r2SignedFetch("PUT", `${prefix}/batch-${String(idx + 1).padStart(2, "0")}.wav`, {}, batch.audioBuffer, "audio/wav");
+            batch.r2Synced = true;
+          } catch {}
+        }
+        await saveProjectToDB(proj);
+        if (isCurrent()) { renderBatches(); updateGenProgress(); }
+        if (singleMode && isCurrent()) await mergeAndPreparePreview(true);
+        return true;
+      };
+      const stopped = () => { if (batch.status === "running") batch.status = batch.audioBuffer ? "done" : "idle"; if (isCurrent()) renderBatches(); return false; };
+
+      // আগের বার গুগল বানিয়েছিল, কিন্তু হাতে আসেনি: নতুন রিকোয়েস্ট না দিয়ে সেটাই আগে আনা হয়
+      if (batch.pending) {
+        const pend = batch.pending, k = apiKeyPool.find(x => x.id === pend.k);
+        const r = k ? await collectResult(pend, k) : { gone: "Key নেই" };
+        if (!stillValid()) return false;
+        if (r.stop) return stopped();
+        if (r.wait) return await finishError(r.wait);
+        if (r.data && audioOf(r.data)) { countUse(k, pend.m, "o"); return await finishDone(audioOf(r.data), k, pend.m); }
+        addLog(idx, k, `আগের কাজটা পাওয়া যায়নি (${r.gone || r.failed || "অডিও নেই"}), নতুন করে বানানো হচ্ছে`);
+        batch.pending = null;
+      }
+
       for (const model of models) {
         while (true) {
           const got = await acquireKey(model, deadline);
           if (typeof got === "string") {
-            if (got === "stop") {
-              if (batch.status === "running") batch.status = "idle";
-              if (isCurrent()) renderBatches();
-              return false;
-            }
-            if (got === "busy") return await finishError("গুগলের সার্ভার এখন ব্যস্ত। কোটা বাঁচাতে থামা হয়েছে, কিছুক্ষণ পর আবার চাপুন।");
-            if (got === "timeout") lastErr = "Key-গুলো ঠান্ডা হওয়ার অপেক্ষায় সময় শেষ — কিছুক্ষণ পর '↻ ফেইল হওয়াগুলো আবার' চাপুন।";
+            if (got === "stop") return stopped();
+            if (got === "busy") return await finishError("গুগলের সার্ভার এখন ব্যস্ত। কোটা বাঁচাতে থামা হয়েছে, ১০-১৫ মিনিট পর আবার চাপুন।");
+            if (got === "timeout") lastErr = "Key-গুলোর অপেক্ষায় সময় শেষ। কিছুক্ষণ পর '↻ ফেইল হওয়াগুলো আবার' চাপুন।";
             break;   // "none"/"timeout" → পরের মডেল (Lite) দেখা হবে
           }
 
-          const keyObj = got, id = keyIdOf(keyObj, model);
+          const keyObj = got, id = keyIdOf(keyObj, model), sentAt = Date.now(), bg = bgMode() !== "no";
           try {
             if (singleMode) setBoxStatus($("genStatus"), `ব্যাচ ${idx + 1} তৈরি হচ্ছে (${escapeHtml(keyObj.label)} • ${model.includes("lite") ? "Lite" : "Flash"})...`, "info");
-            countUse(keyObj, model, "s");
+            countUse(keyObj, model, "s"); keyLastSent.set(keyObj.key, sentAt);
+            const body = buildRequestPayload(batch, model);
+            if (bg) { body.background = true; body.store = true; }
             const res = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
               method: "POST",
               headers: { "Content-Type": "application/json", "x-goog-api-key": keyObj.key },
-              body: JSON.stringify(buildRequestPayload(batch, model))
+              body: JSON.stringify(body)
             });
-            let data = {};
-            try { data = await res.json(); } catch {}
+            const reply = await readReply(res);
+            let data = reply.data;
+            const why = replyError(data) || `HTTP ${res.status}`;
 
             if (res.status === 429) {
               const q = parseQuotaError(data); countUse(keyObj, model, "q");
               const streak = (key429Streak.get(id) || 0) + 1; key429Streak.set(id, streak);
               if (q.daily || (!q.minute && streak >= 4)) {
-                exhaustedKeys.add(id);                    // আজকের কোটা শেষ
+                countUse(keyObj, model, "x");             // আজকের কোটা শেষ
+                addLog(idx, keyObj, "এই Key-র আজকের কোটা শেষ (429)");
               } else {
                 const wait = q.retrySec ? q.retrySec + 1 : q.minute ? 61 : COOLDOWN_UNKNOWN_BASE * streak;
                 keyCooldown.set(id, Date.now() + wait * 1000);   // সাময়িক ঠান্ডা
+                addLog(idx, keyObj, `Key ${wait} সেকেন্ড ঠান্ডা হচ্ছে (429${q.minute ? ", মিনিটের সীমা" : ""})`);
               }
               renderKeyCards();
-              continue;                                   // একই ব্যাচ অন্য ফাঁকা Key-তে আবার
+              continue;                                   // একই ব্যাচ অন্য Key-তে আবার
             }
-            if (res.status === 401 || res.status === 403 || (res.status === 400 && /API key/i.test(String(data.error?.message || "")))) {
-              exhaustedKeys.add(id); renderKeyCards();    // Key অচল/ভুল
+            if (res.status === 401 || res.status === 403 || (res.status === 400 && /API key/i.test(why))) {
+              exhaustedKeys.add(id); renderKeyCards(); addLog(idx, keyObj, `Key কাজ করছে না: ${why}`);
+              continue;
+            }
+            if ((res.status === 400 || res.status === 501) && bg && (/background/i.test(why) || !bgMode())) {
+              setBgMode("no"); addLog(idx, keyObj, "এই মডেল background নেয় না, পুরনো নিয়মে চলছে");
               continue;
             }
             if (res.status >= 500) {
-              lastErr = data.error?.message || `HTTP ${res.status}`;
-              if (Date.now() >= serverBusy.until) { serverBusy.fails++; serverBusy.until = Date.now() + 20000 * serverBusy.fails; }
-              continue;                                   // সবাই একসাথে থামে, পরে একটা দিয়ে দেখা হয়
+              lastErr = why; noteBusy(sentAt); addLog(idx, keyObj, `গুগল ব্যস্ত: ${why} (${res.status})`);
+              continue;
             }
-            serverBusy.fails = 0;
-            if (res.status === 400) return await finishError(data.error?.message || "গুগল এই লেখাটা নেয়নি (400)");   // একই লেখা আবার পাঠালে একই উত্তর আসবে
+            if (res.status === 400) return await finishError(why);   // একই লেখা আবার পাঠালে একই উত্তর আসবে
             if (!res.ok) {
-              hardErrors++; lastErr = data.error?.message || `HTTP ${res.status}`;
+              hardErrors++; lastErr = why; addLog(idx, keyObj, `${why} (${res.status})`);
               if (hardErrors >= 3) return await finishError(lastErr);
               await sleep(2500); continue;
             }
 
-            const modelStep = [...(data.steps || [])].reverse().find(s => s.type === "model_output");
-            const audioBlock = modelStep?.content?.find(c => c.type === "audio");
-            if (!audioBlock?.data) {
-              hardErrors++; lastErr = "অডিও ডেটা পাওয়া যায়নি।";
-              if (hardErrors >= 3) return await finishError(lastErr);
-              await sleep(1500); continue;
+            const gid = data.id || reply.id;
+            if (gid && (reply.cut || data.status === "in_progress")) {
+              batch.pending = { id: gid, k: keyObj.id, m: model, t: Date.now() };
+              if (reply.cut) addLog(idx, keyObj, "নেট কেটে গিয়েছিল, তৈরি অডিওটা আবার আনা হচ্ছে");
+              if (stillValid()) await saveProjectToDB(proj);
+              const r = await collectResult(batch.pending, keyObj);
+              if (r.stop) return stopped();
+              if (r.wait) return await finishError(r.wait);
+              batch.pending = null;
+              if (r.failed || r.gone) {
+                lastErr = r.failed || `অডিওটা আর পাওয়া যায়নি (${r.gone})`; addLog(idx, keyObj, lastErr);
+                if (/overload|unavailable|internal|api_error|exhausted|capacity/i.test(lastErr)) { noteBusy(sentAt); continue; }
+                if (r.gone && bg && !bgMode()) setBgMode("no");
+                if (++hardErrors >= 3) return await finishError(lastErr);
+                await sleep(2500); continue;
+              }
+              data = r.data;
             }
 
-            key429Streak.set(id, 0); keyCooldown.delete(id); countUse(keyObj, model, "o");
+            const b64 = data.status === "incomplete" ? "" : audioOf(data);
+            if (!b64) {
+              if (bg && !bgMode()) { setBgMode("no"); addLog(idx, keyObj, "background-এ অডিও আসেনি, পুরনো নিয়মে চলছে"); continue; }
+              hardErrors++; lastErr = reply.cut ? "নেট কেটে গেছে, অডিও আসেনি" : `অডিও আসেনি (${data.status || "কারণ বলেনি"})`; addLog(idx, keyObj, lastErr);
+              if (hardErrors >= 3) return await finishError(lastErr);
+              await sleep(4000); continue;
+            }
+
+            if (bg && !bgMode()) setBgMode("ok");
+            noteGood(sentAt); key429Streak.set(id, 0); keyCooldown.delete(id); countUse(keyObj, model, "o");
             // ব্যাচ লিস্ট এর মধ্যে বদলে গেলে (ব্লক এডিট/কাস্টিং পরিবর্তন) এই পুরনো ফলাফল বসানো হবে না
             if (!stillValid()) return false;
-
-            batch.audioBuffer = base64ToArrayBuffer(audioBlock.data);
-            batch.status = "done";
-            batch.usedKeyHint = `${keyObj.label} · ${model.includes("lite") ? "Lite" : "Flash"}`;
-            batch.errorMsg = "";
-
-            if ($("r2AutoSyncCheck").checked && hasR2Credentials()) {
-              try {
-                const prefix = getProjectR2Prefix(proj);
-                await r2PutProjectMeta(prefix, proj);
-                await r2SignedFetch("PUT", `${prefix}/batch-${String(idx + 1).padStart(2, "0")}.wav`, {}, batch.audioBuffer, "audio/wav");
-                batch.r2Synced = true;
-              } catch {}
-            }
-
-            await saveProjectToDB(proj);
-            if (isCurrent()) { renderBatches(); updateGenProgress(); }
-            if (singleMode && isCurrent()) await mergeAndPreparePreview(true);
-            return true;
+            return await finishDone(b64, keyObj, model);
           } catch (err) {
-            hardErrors++; lastErr = err.message || String(err);
+            hardErrors++; lastErr = `নেট সমস্যা: ${err.message || err}`; addLog(idx, keyObj, lastErr);
             if (hardErrors >= 3) return await finishError(lastErr);
-            await sleep(5000);
+            await sleep(5000 * hardErrors);
             while (!stopRequested && Date.now() < deadline && (navigator.onLine === false || document.hidden)) await sleep(1000);   // নেট না ফেরা বা পাতা সামনে না আসা পর্যন্ত আবার পাঠায় না
           } finally {
-            serverBusy.probing = false;
+            lanes.active--;
             keyBusy.delete(keyObj.key);
           }
         }
@@ -2101,6 +2229,13 @@
 
       return await finishError(lastErr || "সব Key-তে কোটা শেষ বা কাজ করছে না! নতুন Key যোগ করে আবার জেনারেট চাপুন।");
     }
+
+    // জেনারেট চলার সময় ফোনের পর্দা নিজে নিজে বন্ধ হয় না
+    let wakeLock = null;
+    async function keepAwake(on) {
+      try { if (on) wakeLock = await navigator.wakeLock.request("screen"); else { await wakeLock?.release(); wakeLock = null; } } catch {}
+    }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && queueRunning) keepAwake(true); });
 
     let queueRunning = false;
     let generatingProject = null;
@@ -2120,29 +2255,35 @@
       if (!pending.length) { toast(onlyFailed ? "কোনো ফেইল ব্যাচ নেই" : "সব ব্যাচ আগেই জেনারেট হয়েছে"); return; }
 
       queueRunning = true; isGenerating = true; stopRequested = false; generatingProject = proj;
-      serverBusy.fails = 0; serverBusy.until = 0; serverBusy.probing = false;
+      resetLanes(); keepAwake(true);
       $("generateAllBtn").disabled = true; $("stopBtn").style.display = "inline-flex";
       updateGenProgress();
 
       const total = proj.batches.length;
+      const countLeft = () => { lanes.left = pending.filter(i => !proj.batches[i]?.audioBuffer && proj.batches[i]?.status !== "error" && !proj.batches[i]?.pending).length; };
       const showSummary = () => {
+        countLeft();
         if (proj !== currentProject) return;
         const done = proj.batches.filter(b => b.audioBuffer).length;
         const running = proj.batches.filter(b => b.status === "running").length;
         const failed = proj.batches.filter(b => b.status === "error").length;
         const model = $("modelSelect").value, now = Date.now();
-        const dead = apiKeyPool.filter(k => exhaustedKeys.has(keyIdOf(k, model))).length;
-        const cooling = apiKeyPool.filter(k => !exhaustedKeys.has(keyIdOf(k, model)) && (keyCooldown.get(keyIdOf(k, model)) || 0) > now).length;
+        const u = readUsage(), dead = apiKeyPool.filter(k => isKeyDead(k, model, u)).length;
+        const fresh = apiKeyPool.filter(k => !usedToday(k, model, u).s && !isKeyDead(k, model, u)).length, wait = Math.ceil((serverBusy.until - now) / 1000);
+        const cooling = apiKeyPool.filter(k => !isKeyDead(k, model, u) && (keyCooldown.get(keyIdOf(k, model)) || 0) > now).length;
         const sending = keyBusy.size;
         setBoxStatus($("genStatus"),
           `⚡ ${done}/${total} সম্পন্ন • ${sending}টি Key-তে রিকোয়েস্ট চলছে` +
+          (wait > 0 ? ` • ⏸ গুগল ব্যস্ত, ${wait} সেকেন্ড পর আবার` : "") +
+          ` • 🔑 ${fresh}টি Key অক্ষত` +
           (cooling ? ` • ⏳ ${cooling}টি Key ঠান্ডা হচ্ছে (rate-limit)` : "") +
           (dead ? ` • 🚫 ${dead}টি Key-র আজকের কোটা শেষ` : "") +
           (failed ? ` • ✕ ${failed}টি ব্যর্থ` : "") +
           (t => ` • 📊 আজ মোট পাঠানো ${t.s}, সফল ${t.o}`)(usageTotal()), "info");
       };
 
-      const limit = Number($("parallelSelect").value) || pending.length;
+      const limit = lanes.cap;
+      pending.forEach(i => { proj.batches[i].status = "idle"; proj.batches[i].errorMsg = ""; }); countLeft();
       let cursor = 0;
       const worker = async () => {
         while (!stopRequested) {
@@ -2157,7 +2298,7 @@
         await Promise.all(Array.from({ length: Math.min(limit, pending.length) }, worker));
       } finally {
         clearInterval(ticker);
-        queueRunning = false; isGenerating = false; generatingProject = null;
+        queueRunning = false; isGenerating = false; generatingProject = null; keepAwake(false); renderKeyCards();
         $("generateAllBtn").disabled = false; $("stopBtn").style.display = "none";
       }
 
