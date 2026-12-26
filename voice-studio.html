@@ -263,7 +263,9 @@
     .batch-item.done { background: #FFFFFF; border-color: var(--success-border); }
     .batch-item.error { background: #FFF5F5; border-color: #FCA5A5; }
     .batch-item.running { background: #FFFBFB; border-color: #F87171; }
-    .batch-item audio { width: 100%; height: 34px; margin-top: 8px; }
+    .batch-item { content-visibility: auto; contain-intrinsic-size: auto 104px; }   /* পর্দার বাইরের কার্ড আঁকা হয় না */
+    .batch-item audio { width: 100%; height: 34px; }
+    .batch-item .audio-slot { height: 34px; margin-top: 8px; }
 
     /* ================= MODAL ================= */
     .modal-backdrop {
@@ -1110,15 +1112,54 @@
       });
     }
 
+    // ---------- অডিও আলাদা, প্রজেক্ট আলাদা ----------
+    // প্রতিটি ব্যাচের অডিও "cache" স্টোরে নিজের চাবিতে থাকে: audio|<project id>|<audio id>।
+    // তাই একটি ব্যাচ শেষ হলে শুধু সেই ব্যাচের অডিও লেখা হয়; আগে প্রতিবার সব প্রজেক্টের সব অডিও পড়া-লেখা হতো (এটাই ল্যাগের বড় কারণ ছিল)।
+    // DB-র ভার্সন ২-ই আছে, কারণ index.html-ও এই একই DB খোলে।
+    const audioRef = new WeakMap();      // ArrayBuffer → { id, savedFor: যে প্রজেক্টে সেভ আছে }
+    const projectIndex = new Map();      // id → { title, done, total, updatedAt }
+    const audioKey = (projId, audioId) => `audio|${projId}|${audioId}`;
+    const audioRange = projId => IDBKeyRange.bound(`audio|${projId}|`, `audio|${projId}|\uffff`);
+    const newAudioId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+
+    function refOfAudio(buf) {
+      let ref = audioRef.get(buf);
+      if (!ref) { ref = { id: newAudioId(), savedFor: null }; audioRef.set(buf, ref); }
+      return ref;
+    }
+
+    function indexProject(p) {
+      const bs = p.batches || [];
+      projectIndex.set(p.id, { title: p.title, done: bs.filter(b => b.audioBuffer || b.audioId).length, total: bs.length, updatedAt: p.updatedAt || 0 });
+    }
+
+    // একই ট্রানজ্যাকশনে নতুন অডিও আর হালকা প্রজেক্ট লেখে: হয় দুটোই থাকে, নয় আগেরটাই থাকে
+    function putProjectTx(tx, proj) {
+      const projects = tx.objectStore("projects"), cache = tx.objectStore("cache");
+      const fresh = [], ids = [];
+      const batches = (proj.batches || []).map(b => {
+        const { audioBuffer, audioId, ...rest } = b;
+        if (!audioBuffer) return { ...rest, audioId: null };
+        const ref = refOfAudio(audioBuffer);
+        if (ref.savedFor !== proj.id) { cache.put({ key: audioKey(proj.id, ref.id), value: audioBuffer, updatedAt: Date.now() }); fresh.push(ref); }
+        ids.push(ref.id);
+        return { ...rest, audioId: ref.id };
+      });
+      (proj.audioIds || []).forEach(id => { if (!ids.includes(id)) cache.delete(audioKey(proj.id, id)); });   // রিটেকের পর পুরনো অডিও
+      projects.put({ ...proj, batches, audioIds: ids });
+      return () => { fresh.forEach(ref => { ref.savedFor = proj.id; }); proj.audioIds = ids; };
+    }
+
     async function saveProjectToDB(proj = currentProject) {
       if (!db || !proj) return;
       proj.updatedAt = Date.now();
       return new Promise(resolve => {
         try {
-          const tx = db.transaction("projects", "readwrite");
-          tx.objectStore("projects").put(proj);
-          tx.oncomplete = () => { refreshProjectList(); resolve(); };
-          tx.onerror = () => resolve();
+          const tx = db.transaction(["projects", "cache"], "readwrite");
+          const done = putProjectTx(tx, proj);
+          tx.oncomplete = () => { done(); indexProject(proj); renderProjectOptions(); resolve(); };
+          const fail = () => { toast("⚠️ ব্রাউজারে সেভ হয়নি (স্টোরেজ ভরা হতে পারে)। পুরনো প্রজেক্ট মুছে আবার চেষ্টা করুন।"); resolve(); };
+          tx.onabort = fail;
         } catch { resolve(); }
       });
     }
@@ -1127,39 +1168,78 @@
       if (!db || !id) return;
       return new Promise(resolve => {
         try {
-          const tx = db.transaction("projects", "readwrite");
+          const tx = db.transaction(["projects", "cache"], "readwrite");
           tx.objectStore("projects").delete(id);
-          tx.oncomplete = () => { refreshProjectList(); resolve(); };
-          tx.onerror = () => resolve();
+          tx.objectStore("cache").delete(audioRange(id));
+          tx.oncomplete = () => { projectIndex.delete(id); renderProjectOptions(); resolve(); };
+          tx.onabort = () => resolve();
         } catch { resolve(); }
       });
     }
 
-    async function loadAllProjectsFromDB() {
-      if (!db) return [];
+    function idbGet(store, key) {
       return new Promise(resolve => {
         try {
-          const tx = db.transaction("projects", "readonly");
-          const req = tx.objectStore("projects").getAll();
-          req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.updatedAt - a.updatedAt));
-          req.onerror = () => resolve([]);
-        } catch { resolve([]); }
+          const req = db.transaction(store, "readonly").objectStore(store).get(key);
+          req.onsuccess = () => resolve(req.result || null); req.onerror = () => resolve(null);
+        } catch { resolve(null); }
       });
     }
 
-    async function refreshProjectList() {
-      const list = await loadAllProjectsFromDB();
-      const sel = $("projectSelector");
-      sel.innerHTML = `<option value="">-- সেভ করা প্রজেক্ট (${list.length}টি) --</option>`;
-      list.forEach(p => {
-        const done = (p.batches || []).filter(b => b.audioBuffer).length;
-        const total = (p.batches || []).length;
-        const opt = document.createElement("option");
-        opt.value = p.id;
-        opt.textContent = `${p.title} (${done}/${total} ব্যাচ)`;
-        if (currentProject && currentProject.id === p.id) opt.selected = true;
-        sel.appendChild(opt);
+    // একটি প্রজেক্ট অডিওসহ খোলে
+    async function loadProjectFromDB(id) {
+      if (!db || !id) return null;
+      const p = await idbGet("projects", id);
+      if (!p) return null;
+      for (const b of (p.batches || [])) {
+        if (b.audioBuffer) continue;                    // পুরনো ধাঁচের (অডিও ভেতরেই) প্রজেক্ট
+        b.audioBuffer = null;
+        if (b.audioId) {
+          const rec = await idbGet("cache", audioKey(id, b.audioId));
+          if (rec?.value) { b.audioBuffer = rec.value; audioRef.set(rec.value, { id: b.audioId, savedFor: id }); }
+        }
+        if (b.status === "running" || (b.status === "done" && !b.audioBuffer)) b.status = b.audioBuffer ? "done" : "idle";
+      }
+      return p;
+    }
+
+    // শুরুতে একবার: তালিকা বানায়, আর পুরনো ধাঁচের প্রজেক্ট থাকলে অডিও আলাদা করে রাখে (একটা একটা করে, কিছু মোছে না)
+    async function buildProjectIndex() {
+      projectIndex.clear();
+      if (!db) return;
+      const keys = await new Promise(resolve => {
+        try {
+          const req = db.transaction("projects", "readonly").objectStore("projects").getAllKeys();
+          req.onsuccess = () => resolve(req.result || []); req.onerror = () => resolve([]);
+        } catch { resolve([]); }
       });
+      let told = false;
+      for (const id of keys) {
+        const p = await idbGet("projects", id);
+        if (!p) continue;
+        if ((p.batches || []).some(b => b.audioBuffer)) {
+          if (!told) { told = true; toast("⏳ পুরনো প্রজেক্ট একবার গুছিয়ে নেওয়া হচ্ছে, একটু অপেক্ষা করুন..."); }
+          await new Promise(resolve => {
+            try {
+              const tx = db.transaction(["projects", "cache"], "readwrite");
+              putProjectTx(tx, p);
+              tx.oncomplete = resolve; tx.onabort = resolve;     // না পারলে পুরনো অবস্থাতেই থাকে, আগের মতোই খোলে
+            } catch { resolve(); }
+          });
+        }
+        indexProject(p);
+      }
+    }
+
+    function sortedProjects() {
+      return [...projectIndex.entries()].map(([id, v]) => ({ id, ...v })).sort((a, b) => b.updatedAt - a.updatedAt);
+    }
+
+    function renderProjectOptions() {
+      const list = sortedProjects(), sel = $("projectSelector");
+      sel.innerHTML = `<option value="">-- সেভ করা প্রজেক্ট (${list.length}টি) --</option>` +
+        list.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)} (${p.done}/${p.total} ব্যাচ)</option>`).join("");
+      sel.value = currentProject && projectIndex.has(currentProject.id) ? currentProject.id : "";
       $("deleteProjectBtn").style.display = currentProject ? "inline-flex" : "none";
     }
 
@@ -1533,7 +1613,7 @@
 
       currentProject = {
         id: currentProject?.id || ("proj_" + Date.now()), title, updatedAt: Date.now(), rawScript: raw,
-        parsedBlocks, styleDict, speakerMap,
+        parsedBlocks, styleDict, speakerMap, audioIds: currentProject?.audioIds || [],
         batches: buildSmartBatches(parsedBlocks, currentProject?.batches || [])
       };
 
@@ -1567,9 +1647,11 @@
       }
       if (cur.length) batches.push(cur);
 
+      const bySig = new Map();
+      existingBatches.forEach(eb => { if (!bySig.has(eb.signature)) bySig.set(eb.signature, eb); });
       return batches.map((bList, idx) => {
         const sig = bList.map(x => `${x.voice}|${x.stylePrompt}|${x.text}`).join("||");
-        const prev = existingBatches.find(eb => eb.signature === sig);
+        const prev = bySig.get(sig);
         return {
           index: idx, signature: sig, blocks: bList,
           status: prev?.audioBuffer ? "done" : "idle",
@@ -1586,8 +1668,16 @@
       smWrap.innerHTML = "";
       Object.keys(currentProject.speakerMap).forEach(spk => {
         const div = document.createElement("div");
-        div.innerHTML = `<label class="field-label">${escapeHtml(spk)}</label><select>${buildVoiceOptions(currentProject.speakerMap[spk], q)}</select>`;
-        div.querySelector("select").addEventListener("change", async e => {
+        // ২০০০+ ভয়েসের তালিকা শুধু ছোঁয়ার সময় ভরা হয়; আগে প্রতি চরিত্রে ২০০০+ নাম সবসময় পাতায় বসে থাকত
+        div.innerHTML = `<label class="field-label">${escapeHtml(spk)}</label><select>${voiceOptionHtml(voiceById(currentProject.speakerMap[spk]), true)}</select>`;
+        const selEl = div.querySelector("select");
+        const fill = () => {
+          if (selEl.dataset.full) return;
+          selEl.dataset.full = "1";
+          const keep = selEl.value; selEl.innerHTML = buildVoiceOptions(keep, q); selEl.value = keep;
+        };
+        ["pointerdown", "touchstart", "mousedown", "focus", "keydown"].forEach(ev => selEl.addEventListener(ev, fill, { passive: true }));
+        selEl.addEventListener("change", async e => {
           currentProject.speakerMap[spk] = e.target.value;
           currentProject.parsedBlocks.forEach(b => { if (b.speakerName === spk) b.voice = e.target.value; });
           currentProject.batches = buildSmartBatches(currentProject.parsedBlocks, currentProject.batches);
@@ -1615,10 +1705,14 @@
 
     $("toggleBlocksEditorBtn").addEventListener("click", () => {
       const d = $("blocksEditorDrawer"); d.style.display = d.style.display === "none" ? "block" : "none";
+      if (d.style.display !== "none" && blocksEditorStale) renderBlocksEditor();
     });
+    let blocksEditorStale = true;        // বন্ধ থাকলে ব্লক এডিটর বানানো হয় না, খুললে হয়
 
     function renderBlocksEditor() {
       const drawer = $("blocksEditorDrawer"); drawer.innerHTML = "";
+      blocksEditorStale = drawer.style.display === "none";
+      if (blocksEditorStale || !currentProject) return;
       currentProject.parsedBlocks.forEach((b, i) => {
         const box = document.createElement("div");
         box.className = "batch-item"; box.style.marginBottom = "8px";
@@ -1665,18 +1759,41 @@
 
     $("jumpToPreviewBtn").addEventListener("click", () => $("previewSection").scrollIntoView({ behavior: "smooth", block: "start" }));
 
-    function renderBatches() {
-      const listEl = $("batchesList"); listEl.innerHTML = "";
-      currentProject.batches.forEach((batch, idx) => {
-        const voices = [...new Set(batch.blocks.map(b => b.voice))];
-        const firstT = batch.blocks[0].title, lastT = batch.blocks[batch.blocks.length - 1].title;
-        const range = batch.blocks.length === 1 ? firstT : `${firstT} ➔ ${lastT}`;
-        const badgeCls = batch.status === "done" ? "ok" : batch.status === "running" ? "run" : batch.status === "error" ? "err" : "";
-        const badgeTxt = batch.status === "done" ? "✓ সেভ" : batch.status === "running" ? "⏳ চলছে" : batch.status === "error" ? "✕ ব্যর্থ" : "অপেক্ষমান";
+    // ---------- ব্যাচ কার্ড: শুধু যেটা বদলেছে সেটাই আবার আঁকা হয় ----------
+    let shownBatches = null;                 // এখন পর্দায় যে ব্যাচ তালিকা আছে
+    let cardOf = new Map();                  // batch → { el, sig }
 
-        const div = document.createElement("div");
-        div.className = `batch-item ${batch.status}`;
-        div.innerHTML = `
+    const batchSig = b => [b.status, b.audioBuffer ? refOfAudio(b.audioBuffer).id : "", b.usedKeyHint, b.r2Synced ? 1 : 0, b.errorMsg].join("|");
+
+    // প্লেয়ার শুধু পর্দার কাছের কার্ডে থাকে; দূরে গেলে সরে যায় আর মেমোরি ছেড়ে দেয়
+    function mountPlayer(el) {
+      const b = el._batch, slot = el.querySelector(".audio-slot");
+      if (!b?.audioBuffer || !slot || slot.firstChild) return;
+      const a = document.createElement("audio");
+      a.controls = true; a.preload = "metadata";
+      a._url = URL.createObjectURL(new Blob([b.audioBuffer], { type: "audio/wav" })); a.src = a._url;
+      slot.appendChild(a);
+    }
+    function unmountPlayer(el, force = false) {
+      const a = el.querySelector("audio");
+      if (!a || (!force && !a.paused)) return;
+      a.pause(); a.removeAttribute("src"); a.load(); URL.revokeObjectURL(a._url); a.remove();
+    }
+    const nearScreen = "IntersectionObserver" in window
+      ? new IntersectionObserver(es => es.forEach(e => { setNear(e.target, e.isIntersecting); }), { rootMargin: "400px 0px" })
+      : null;
+    function setNear(el, near) { el._near = near; if (near) mountPlayer(el); else unmountPlayer(el); }
+
+    function drawBatchCard(div, batch, idx) {
+      const voices = [...new Set(batch.blocks.map(b => b.voice))];
+      const firstT = batch.blocks[0].title, lastT = batch.blocks[batch.blocks.length - 1].title;
+      const range = batch.blocks.length === 1 ? firstT : `${firstT} ➔ ${lastT}`;
+      const badgeCls = batch.status === "done" ? "ok" : batch.status === "running" ? "run" : batch.status === "error" ? "err" : "";
+      const badgeTxt = batch.status === "done" ? "✓ সেভ" : batch.status === "running" ? "⏳ চলছে" : batch.status === "error" ? "✕ ব্যর্থ" : "অপেক্ষমান";
+      unmountPlayer(div, true);
+      div._batch = batch;
+      div.className = `batch-item ${batch.status}`;
+      div.innerHTML = `
           <div class="flex" style="justify-content:space-between;">
             <div class="flex">
               <strong style="font-size:13.5px;">ব্যাচ ${idx + 1}: ${escapeHtml(range)}</strong>
@@ -1690,16 +1807,41 @@
             </button>
           </div>
           ${batch.errorMsg ? `<div style="font-size:12px; color:var(--primary); margin-top:5px; font-weight:600;">${escapeHtml(batch.errorMsg)}</div>` : ""}
-          <audio controls style="${batch.audioBuffer ? "" : "display:none;"}"></audio>
+          ${batch.audioBuffer ? `<div class="audio-slot"></div>` : ""}
         `;
-        if (batch.audioBuffer) div.querySelector("audio").src = URL.createObjectURL(new Blob([batch.audioBuffer], { type: "audio/wav" }));
-        div.querySelector(".gen-one").addEventListener("click", async () => {
-          if (queueRunning) { toast("একসাথে জেনারেট চলছে — শেষ হলে রিটেক করুন"); return; }
-          isGenerating = true; updateGenProgress();
-          await generateBatchWithFailover(idx, true, currentProject, 0);
-          isGenerating = false; updateGenProgress();
+      div.querySelector(".gen-one").addEventListener("click", async () => {
+        if (queueRunning) { toast("একসাথে জেনারেট চলছে — শেষ হলে রিটেক করুন"); return; }
+        isGenerating = true; updateGenProgress();
+        await generateBatchWithFailover(idx, true, currentProject, 0);
+        isGenerating = false; updateGenProgress();
+      });
+      if (div._near || !nearScreen) mountPlayer(div);
+    }
+
+    function clearBatchCards() {
+      cardOf.forEach(c => { if (nearScreen) nearScreen.unobserve(c.el); unmountPlayer(c.el, true); });
+      cardOf = new Map(); shownBatches = null; $("batchesList").innerHTML = "";
+    }
+
+    function renderBatches() {
+      if (!currentProject) return;
+      const list = currentProject.batches;
+      if (list !== shownBatches || list.length !== cardOf.size) {
+        clearBatchCards();
+        const frag = document.createDocumentFragment();
+        list.forEach((batch, idx) => {
+          const el = document.createElement("div");
+          drawBatchCard(el, batch, idx);
+          cardOf.set(batch, { el, sig: batchSig(batch) }); frag.appendChild(el);
         });
-        listEl.appendChild(div);
+        $("batchesList").appendChild(frag);
+        if (nearScreen) cardOf.forEach(c => nearScreen.observe(c.el));
+        shownBatches = list;
+        return;
+      }
+      list.forEach((batch, idx) => {
+        const c = cardOf.get(batch), sig = batchSig(batch);
+        if (c && c.sig !== sig) { c.sig = sig; drawBatchCard(c.el, batch, idx); }
       });
     }
 
@@ -1900,6 +2042,7 @@
     }
 
     let queueRunning = false;
+    let generatingProject = null;
     let mergeMissingBatches = [];
 
     // সব পেন্ডিং ব্যাচ একসাথে (প্যারালাল) জেনারেট। ব্যাচ নম্বর অনুযায়ী ফলাফল নিজ নিজ জায়গায় বসে,
@@ -1915,7 +2058,7 @@
       });
       if (!pending.length) { toast(onlyFailed ? "কোনো ফেইল ব্যাচ নেই" : "সব ব্যাচ আগেই জেনারেট হয়েছে"); return; }
 
-      queueRunning = true; isGenerating = true; stopRequested = false;
+      queueRunning = true; isGenerating = true; stopRequested = false; generatingProject = proj;
       $("generateAllBtn").disabled = true; $("stopBtn").style.display = "inline-flex";
       updateGenProgress();
 
@@ -1951,7 +2094,7 @@
         await Promise.all(Array.from({ length: Math.min(limit, pending.length) }, worker));
       } finally {
         clearInterval(ticker);
-        queueRunning = false; isGenerating = false;
+        queueRunning = false; isGenerating = false; generatingProject = null;
         $("generateAllBtn").disabled = false; $("stopBtn").style.display = "none";
       }
 
@@ -1995,83 +2138,110 @@
       }
     }
 
-    function cleanAndNormalizeChannels(channels, doNormalize) {
-      let peak = 0;
-      for (let ch = 0; ch < channels.length; ch++) {
-        const d = channels[ch]; let sum = 0;
-        for (let i = 0; i < d.length; i++) { if (!Number.isFinite(d[i])) d[i] = 0; sum += d[i]; }
-        const dc = sum / (d.length || 1);
-        for (let i = 0; i < d.length; i++) { d[i] -= dc; const a = Math.abs(d[i]); if (a > peak) peak = a; }
+    const breathe = () => new Promise(r => setTimeout(r, 0));     // পাতাকে মাঝে মাঝে দম নিতে দেয়
+    let mergeRun = 0;                                             // নতুন মার্জ শুরু হলে পুরনোটা থেমে যায়
+
+    async function decodeBatchMono(arrayBuffer) {
+      let buf;
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      try {
+        buf = await new OfflineCtx(1, 1, TARGET_SAMPLE_RATE).decodeAudioData(arrayBuffer.slice(0));   // সরাসরি ৪৪.১ kHz-এ
+      } catch {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext, ctx = new AudioCtx();
+        try { buf = await ctx.decodeAudioData(arrayBuffer.slice(0)); } finally { if (ctx.close) ctx.close().catch(() => {}); }
       }
-      if (doNormalize && peak > 0.0001) {
-        const gain = 0.89125 / peak;
-        for (let ch = 0; ch < channels.length; ch++) {
-          const d = channels[ch];
-          for (let i = 0; i < d.length; i++) d[i] = Math.max(-0.99, Math.min(0.99, d[i] * gain));
+      let mono = buf.getChannelData(0);
+      if (buf.numberOfChannels > 1) {
+        mono = new Float32Array(buf.length);
+        for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+          const d = buf.getChannelData(ch);
+          for (let i = 0; i < d.length; i++) mono[i] += d[i] / buf.numberOfChannels;
         }
       }
-      return channels;
+      if (buf.sampleRate !== TARGET_SAMPLE_RATE) mono = (await resampleChannels([mono], buf.sampleRate, TARGET_SAMPLE_RATE))[0];
+      return mono;
     }
 
+    // ব্যাচগুলো একটা একটা করে খোলা হয় আর ১৬-বিটে রাখা হয়; পুরো গল্প একসাথে মেমোরিতে তিন-চারবার থাকে না
     async function mergeAndPreparePreview(silent = false) {
       if (!currentProject) return;
+      const proj = currentProject, run = ++mergeRun;
+      const stale = () => run !== mergeRun || proj !== currentProject;
       // ready সবসময় ব্যাচ নম্বরের ক্রমে (১, ২, ৩...) — filter ক্রম বদলায় না
-      const ready = currentProject.batches.filter(b => b.audioBuffer);
+      const ready = proj.batches.filter(b => b.audioBuffer);
       if (!ready.length) { if (!silent) alert("আগে অন্তত একটি ব্যাচ জেনারেট করুন!"); return; }
       // মাঝখানের কোনো ব্যাচ বাদ পড়লে ধরা পড়বে (এক্সপোর্টে চুপচাপ অংশ হারিয়ে যাওয়া ঠেকাতে)
-      mergeMissingBatches = currentProject.batches.map((b, i) => b.audioBuffer ? 0 : i + 1).filter(Boolean);
+      mergeMissingBatches = proj.batches.map((b, i) => b.audioBuffer ? 0 : i + 1).filter(Boolean);
       if (mergeMissingBatches.length) {
         setBoxStatus($("genStatus"), `⚠️ ব্যাচ ${mergeMissingBatches.join(", ")} এখনো নেই — প্রিভিউতে এই অংশগুলো বাদ আছে। আগে এগুলো জেনারেট করুন।`, "error");
       }
 
       stopPlaybackUI();
+      $("exportBtn").disabled = true;
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const decodedList = [];
-        for (const b of ready) decodedList.push(await ctx.decodeAudioData(b.audioBuffer.slice(0)));
-        if (ctx.close) ctx.close().catch(() => {});
+        const rate = TARGET_SAMPLE_RATE, STORE = 0.8 * 32767;      // ০.৮: রিস্যাম্পলে সামান্য বেড়ে যাওয়া চূড়া যেন না কাটে
+        const gapSamples = Math.floor((Number($("gapMs").value) || 0) * rate / 1000);
+        const fadeSamples = 221;                                    // ৫ মিলিসেকেন্ড
+        const pieces = [];
+        let total = 0, sum = 0, hi = 0, lo = 0;
 
-        const srcRate = decodedList[0].sampleRate;
-        const gapSamples = Math.floor((Number($("gapMs").value) || 0) * srcRate / 1000);
-        const fadeSamples = Math.min(240, Math.floor(srcRate * 0.01));
-        const totalLen = decodedList.reduce((acc, buf, i) => acc + buf.length + (i < decodedList.length - 1 ? gapSamples : 0), 0);
-
-        const monoMerged = new Float32Array(totalLen); let off = 0;
-        decodedList.forEach((buf, idx) => {
-          const mono = new Float32Array(buf.length);
-          for (let ch = 0; ch < buf.numberOfChannels; ch++) {
-            const d = buf.getChannelData(ch);
-            for (let s = 0; s < buf.length; s++) mono[s] += d[s] / buf.numberOfChannels;
+        for (let n = 0; n < ready.length; n++) {
+          const mono = await decodeBatchMono(ready[n].audioBuffer);
+          if (stale()) return;
+          const len = mono.length, last = n === ready.length - 1;
+          const out = new Int16Array(len + (last ? 0 : gapSamples));
+          for (let i = 0; i < len; i++) {
+            let v = mono[i];
+            if (v !== v) v = 0;                                     // NaN
+            const edge = Math.min(i, len - 1 - i);
+            if (edge < fadeSamples) v *= edge / fadeSamples;
+            sum += v; if (v > hi) hi = v; else if (v < lo) lo = v;
+            out[i] = Math.max(-32768, Math.min(32767, Math.round(v * STORE)));
           }
-          for (let f = 0; f < fadeSamples && f < mono.length; f++) {
-            mono[f] *= (f / fadeSamples); mono[mono.length - 1 - f] *= (f / fadeSamples);
-          }
-          monoMerged.set(mono, off);
-          off += buf.length + (idx < decodedList.length - 1 ? gapSamples : 0);
-        });
+          pieces.push(out); total += out.length;
+          if (!silent) setBoxStatus($("genStatus"), `⏳ প্রিভিউ তৈরি হচ্ছে... ${n + 1}/${ready.length}`, "info");
+          await breathe();
+        }
+        if (stale()) return;
 
-        const resampled = await resampleChannels([monoMerged], srcRate, TARGET_SAMPLE_RATE);
-        const finalChannels = cleanAndNormalizeChannels(resampled, $("normalizeCheck").checked);
-        const duration = finalChannels[0].length / TARGET_SAMPLE_RATE;
-        processedAudio = { channels: finalChannels, sampleRate: TARGET_SAMPLE_RATE, duration };
+        const dc = sum / (total || 1), peak = Math.max(hi - dc, dc - lo);
+        const gain = ($("normalizeCheck").checked && peak > 0.0001) ? 0.89125 / peak : 1;
+        const limit = gain === 1 ? 1 : 0.99, bars = new Float32Array(110), perBar = total / 110;
+        const parts = [wavHeader(total, rate)];
+        let at = 0;
+        for (let n = 0; n < pieces.length; n++) {
+          const d = pieces[n];
+          for (let i = 0; i < d.length; i++) {
+            const v = Math.max(-limit, Math.min(limit, (d[i] / STORE - dc) * gain));
+            d[i] = v < 0 ? v * 32768 : v * 32767;
+            const b = Math.min(109, Math.floor((at + i) / perBar)), a = v < 0 ? -v : v;
+            if (a > bars[b]) bars[b] = a;
+          }
+          at += d.length; parts.push(new Blob([d])); pieces[n] = null;
+          await breathe();
+          if (stale()) return;
+        }
+
+        const blob = new Blob(parts, { type: "audio/wav" }), duration = total / rate;
+        processedAudio = { blob, totalSamples: total, sampleRate: rate, duration };
 
         if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
-        previewObjectUrl = URL.createObjectURL(buildPreviewWavBlob(finalChannels, TARGET_SAMPLE_RATE));
+        previewObjectUrl = URL.createObjectURL(blob);
         $("audioPreview").src = previewObjectUrl;
 
-        waveformPeaks = computeWaveformPeaks(finalChannels[0], 110);
+        waveformPeaks = bars;
         $("statDuration").textContent = formatTime(duration);
         $("statRate").textContent = "44.1 kHz Mono";
-        $("statRepair").textContent = ready.length === currentProject.batches.length ? "Complete" : `${ready.length}/${currentProject.batches.length}`;
+        $("statRepair").textContent = ready.length === proj.batches.length ? "Complete" : `${ready.length}/${proj.batches.length}`;
         $("timeReadout").textContent = `00:00 / ${formatTime(duration)}`;
 
         $("previewSection").classList.add("active");
         requestAnimationFrame(() => renderWaveform(0));
-        $("exportBtn").disabled = false;
-        if (!silent) toast("মার্জ ও প্রিভিউ প্রস্তুত!");
+        if (!silent) { updateGenProgress(); toast("মার্জ ও প্রিভিউ প্রস্তুত!"); }
       } catch (err) {
         if (!silent) alert("মার্জ ত্রুটি: " + err.message);
+      } finally {
+        if (run === mergeRun) $("exportBtn").disabled = !processedAudio;
       }
     }
 
@@ -2081,18 +2251,6 @@
       $("audioPreview").pause(); $("playerShell").classList.remove("is-playing");
       $("playPauseBtn").innerHTML = ICON_PLAY_SVG;
       $("playerStateText").querySelector(".state-label").textContent = "প্রিভিউ রেডি";
-    }
-
-    function computeWaveformPeaks(data, barCount = 110) {
-      const peaks = new Float32Array(barCount), step = Math.max(1, Math.floor(data.length / barCount));
-      for (let i = 0; i < barCount; i++) {
-        let max = 0, start = i * step;
-        for (let j = 0; j < step && start + j < data.length; j += Math.max(1, Math.floor(step / 60))) {
-          const a = Math.abs(data[start + j]); if (a > max) max = a;
-        }
-        peaks[i] = max;
-      }
-      return peaks;
     }
 
     function renderWaveform(progressRatio = 0) {
@@ -2155,32 +2313,26 @@
     window.addEventListener("resize", () => { if (processedAudio) renderWaveform(($("audioPreview").currentTime || 0) / (processedAudio.duration || 1)); });
 
     // ==================== MP3 EXPORT ====================
-    function floatToInt16Chunk(floatArr, start, length) {
-      const out = new Int16Array(length);
-      for (let i = 0; i < length; i++) {
-        const s = Math.max(-1, Math.min(1, floatArr[start + i]));
-        out[i] = s < 0 ? s * 32768 : s * 32767;
-      }
-      return out;
-    }
-
     async function encodeProcessedToMp3Blob(withUi = true) {
       if (typeof window.lamejs === "undefined") throw new Error("MP3 এনকোডার লোড হয়নি।");
-      const { channels, sampleRate } = processedAudio;
+      const { blob, totalSamples, sampleRate } = processedAudio;
       const kbps = parseInt($("bitrateSelect").value, 10) || 192;
-      const totalSamples = channels[0].length;
-      const mp3encoder = new lamejs.Mp3Encoder(channels.length, sampleRate, kbps);
-      const mp3Chunks = [], CHUNK_SIZE = 1152 * 40;
+      const mp3encoder = new lamejs.Mp3Encoder(1, sampleRate, kbps);
+      const mp3Chunks = [], CHUNK_SIZE = 1152 * 10, READ_SIZE = CHUNK_SIZE * 64;
+      let rested = performance.now();
 
-      for (let i = 0; i < totalSamples; i += CHUNK_SIZE) {
-        const len = Math.min(CHUNK_SIZE, totalSamples - i);
-        const buf = mp3encoder.encodeBuffer(floatToInt16Chunk(channels[0], i, len));
-        if (buf.length > 0) mp3Chunks.push(buf);
+      for (let start = 0; start < totalSamples; start += READ_SIZE) {
+        const end = Math.min(totalSamples, start + READ_SIZE);
+        const pcm = new Int16Array(await blob.slice(44 + start * 2, 44 + end * 2).arrayBuffer());
+        for (let i = 0; i < pcm.length; i += CHUNK_SIZE) {
+          const buf = mp3encoder.encodeBuffer(pcm.subarray(i, i + CHUNK_SIZE));
+          if (buf.length > 0) mp3Chunks.push(buf);
+          if (performance.now() - rested > 30) { await breathe(); rested = performance.now(); }
+        }
         if (withUi) {
-          const pct = Math.min(99, Math.round(((i + len) / totalSamples) * 100));
+          const pct = Math.min(99, Math.round((end / totalSamples) * 100));
           $("exportProgressFill").style.width = `${pct}%`; $("exportProgressPercent").textContent = `${pct}%`;
         }
-        await new Promise(r => setTimeout(r, 0));
       }
       const endBuf = mp3encoder.flush();
       if (endBuf.length > 0) mp3Chunks.push(endBuf);
@@ -2479,6 +2631,7 @@
           parsedBlocks: meta.blocks || [],
           styleDict: meta.styles || {},
           speakerMap: meta.speakers || {},
+          audioIds: (await idbGet("projects", meta.id || ""))?.audioIds || [],     // আগের লোকাল অডিও থাকলে সেভের সময় সরে যাবে
           batches
         };
 
@@ -2495,7 +2648,8 @@
     // ==================== PROJECT CONTROLS & HELPERS ====================
     $("projectSelector").addEventListener("change", async e => {
       const id = e.target.value; if (!id) return;
-      const found = (await loadAllProjectsFromDB()).find(p => p.id === id);
+      // ওই প্রজেক্টেই জেনারেট চললে সেই চলমান কপিটাই দেখাও
+      const found = (queueRunning && generatingProject?.id === id) ? generatingProject : await loadProjectFromDB(id);
       if (found) {
         currentProject = found; renderProjectUI();
         await mergeAndPreparePreview(true); toast(`প্রজেক্ট লোড: ${found.title}`);
@@ -2526,7 +2680,7 @@
     });
 
     $("newProjectBtn").addEventListener("click", () => {
-      currentProject = null; processedAudio = null; stopPlaybackUI();
+      currentProject = null; processedAudio = null; mergeRun++; stopPlaybackUI(); clearBatchCards();
       $("rawInput").value = ""; $("projectTitleInput").value = ""; $("voiceNameInput").value = "";
       $("castingBlock").style.display = "none"; $("exportJsonScriptBtn").style.display = "none";
       $("deleteProjectBtn").style.display = "none";
@@ -2538,11 +2692,16 @@
       const list = query
         ? allVoices.filter(v => v.id === selectedId || `${v.id} ${v.display_name || ""} ${v.language_code || ""} ${v.gender || ""} ${v.accent || ""}`.toLowerCase().includes(query))
         : allVoices;
-      return list.map(v => {
-        const tag = PREBUILT_SET.has(v.id) ? "⭐ Studio" : (v.language_code || "lib");
-        const g = v.gender ? ` (${v.gender})` : "";
-        return `<option value="${escapeHtml(v.id)}" ${v.id === selectedId ? "selected" : ""}>[${escapeHtml(tag)}] ${escapeHtml(v.display_name || v.id)}${escapeHtml(g)}</option>`;
-      }).join("");
+      return (list.some(v => v.id === selectedId) ? "" : voiceOptionHtml(voiceById(selectedId), true)) +
+        list.map(v => voiceOptionHtml(v, v.id === selectedId)).join("");
+    }
+
+    function voiceById(id) { return allVoices.find(v => v.id === id) || { id }; }
+
+    function voiceOptionHtml(v, selected) {
+      const tag = PREBUILT_SET.has(v.id) ? "⭐ Studio" : (v.language_code || "lib");
+      const g = v.gender ? ` (${v.gender})` : "";
+      return `<option value="${escapeHtml(v.id)}" ${selected ? "selected" : ""}>[${escapeHtml(tag)}] ${escapeHtml(v.display_name || v.id)}${escapeHtml(g)}</option>`;
     }
 
     function base64ToArrayBuffer(base64) {
@@ -2551,23 +2710,15 @@
       return bytes.buffer;
     }
 
-    function buildPreviewWavBlob(channels, sampleRate) {
-      const numChannels = channels.length, numSamples = channels[0].length, dataSize = numSamples * numChannels * 2;
-      const buffer = new ArrayBuffer(44 + dataSize), view = new DataView(buffer);
-      const w = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+    function wavHeader(numSamples, sampleRate) {
+      const dataSize = numSamples * 2, view = new DataView(new ArrayBuffer(44));
+      const w = (o, t) => { for (let i = 0; i < t.length; i++) view.setUint8(o + i, t.charCodeAt(i)); };
       w(0, "RIFF"); view.setUint32(4, 36 + dataSize, true); w(8, "WAVE"); w(12, "fmt ");
-      view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, numChannels, true);
-      view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * numChannels * 2, true);
-      view.setUint16(32, numChannels * 2, true); view.setUint16(34, 16, true); w(36, "data");
+      view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true); view.setUint16(34, 16, true); w(36, "data");
       view.setUint32(40, dataSize, true);
-      let off = 44;
-      for (let i = 0; i < numSamples; i++) {
-        for (let ch = 0; ch < numChannels; ch++) {
-          const s = Math.max(-1, Math.min(1, channels[ch][i]));
-          view.setInt16(off, s < 0 ? s * 32768 : s * 32767, true); off += 2;
-        }
-      }
-      return new Blob([buffer], { type: "audio/wav" });
+      return view.buffer;
     }
 
     // Boot
@@ -2584,10 +2735,11 @@
         toast("🔒 প্রথমে R2 Access Key ও Secret Key বসিয়ে 'সেটিংস সেভ' চাপুন");
       }
       await autoLoadAllVoices(false);
-      await refreshProjectList();
-      const list = await loadAllProjectsFromDB();
-      if (list.length) {
-        currentProject = list[0];
+      await buildProjectIndex();
+      const newest = sortedProjects()[0];
+      if (newest && !currentProject) currentProject = await loadProjectFromDB(newest.id);
+      renderProjectOptions();
+      if (currentProject) {
         renderProjectUI();
         await mergeAndPreparePreview(true);
       }
