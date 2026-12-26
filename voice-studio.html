@@ -1784,6 +1784,16 @@
       : null;
     function setNear(el, near) { el._near = near; if (near) mountPlayer(el); else unmountPlayer(el); }
 
+    // একসাথে একটাই অডিও: নতুনটা চালু হলে আগেরটা (ব্যাচ বা মূল প্রিভিউ) নিজে থেমে যায়
+    document.addEventListener("play", e => {
+      document.querySelectorAll("audio").forEach(a => {
+        if (a === e.target || a.paused) return;
+        a.pause();
+        const card = a.closest(".batch-item");
+        if (card && !card._near) unmountPlayer(card);
+      });
+    }, true);
+
     function drawBatchCard(div, batch, idx) {
       const voices = [...new Set(batch.blocks.map(b => b.voice))];
       const firstT = batch.blocks[0].title, lastT = batch.blocks[batch.blocks.length - 1].title;
