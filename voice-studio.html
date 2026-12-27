@@ -10,8 +10,15 @@
           onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.0/lame.min.js';"></script>
 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/noto-sans-bengali.woff2" as="font" type="font/woff2" crossorigin>
   <style>
+    /* বাংলা অক্ষর: Noto Sans Bengali, নিজেদের কাছে রাখা (আগের ফন্টে "১" আর যুক্তাক্ষর ভাঙা দেখাত) */
+    @font-face {
+      font-family: 'Noto Bangla'; font-style: normal; font-weight: 100 900; font-display: swap;
+      src: url(fonts/noto-sans-bengali.woff2) format('woff2');
+      unicode-range: U+951-952, U+964-965, U+980-9FE, U+1CD0-1CF7, U+200B-200D, U+25CC, U+A8F1;
+    }
     :root {
       --primary: #C8102E; --secondary: #A20D25; --bg: #F7F5F5; --card: #FFFFFF;
       --soft-accent: #FDF3F4; --soft-accent-border: #F3DADE; --border: #E9E3E4; --line: #F1ECED;
@@ -21,7 +28,7 @@
       --ring: 0 0 0 3px rgba(200, 16, 46, 0.14);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body, button, input, select, textarea { font-family: 'Inter', 'Hind Siliguri', -apple-system, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif; }
+    body, button, input, select, textarea { font-family: 'Noto Bangla', 'Inter', -apple-system, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif; }
     html { -webkit-text-size-adjust: 100%; }
     body { background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; min-height: 100vh; padding: 0 14px 56px; }
     svg.ic { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -37,7 +44,7 @@
 
     /* ---------- উপরের বার ---------- */
     .topbar { display: flex; align-items: center; gap: 10px; padding: 14px 0 2px; }
-    .topbar h1 { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar h1 { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; line-height: 1.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .square-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; text-decoration: none; }
     .square-btn.del:active { background: var(--soft-accent); }
     .keys-btn { height: 44px; padding: 0 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; }
@@ -136,8 +143,9 @@
     .running .bt-no::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2.5px solid var(--soft-accent-border); border-top-color: var(--primary); animation: spin 0.9s linear infinite; }
     .bt-main { flex: 1; min-width: 0; }
     .bt-title { font-size: 14.5px; font-weight: 600; }
-    .bt-sub { font-size: 12.5px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bt-sub { line-height: 1.7; font-size: 12.5px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bt-state { font-weight: 600; }
+    .bt-sub svg.ic { width: 14px; height: 14px; vertical-align: -2px; color: var(--success); }
     .has-audio .bt-state { color: var(--success); } .error .bt-state, .running .bt-state { color: var(--primary); }
     .bt-err { margin: 7px 0 0 45px; font-size: 12.5px; color: var(--secondary); word-break: break-word; }
     .audio-slot { height: 40px; margin: 7px 0 0 45px; }
@@ -185,6 +193,10 @@
     .box { border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-top: 14px; }
     .key-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
     .key-mono { font-family: ui-monospace, Menlo, monospace; font-size: 12px; word-break: break-all; color: var(--text-secondary); }
+    .ask { z-index: 150; align-items: center; padding: 18px; }
+    .ask .modal-box { max-width: 420px; border-radius: 20px; padding: 20px 18px 18px; }
+    #askTitle { font-size: 17px; line-height: 1.5; display: block; } #askText { color: var(--text-secondary); margin-top: 6px; white-space: pre-line; } #askText:empty { display: none; }
+    #askButtons { display: flex; flex-direction: column; gap: 9px; margin-top: 16px; } #askButtons .btn { min-height: 48px; }
     .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 28px); z-index: 200; background: #1C1517; color: #FFF; padding: 11px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 500; display: none; }
 
     @media (min-width: 700px) { .modal-backdrop { align-items: center; padding: 20px; } .modal-box { border-radius: 20px; padding: 22px; } }
@@ -203,6 +215,7 @@
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
     <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c0-3.6 2.6-5.6 6-5.6s6 2 6 5.6M16 5a3.2 3.2 0 0 1 0 6.2M17.5 14.8c2.200.7 3.500 2.500 3.500 5.200"/></symbol>
     <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h1M7 8v8M11 5v14M15 9v6M19 7v10"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.500a4.500 4.500 0 0 1-.500-8.970A6 6 0 0 1 18 10.500a4 4 0 0 1-.500 8zM9.500 14l2 2 3.500-3.700"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.500" y="5" width="4" height="14" rx="1"/><rect x="13.500" y="5" width="4" height="14" rx="1"/></symbol>
@@ -212,7 +225,7 @@
     <header class="topbar">
       <a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ড"><svg class="ic"><use href="#i-back"/></svg></a>
       <h1>এআই ভয়েস স্টুডিও</h1>
-      <button type="button" id="openSettingsBtn" class="keys-btn"><span id="headerR2Dot"></span><span><span id="headerKeyCount">0</span>টি Key</span><svg class="ic"><use href="#i-gear"/></svg></button>
+      <button type="button" id="openSettingsBtn" class="keys-btn"><span id="headerR2Dot"></span><span><span id="headerKeyCount">০</span>টি Key</span><svg class="ic"><use href="#i-gear"/></svg></button>
     </header>
 
     <div class="project-row">
@@ -313,10 +326,6 @@
             </div>
             <div>
               <label class="toggle-card">
-                <span class="toggle-text"><strong>Flash শেষ হলে Lite দিয়ে চালাও</strong><small>গলা একটু আলাদা শোনাতে পারে</small></span>
-                <span class="switch"><input type="checkbox" id="autoLiteCheck" /><span class="slider"></span></span>
-              </label>
-              <label class="toggle-card">
                 <span class="toggle-text"><strong>আওয়াজ সমান রাখো</strong><small>পুরো গল্পে একই ভলিউম</small></span>
                 <span class="switch"><input type="checkbox" id="normalizeCheck" checked /><span class="slider"></span></span>
               </label>
@@ -373,7 +382,7 @@
           <div class="player-main-row">
             <button class="play-circle-btn" id="playPauseBtn" type="button" aria-label="চালাও বা থামাও"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg></button>
             <div class="player-track-area">
-              <div class="player-meta-row"><span id="playerStateText"><span class="state-label">শোনার জন্য তৈরি</span></span><span class="time-readout" id="timeReadout">00:00 / 00:00</span></div>
+              <div class="player-meta-row"><span id="playerStateText"><span class="state-label">শোনার জন্য তৈরি</span></span><span class="time-readout" id="timeReadout">০০:০০ / ০০:০০</span></div>
               <canvas id="waveformCanvas"></canvas>
             </div>
           </div>
@@ -405,16 +414,11 @@
     <div class="modal-box">
       <div class="modal-header"><strong>সেটিংস</strong><button type="button" id="closeSettingsBtn" class="btn-icon">বন্ধ করো</button></div>
       <div class="modal-tabs">
-        <button type="button" class="tab-btn active" data-tab="keysTab">API Key ও মডেল</button>
+        <button type="button" class="tab-btn active" data-tab="keysTab">API Key</button>
         <button type="button" class="tab-btn" data-tab="r2Tab">ক্লাউড (R2)</button>
       </div>
 
       <div id="keysTab" class="tab-pane active">
-        <label class="field-label" for="modelSelect">ভয়েস মডেল</label>
-        <select id="modelSelect">
-          <option value="gemini-3.8-flash-tts">Flash (সেরা অভিনয়)</option>
-          <option value="gemini-3.8-flash-lite-tts">Flash-Lite (দ্রুত, আলাদা কোটা)</option>
-        </select>
         <div class="box">
           <div class="field-label">নতুন Key যোগ করো</div>
           <div class="grid-2" style="margin-bottom:10px;">
@@ -427,7 +431,7 @@
             <button type="button" id="resetKeyQuotaBtn" class="btn btn-outline btn-small">সব Key আবার চালু করো</button>
           </div>
         </div>
-        <div class="field-label" style="margin:18px 0 8px;">সেভ করা Key (<span id="modalKeyCount">0</span>টি)</div>
+        <div class="field-label" style="margin:18px 0 8px;">সেভ করা Key (<span id="modalKeyCount">০</span>টি)</div>
         <div id="keyCardsList"></div>
       </div>
 
@@ -463,6 +467,8 @@
     </div>
   </div>
 
+  <div id="askBox" class="modal-backdrop ask"><div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="askTitle"><strong id="askTitle"></strong><div id="askText"></div><div id="askButtons"></div></div></div>
+
   <div id="toast" class="toast" role="status"></div>
 
   <script>
@@ -476,6 +482,7 @@
       secretKey: ""
     };
 
+    const TTS_MODEL = "gemini-3.8-flash-tts";      // শুধু এটাই: সেরা অভিনয়, পুরো গল্পে এক গলা (মালিকের কথা: Lite কখনো না)
     const TARGET_SAMPLE_RATE = 44100;
     const PREBUILT_SET = new Set([
       "Achernar","Achird","Algenib","Algieba","Alnilam","Aoede","Autonoe",
@@ -545,6 +552,27 @@
       clearTimeout(el._t);
       el._t = setTimeout(() => el.style.display = "none", 3600);
     }
+
+    // প্রশ্ন বা খবর: buttons = [[মান, লেখা, ধরন]]; বাইরে চাপলে বা "থাক" দিলে null
+    let closeAsk = null;
+    function ask(title, text, buttons) {
+      closeAsk?.(null);
+      return new Promise(resolve => {
+        const box = $("askBox");
+        const done = v => { box.classList.remove("open"); closeAsk = null; resolve(v); };
+        closeAsk = done;
+        $("askTitle").textContent = title; $("askText").textContent = text || "";
+        $("askButtons").replaceChildren(...buttons.map(([value, label, look]) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = `btn ${look || "btn-outline"}`; b.textContent = label;
+          b.addEventListener("click", () => done(value)); return b;
+        }));
+        box.onclick = e => { if (e.target === box) done(null); };
+        box.classList.add("open"); $("askButtons").firstChild.focus({ preventScroll: true });
+      });
+    }
+    const sure = (title, text, yes) => ask(title, text, [[true, yes, "btn-primary-red"], [null, "থাক"]]);
+    const alert = msg => { ask(String(msg), "", [[null, "ঠিক আছে", "btn-primary-red"]]); };
 
     function setBoxStatus(el, msg, type = "info") {
       el.className = `status-box ${type}`;
@@ -919,7 +947,6 @@
         if (savedPool) apiKeyPool = JSON.parse(savedPool);
       } catch { apiKeyPool = []; }
 
-      $("modelSelect").value = safeGetLS("vss_model", "gemini-3.8-flash-tts");
       $("r2Endpoint").value = safeGetLS("vss_r2_ep", PERM_R2.endpoint);
       $("r2Bucket").value = safeGetLS("vss_r2_bucket", PERM_R2.bucket);
       $("r2AccessKey").value = safeGetLS("vss_r2_ak", PERM_R2.accessKey);
@@ -991,9 +1018,9 @@
     }
 
     function renderKeyCards() {
-      $("headerKeyCount").textContent = apiKeyPool.length;
-      $("modalKeyCount").textContent = apiKeyPool.length;
-      const list = $("keyCardsList"), model = $("modelSelect").value;
+      $("headerKeyCount").textContent = bn(apiKeyPool.length);
+      $("modalKeyCount").textContent = bn(apiKeyPool.length);
+      const list = $("keyCardsList"), model = TTS_MODEL;
       list.innerHTML = "";
       if (!apiKeyPool.length) {
         list.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary); padding:10px; text-align:center; border:1px dashed var(--border); border-radius:12px;">এখনো কোনো API Key যোগ করা হয়নি। উপরে "+ Add Key" দিয়ে যোগ করুন।</div>`;
@@ -1022,7 +1049,7 @@
           </div>
         `;
         card.querySelector(".toggle-eye").addEventListener("click", () => { item.revealed = !item.revealed; renderKeyCards(); });
-        card.querySelector(".del-key").addEventListener("click", () => { if (!confirm(`"${item.label}" Key-টা মুছে ফেলব?`)) return; apiKeyPool.splice(idx, 1); saveKeyPool(true); toast("API Key ডিলিট করা হয়েছে"); });
+        card.querySelector(".del-key").addEventListener("click", async () => { if (!(await sure(`Key ${item.label} মুছে ফেলব?`, "মুছলে এই Key দিয়ে আর ভয়েস হবে না।", "হ্যাঁ, মুছো"))) return; apiKeyPool.splice(idx, 1); saveKeyPool(true); toast("API Key ডিলিট করা হয়েছে"); });
         card.querySelector(".test-key").addEventListener("click", async () => {
           item.testStatus = "চেক হচ্ছে..."; renderKeyCards();
           try {
@@ -1048,7 +1075,6 @@
     });
 
     $("resetKeyQuotaBtn").addEventListener("click", () => { exhaustedKeys.clear(); keyCooldown.clear(); key429Streak.clear(); keyLastSent.clear(); key400.clear(); clearDeadToday(); renderKeyCards(); toast("কোটা স্ট্যাটাস রিসেট হয়েছে!"); });
-    $("modelSelect").addEventListener("change", () => { safeSetLS("vss_model", $("modelSelect").value); renderKeyCards(); });
 
     $("saveR2Btn").addEventListener("click", async () => {
       const c = getActiveR2Config();
@@ -1137,7 +1163,7 @@
       if (!raw.trim()) return alert("স্ক্রিপ্ট ফাইল (.JSON বা .TXT) আপলোড বা পেস্ট করুন!");
 
       if (currentProject && currentProject.batches?.some(b => b.audioBuffer) && currentProject.rawScript !== raw) {
-        if (!confirm("বর্তমান প্রজেক্টে তৈরি হওয়া অডিও সেভ আছে। নতুন স্ক্রিপ্টের জন্য নতুন প্রজেক্ট খুলতে চান?")) return;
+        if (!(await sure("নতুন গল্প খুলব?", "এখনকার গল্পটা আর তার অডিও সেভ থাকবে, ওপরের তালিকায় পাবে।", "হ্যাঁ, খোলো"))) return;
         currentProject = null;
       }
 
@@ -1371,12 +1397,12 @@
       a._url = URL.createObjectURL(new Blob([asWav(b.audioBuffer)], { type: "audio/wav" })); a.src = a._url;
       const box = document.createElement("div");
       box.className = "mini-player";
-      box.innerHTML = `<button type="button" aria-label="চালাও বা থামাও">${ic("play", "solid")}</button><input type="range" min="0" max="1000" value="0" aria-label="কোথা থেকে শুনবে"><span class="time">00:00</span>`;
+      box.innerHTML = `<button type="button" aria-label="চালাও বা থামাও">${ic("play", "solid")}</button><input type="range" min="0" max="1000" value="0" aria-label="কোথা থেকে শুনবে"><span class="time">০০:০০</span>`;
       const [btn, bar, time] = box.children;
       const show = () => {
         const d = a.duration || 0, part = d ? a.currentTime / d : 0;
         bar.value = part * 1000; bar.style.setProperty("--at", `${part * 100}%`);
-        time.textContent = a.currentTime ? `${formatTime(a.currentTime)} / ${formatTime(d)}` : formatTime(Math.round(d));
+        time.textContent = bn(a.currentTime ? `${formatTime(a.currentTime)} / ${formatTime(d)}` : formatTime(Math.round(d)));
       };
       const state = () => { box.classList.toggle("on", !a.paused); btn.innerHTML = ic(a.paused ? "play" : "pause", "solid"); show(); };
       btn.addEventListener("click", () => { if (a.paused) a.play().catch(() => toast("এই ব্যাচটা চালানো যাচ্ছে না, আবার বানাও")); else a.pause(); });
@@ -1411,7 +1437,7 @@
       const range = batch.blocks.length === 1 ? firstT : `${firstT} – ${lastT.replace(/^ব্লক\s*/, "")}`;
       const has = !!batch.audioBuffer, st = batch.status === "running" ? "running" : has ? "done" : batch.status === "error" ? "error" : "idle";
       const word = { running: "তৈরি হচ্ছে", done: "হয়েছে", error: "হয়নি", idle: "বাকি" }[st];
-      const from = batch.usedKeyHint ? ` · Key ${batch.usedKeyHint.replace(" · Flash", "")}${batch.r2Synced ? " · ক্লাউডে আছে" : ""}` : "";
+      const from = batch.usedKeyHint ? ` · Key ${batch.usedKeyHint.replace(/ · (Flash|Lite)$/, "")}` : "", cloud = batch.r2Synced ? ` <span title="ক্লাউডে আছে">${ic("cloud")}</span>` : "";
       unmountPlayer(div, true);
       div._batch = batch;
       div.className = `batch-item ${st}${has ? " has-audio" : ""}`;
@@ -1420,7 +1446,7 @@
             <span class="bt-no">${bn(idx + 1)}</span>
             <div class="bt-main">
               <div class="bt-title">${escapeHtml(range)}</div>
-              <div class="bt-sub"><span class="bt-state">${word}</span> · ${escapeHtml(voices.join(", "))}${escapeHtml(from)}</div>
+              <div class="bt-sub"><span class="bt-state">${word}</span> · ${escapeHtml(voices.join(", "))}${escapeHtml(from)}${cloud}</div>
             </div>
             <button type="button" class="btn btn-small ${has ? "btn-outline" : "btn-soft"} gen-one" ${st === "running" ? "disabled" : ""}>${has ? "আবার" : "জেনারেট"}</button>
           </div>
@@ -1540,12 +1566,10 @@
     }
     function renderLog() {
       const l = readLog();
-      $("failLogBox").style.display = l.length ? "block" : "none"; $("failLogCount").textContent = l.length;
+      $("failLogBox").style.display = l.length ? "block" : "none"; $("failLogCount").textContent = bn(l.length);
       $("failLogList").innerHTML = l.map(e => `<div>${new Date(e.t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })} • ব্যাচ ${e.b}${e.k ? ` • Key ${escapeHtml(e.k)}` : ""} • ${escapeHtml(e.m)}</div>`).join("");
     }
     $("clearFailLogBtn").addEventListener("click", () => { safeSetLS("vss_log", "[]"); renderLog(); });
-    $("autoLiteCheck").checked = safeGetLS("vss_lite", "") === "1";
-    $("autoLiteCheck").addEventListener("change", () => safeSetLS("vss_lite", $("autoLiteCheck").checked ? "1" : "0"));
     [["perKeyLimit", "vss_per_key"], ["parallelSelect", "vss_lanes"]].forEach(([id, k]) => {
       const v = safeGetLS(k, ""); if (v) $(id).value = v;
       $(id).addEventListener("change", () => safeSetLS(k, $(id).value));
@@ -1559,10 +1583,10 @@
       return u && u.day === quotaDay() && u.k ? u : { day: quotaDay(), k: {} };
     }
     function countUse(keyObj, model, what) {      // what: "s" পাঠানো, "o" সফল, "q" কোটার জন্য ফেরত, "x" আজকের কোটা শেষ
-      const u = readUsage(), id = keyObj.id + (model.includes("lite") ? "|L" : "|F"), c = u.k[id] || (u.k[id] = { s: 0, o: 0, q: 0 });
+      const u = readUsage(), id = keyObj.id + "|F", c = u.k[id] || (u.k[id] = { s: 0, o: 0, q: 0 });
       c[what] = (c[what] || 0) + 1; safeSetLS("vss_usage", JSON.stringify(u));
     }
-    const usedToday = (keyObj, model, u = readUsage()) => u.k[keyObj.id + (model.includes("lite") ? "|L" : "|F")] || { s: 0, o: 0, q: 0 };
+    const usedToday = (keyObj, model, u = readUsage()) => u.k[keyObj.id + "|F"] || { s: 0, o: 0, q: 0 };
     const isKeyDead = (keyObj, model, u = readUsage()) => exhaustedKeys.has(keyIdOf(keyObj, model)) || !!usedToday(keyObj, model, u).x;
     // "শেষ" ধরা Key আসলে আবার কাজ করতে পারে: নিজে বোতাম চাপলে (২ মিনিটে একবার) সবাইকে আরেকবার দেখা হয়
     let lastChance = 0;
@@ -1572,8 +1596,8 @@
     }
     function clearDeadToday() { const u = readUsage(); Object.values(u.k).forEach(c => { delete c.x; }); safeSetLS("vss_usage", JSON.stringify(u)); }
     function usageText(keyObj, u = readUsage()) {
-      const part = (t, n) => { const c = u.k[keyObj.id + t]; return c ? `${n}: ${c.s} বার, সফল ${c.o}${c.q ? `, কোটায় ফেরত ${c.q}` : ""}` : ""; };
-      return [part("|F", "Flash"), part("|L", "Lite")].filter(Boolean).join(" • ") || "আজ একবারও না";
+      const part = t => { const c = u.k[keyObj.id + t]; return c ? bn(`আজ ${c.s} বার, সফল ${c.o}${c.q ? `, ফেরত ${c.q}` : ""}`) : ""; };
+      return part("|F") || "আজ একবারও না";
     }
     function usageTotal() {
       const t = { s: 0, o: 0, q: 0 }; Object.values(readUsage().k).forEach(c => { t.s += c.s; t.o += c.o; t.q += c.q; }); return t;
@@ -1685,8 +1709,7 @@
       const stillValid = () => proj.batches[idx] === batch;
       batch.status = "running"; batch.errorMsg = ""; if (isCurrent()) renderBatches();
 
-      const primary = $("modelSelect").value, models = [primary];
-      if ($("autoLiteCheck").checked && primary !== "gemini-3.8-flash-lite-tts") models.push("gemini-3.8-flash-lite-tts");
+      const models = [TTS_MODEL];
 
       const deadline = Date.now() + 25 * 60 * 1000;   // এক ব্যাচের জন্য সর্বোচ্চ ২৫ মিনিট অপেক্ষা
       let hardErrors = 0, lastErr = "";
@@ -1703,7 +1726,7 @@
       const finishDone = async (b64, keyObj, model, rate) => {
         batch.audioBuffer = asWav(base64ToArrayBuffer(b64), rate);
         batch.status = "done"; batch.pending = null; batch.errorMsg = "";
-        batch.usedKeyHint = `${keyObj.label} · ${model.includes("lite") ? "Lite" : "Flash"}`;
+        batch.usedKeyHint = keyObj.label;
         if ($("r2AutoSyncCheck").checked && hasR2Credentials()) {
           try {
             const prefix = getProjectR2Prefix(proj);
@@ -1738,12 +1761,12 @@
             if (got === "stop") return stopped();
             if (got === "busy") return await finishError("গুগলের সার্ভার এখন ব্যস্ত। কোটা বাঁচাতে থামা হয়েছে, ১০-১৫ মিনিট পর আবার চাপুন।");
             if (got === "timeout") lastErr = "Key-গুলোর অপেক্ষায় সময় শেষ। কিছুক্ষণ পর 'বাকিগুলো জেনারেট' চাপুন।";
-            break;   // "none"/"timeout" → পরের মডেল (Lite) দেখা হবে
+            break;   // "none"/"timeout": আর Key নেই
           }
 
           const keyObj = got, id = keyIdOf(keyObj, model), sentAt = Date.now(), bg = bgMode() !== "no";
           try {
-            if (singleMode) setBoxStatus($("genStatus"), `ব্যাচ ${idx + 1} তৈরি হচ্ছে (${escapeHtml(keyObj.label)} • ${model.includes("lite") ? "Lite" : "Flash"})...`, "info");
+            if (singleMode) setBoxStatus($("genStatus"), `ব্যাচ ${bn(idx + 1)} তৈরি হচ্ছে...`, "info");
             countUse(keyObj, model, "s"); keyLastSent.set(keyObj.key, sentAt);
             const body = buildRequestPayload(batch, model);
             if (bg) { body.background = true; body.store = true; }
@@ -1861,13 +1884,18 @@
 
     // all=false: যেগুলোর অডিও নেই (বাকি বা ব্যর্থ); all=true: সব নতুন করে। ফলাফল ব্যাচ নম্বর ধরে বসে,
     // তাই কোনটা আগে শেষ হলো তাতে মার্জ/এক্সপোর্টের ক্রম বদলায় না। নতুনটা না আসা পর্যন্ত আগের অডিও থাকে।
-    async function runBatchQueue(all = false) {
+    async function runBatchQueue(all = false, pick = "") {
       if (!currentProject || queueRunning || isGenerating) return;
       const proj = currentProject, total = proj.batches.length;
       const have = proj.batches.filter(b => b.audioBuffer).length;
       const pending = proj.batches.map((b, i) => (all || !b.audioBuffer ? i : -1)).filter(i => i >= 0);
       if (!pending.length) { toast("কোনো ব্যাচ বাকি নেই"); return; }
-      if (all && have && !confirm(`${bn(have)}টা ব্যাচ আগেই হয়ে আছে।\n\nসব নতুন করে বানালে ওগুলোর জন্যও আবার কোটা খরচ হবে। শুধু না-হওয়াগুলো চাইলে "বাকিগুলো জেনারেট" চাপো।\n\nতবু সব নতুন করে বানাব?`)) return;
+      if (all && have && pick !== "all") {
+        const left = total - have;
+        const want = await ask("কোনগুলো বানাব?", `${bn(have)}টা ব্যাচ আগেই হয়ে আছে। সব নতুন করে বানালে ওগুলোর জন্যও আবার কোটা খরচ হবে।`,
+          [...(left ? [["rest", `শুধু বাকি ${bn(left)}টা`, "btn-primary-red"]] : []), ["all", `সব নতুন করে (${bn(total)}টা)`], [null, "থাক"]]);
+        return want && proj === currentProject ? runBatchQueue(want === "all", want) : undefined;
+      }
 
       secondChance();
       queueRunning = true; isGenerating = true; stopRequested = false; generatingProject = proj;
@@ -1880,7 +1908,7 @@
         countLeft();
         if (proj !== currentProject) return;
         updateGenProgress();
-        const model = $("modelSelect").value, now = Date.now(), u = readUsage();
+        const model = TTS_MODEL, now = Date.now(), u = readUsage();
         const running = proj.batches.filter(b => b.status === "running").length, wait = Math.ceil((serverBusy.until - now) / 1000);
         const dead = apiKeyPool.filter(k => isKeyDead(k, model, u)).length;
         const failed = pending.filter(i => !run.todo.has(i) && proj.batches[i]?.errorMsg).length;
@@ -2045,10 +2073,10 @@
         $("audioPreview").src = previewObjectUrl;
 
         waveformPeaks = bars;
-        $("statDuration").textContent = formatTime(duration);
+        $("statDuration").textContent = bn(formatTime(duration));
         $("statRate").textContent = "44.1 kHz Mono";
         $("statRepair").textContent = ready.length === proj.batches.length ? "সব ব্যাচ আছে" : `${bn(ready.length)}/${bn(proj.batches.length)} ব্যাচ`;
-        $("timeReadout").textContent = `00:00 / ${formatTime(duration)}`;
+        $("timeReadout").textContent = bn(`00:00 / ${formatTime(duration)}`);
 
         $("previewSection").classList.add("active");
         requestAnimationFrame(() => renderWaveform(0));
@@ -2093,7 +2121,7 @@
     function updatePlaybackLoop() {
       if (!processedAudio) return;
       const dur = processedAudio.duration || 1, cur = $("audioPreview").currentTime || 0;
-      $("timeReadout").textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      $("timeReadout").textContent = bn(`${formatTime(cur)} / ${formatTime(dur)}`);
       renderWaveform(Math.min(1, Math.max(0, cur / dur)));
       if (!$("audioPreview").paused && !$("audioPreview").ended) rafId = requestAnimationFrame(updatePlaybackLoop);
     }
@@ -2157,7 +2185,7 @@
 
     $("exportBtn").addEventListener("click", async () => {
       if (!processedAudio) return;
-      if (mergeMissingBatches.length && !confirm(`⚠️ ব্যাচ ${mergeMissingBatches.join(", ")} এখনো জেনারেট হয়নি।\nএই অবস্থায় এক্সপোর্ট করলে MP3 থেকে গল্পের ওই অংশগুলো বাদ যাবে।\n\nতবুও এক্সপোর্ট করবেন?`)) return;
+      if (mergeMissingBatches.length && !(await sure(`${bn(mergeMissingBatches.length)}টা ব্যাচ এখনো বাকি`, "এখন নামালে MP3-তে ওই অংশগুলো থাকবে না।", "তবু নামাও"))) return;
       $("exportBtn").disabled = true;
       const wrap = $("exportProgressWrap");
       wrap.classList.add("active"); wrap.classList.remove("done-state");
@@ -2349,7 +2377,7 @@
         const audio = all.filter(o => R2_AUDIO_RE.test(o.key) && !isProtectedR2Key(o.key));
         if (!audio.length) { setBoxStatus(st, "✅ বাকেটে কোনো অডিও ফাইল নেই — সব পরিষ্কার।", "success"); return; }
         const mb = (audio.reduce((a, o) => a + o.size, 0) / (1024 * 1024)).toFixed(2);
-        if (!confirm(`R2 বাকেটে ${audio.length}টি অডিও ফাইল (${mb} MB) আছে।\n\nসবগুলো স্থায়ীভাবে মুছে ফেলবেন?\n✅ API Keys মুছবে না\n✅ প্রজেক্টের script.json মুছবে না`)) {
+        if (!(await sure("ক্লাউডের সব অডিও মুছব?", `${bn(audio.length)}টা অডিও, মোট ${bn(mb)} MB। মুছলে আর ফেরত আসবে না।\nAPI Key আর গল্পের লেখা থাকবে।`, "হ্যাঁ, মুছো"))) {
           setBoxStatus(st, "বাতিল করা হয়েছে।", "info"); return;
         }
         const res = await r2DeleteKeys(audio.map(o => o.key), (d, t) =>
@@ -2409,7 +2437,7 @@
           `;
           if (hasScript) row.querySelector(".restore-r2").addEventListener("click", () => restoreProjectFromR2(g));
           row.querySelector(".del-r2").addEventListener("click", async () => {
-            if (!confirm(`"${g.name}" Cloud থেকে স্থায়ীভাবে ডিলিট করতে চান?`)) return;
+            if (!(await sure("ক্লাউড থেকে মুছব?", `"${g.name}"\nমুছলে আর ফেরত আসবে না।`, "হ্যাঁ, মুছো"))) return;
             const res = await r2DeleteKeys(g.files);
             if (res.failed.length) { alert(`${res.failed.length}টি ফাইল মোছা যায়নি: ${res.firstErr}${r2DeleteHint(res.firstErr)}`); $("listR2ProjectsBtn").click(); return; }
             toast("Cloud থেকে ডিলিট হয়েছে"); $("listR2ProjectsBtn").click();
@@ -2473,7 +2501,7 @@
 
     $("deleteProjectBtn").addEventListener("click", async () => {
       if (!currentProject) return;
-      if (!confirm(`"${currentProject.title}" লোকাল ভল্ট ও R2 Cloud থেকে (অডিওসহ) ডিলিট করতে চান? API Key মুছবে না।`)) return;
+      if (!(await sure(`"${currentProject.title}" মুছব?`, "গল্প আর তার সব অডিও এই ফোন আর ক্লাউড, দুই জায়গা থেকেই মুছে যাবে। আর ফেরত আসবে না। API Key থাকবে।", "হ্যাঁ, মুছো"))) return;
       const proj = currentProject;
       let r2Msg = "";
       if (hasR2Credentials()) {
