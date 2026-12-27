@@ -105,7 +105,14 @@
     .btn-icon { min-height: 34px; padding: 0 10px; border-radius: 9px; font-size: 12.5px; font-weight: 600; background: #FFF; border: 1px solid var(--border); }
 
     /* ---------- জেনারেট প্যানেল ---------- */
-    .gen-panel { position: sticky; top: 8px; z-index: 20; box-shadow: 0 10px 28px -18px rgba(60, 10, 20, 0.45); }
+    /* নিচে নামলে ওপরে শুধু এই সরু বারটা থাকে */
+    .slim-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 30; background: #FFF; border-bottom: 1px solid var(--border); transform: translateY(-110%); visibility: hidden; transition: transform 0.18s, visibility 0.18s; }
+    .slim-bar.show { transform: none; visibility: visible; }
+    .slim-in { max-width: 760px; margin: 0 auto; height: 48px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    #slimText { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #slimBtn { min-height: 34px; padding: 0 13px; font-size: 13px; border-radius: 99px; flex-shrink: 0; }
+    .slim-line { height: 2px; background: #F0E8E9; } .slim-line div { height: 100%; width: 0; background: var(--primary); transition: width 0.25s; }
+    .slim-bar.full .slim-line div { background: var(--success); }
     .gen-top { display: flex; align-items: baseline; gap: 8px; }
     .gen-top #progressLabelGen { font-size: 16px; font-weight: 700; }
     .gen-top #progressPercentGen { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
@@ -220,6 +227,8 @@
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.500" y="5" width="4" height="14" rx="1"/><rect x="13.500" y="5" width="4" height="14" rx="1"/></symbol>
   </defs></svg>
+
+  <div class="slim-bar" id="slimBar"><div class="slim-in"><span id="slimText"></span><button type="button" id="slimBtn" class="btn btn-primary-red"></button></div><div class="slim-line"><div id="slimFill"></div></div></div>
 
   <main class="studio-wrapper">
     <header class="topbar">
@@ -483,6 +492,7 @@
     };
 
     const TTS_MODEL = "gemini-3.8-flash-tts";      // শুধু এটাই: সেরা অভিনয়, পুরো গল্পে এক গলা (মালিকের কথা: Lite কখনো না)
+    const NO_KEY = "এখন কোনো Key নিচ্ছে না। একটু পরে আবার চাপো, না হলে দুপুর ২টার পর।";   // একবার ওপরে দেখালেই হয়, প্রতি ব্যাচে না
     const TARGET_SAMPLE_RATE = 44100;
     const PREBUILT_SET = new Set([
       "Achernar","Achird","Algenib","Algieba","Alnilam","Aoede","Autonoe",
@@ -1365,8 +1375,24 @@
       $("progressIconGen").innerHTML = isGenerating ? ICON_SPINNER_SVG : full ? ICON_CHECK_SVG : "";
       $("jumpToPreviewBtn").style.display = !isGenerating && have ? "inline-flex" : "none";
       if (full) setBoxStatus($("genStatus"), "সব ব্যাচ হয়ে গেছে। এবার শোনো, তারপর MP3 নামাও।", "success");
+      $("slimBar").classList.toggle("full", full);
+      $("slimFill").style.width = `${pct}%`;
+      $("slimText").textContent = $("progressLabelGen").textContent;
+      $("slimBtn").textContent = queueRunning ? "থামাও" : left ? `বাকি ${bn(left)}টা বানাও` : "শোনো ও নামাও";
+      $("slimBtn").className = `btn ${queueRunning ? "btn-soft" : left ? "btn-primary-red" : "btn-outline"}`;
       showEmptyNote();
     }
+
+    // সরু বার: মূল বোতামগুলো ওপরে হারিয়ে গেলে আসে, তালিকা শেষ হলে চলে যায়
+    function placeSlimBar() {
+      const on = !!currentProject && $("genPanel").getBoundingClientRect().bottom < 0 && $("castingBlock").getBoundingClientRect().bottom > 140;
+      $("slimBar").classList.toggle("show", on);
+    }
+    window.addEventListener("scroll", placeSlimBar, { passive: true }); window.addEventListener("resize", placeSlimBar);
+    $("slimBtn").addEventListener("click", () => {
+      if (queueRunning) $("stopBtn").click();
+      else $(currentProject?.batches.some(b => !b.audioBuffer) ? "generateRestBtn" : "jumpToPreviewBtn").click();
+    });
 
     // তালিকার ছাঁকনি: সব / বাকি / হয়েছে
     function showEmptyNote() {
@@ -1450,7 +1476,7 @@
             </div>
             <button type="button" class="btn btn-small ${has ? "btn-outline" : "btn-soft"} gen-one" ${st === "running" ? "disabled" : ""}>${has ? "আবার" : "জেনারেট"}</button>
           </div>
-          ${batch.errorMsg ? `<div class="bt-err">${escapeHtml(batch.errorMsg)}</div>` : ""}
+          ${batch.errorMsg && batch.errorMsg !== NO_KEY ? `<div class="bt-err">${escapeHtml(batch.errorMsg)}</div>` : ""}
           ${has ? `<div class="audio-slot"></div>` : ""}
         `;
       div.querySelector(".gen-one").addEventListener("click", async () => {
@@ -1868,7 +1894,7 @@
         }
       }
 
-      return await finishError(lastErr || "এখন কোনো Key নিচ্ছে না। একটু পরে আবার চাপো, না হলে দুপুর ২টার পর।");
+      return await finishError(lastErr || NO_KEY);
     }
 
     // জেনারেট চলার সময় ফোনের পর্দা নিজে নিজে বন্ধ হয় না
@@ -2527,7 +2553,7 @@
       $("rawInput").value = ""; $("projectTitleInput").value = ""; $("voiceNameInput").value = "";
       $("castingBlock").style.display = "none"; $("exportJsonScriptBtn").style.display = "none";
       $("deleteProjectBtn").style.display = "none";
-      $("previewSection").classList.remove("active"); $("exportBtn").disabled = true;
+      $("previewSection").classList.remove("active"); $("exportBtn").disabled = true; placeSlimBar();
       $("projectSelector").value = ""; $("parseSummary").textContent = ""; $("storyBox").open = true; toast("নতুন গল্পের ফাইল দাও");
     });
 
