@@ -1,78 +1,74 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>আমার ড্যাশবোর্ড</title>
+  <title>Dashboard</title>
   <link rel="preload" href="fonts/noto-sans-bengali.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="look.css">
   <style>
-    .who { display: flex; align-items: center; gap: 10px; padding: 16px 0 2px; } .who > div { flex: 1; min-width: 0; } .who h1 { font-size: 21px; font-weight: 700; line-height: 1.5; } .who p { font-size: 13px; color: var(--text-secondary); }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #EFE8E9; border-radius: 13px; padding: 4px; } .tab-pill { border: 0; background: none; min-height: 42px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--text-secondary); } .tab-pill.active { background: #FFF; color: var(--text); }
+    .top { display: flex; align-items: center; gap: 10px; padding-top: 14px; } .tabs { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #EFE8E9; border-radius: 13px; padding: 4px; } .tab-pill { border: 0; background: none; min-height: 38px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--text-secondary); } .tab-pill.active { background: #FFF; color: var(--text); box-shadow: 0 1px 3px rgba(40, 10, 16, 0.08); }
     .panel { display: none; } .panel.active { display: block; }
-    .main-tool { display: flex; align-items: center; gap: 14px; background: var(--primary); color: #FFF; border-radius: 18px; padding: 17px 16px; text-decoration: none; } .main-tool span:nth-child(2) { flex: 1; min-width: 0; } .main-tool strong { display: block; font-size: 17px; } .main-tool small { display: block; font-size: 13px; opacity: 0.88; }
-    .main-tool .round { width: 46px; height: 46px; border-radius: 50%; background: #FFF; color: var(--primary); display: grid; place-items: center; flex-shrink: 0; }
-    .group { font-size: 13.5px; font-weight: 600; color: var(--text-secondary); margin: 20px 2px 9px; } .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; }
-    .tool { background: #FFF; border: 1px solid var(--border); border-radius: 16px; padding: 13px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; min-width: 0; } .tool:active { background: var(--soft-accent); } .tool strong { font-size: 14px; font-weight: 600; line-height: 1.5; margin-top: 9px; overflow-wrap: anywhere; } .tool small { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; overflow: hidden; text-overflow: ellipsis; }
-    .tool-icon, .logo-preview-box { width: 38px; height: 38px; border-radius: 11px; background: var(--soft-accent); color: var(--primary); display: grid; place-items: center; overflow: hidden; flex-shrink: 0; } .tool-icon img, .logo-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+    .main-tool { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, #D3122F, #8F0A1F); color: #FFF; border-radius: 20px; padding: 16px; text-decoration: none; font-size: 17px; font-weight: 700; letter-spacing: 0.01em; box-shadow: 0 10px 24px -14px rgba(143, 10, 31, 0.9); } .main-tool > span:nth-child(2) { flex: 1; } .main-tool .round { width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, 0.16); display: grid; place-items: center; }
+    .group { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin: 22px 2px 11px; } .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px; } @media (min-width: 620px) { .tools { grid-template-columns: repeat(auto-fill, 104px); } }
+    .tool { display: flex; flex-direction: column; align-items: center; gap: 7px; text-decoration: none; color: var(--text); min-width: 0; } .tool-name { font-size: 12px; font-weight: 500; line-height: 1.3; text-align: center; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .tool-icon { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; overflow: hidden; background: #FFF; color: var(--primary); border: 1px solid var(--border); box-shadow: 0 3px 8px -4px rgba(40, 10, 16, 0.18); transition: transform 0.1s; } .tool:active .tool-icon { transform: scale(0.94); } .tool-icon svg { width: 27px; height: 27px; } .tool-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .logo-preview-box { width: 38px; height: 38px; border-radius: 11px; background: var(--soft-accent); color: var(--primary); display: grid; place-items: center; overflow: hidden; flex-shrink: 0; } .logo-preview-box img { width: 100%; height: 100%; object-fit: cover; }
     #scratchpad { min-height: 46vh; } .note-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-secondary); margin-top: 9px; }
     .quick-link-item, .custom-list-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); } .quick-link-item a { flex: 1; min-width: 0; color: var(--text); font-weight: 600; text-decoration: none; padding: 8px 0; overflow-wrap: anywhere; }
     .custom-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; } .custom-item-meta { min-width: 0; } .custom-item-meta strong { display: block; } .custom-item-meta small { display: block; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    #settingsModal { align-items: stretch; padding: 0; } #settingsModal > .modal-card { max-width: 560px; max-height: none; border-radius: 0; margin: 0 auto; padding: 0 16px 40px; } .set { padding: 17px 0; border-bottom: 1px solid var(--line); } .set:last-child { border: 0; } .set h3 { font-size: 15px; } .set .hint { margin: 2px 0 11px; } .pair { display: flex; gap: 8px; margin-top: 9px; } .pair .btn-primary { flex: 1; min-height: 46px; } .keyline { min-height: 20px; margin-top: 7px; font-size: 12.5px; }
+    #settingsModal { align-items: stretch; padding: 0; } #settingsModal > .modal-card { max-width: 560px; max-height: none; border-radius: 0; margin: 0 auto; padding: 0 16px 40px; } .set { padding: 17px 0; border-bottom: 1px solid var(--line); } .set:last-child { border: 0; } .set h3 { font-size: 15px; margin-bottom: 9px; } .set .hint { margin: 2px 0 11px; } .pair { display: flex; gap: 8px; margin-top: 9px; } .pair .btn-primary { flex: 1; min-height: 46px; } .keyline { min-height: 20px; margin-top: 7px; font-size: 12.5px; }
     .set .field-label { margin-top: 11px; } .logo-preview-row { display: flex; align-items: center; gap: 9px; }
   </style>
 </head>
 <body>
   <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="who"><div><h1 id="clockGreeting">স্বাগতম</h1><p id="clockTime"></p></div><button type="button" class="square-btn" id="openSettingsBtn" aria-label="সেটিংস"><svg class="ic"><use href="#i-gear"/></svg></button></header>
-
-    <nav class="tabs">
-      <button type="button" class="tab-pill active" data-tab="toolsPanel">টুল</button>
-      <button type="button" class="tab-pill" data-tab="notesPanel">নোট</button>
-      <button type="button" class="tab-pill" data-tab="linksPanel">লিংক</button>
-    </nav>
+    <div class="top"><nav class="tabs">
+      <button type="button" class="tab-pill active" data-tab="toolsPanel">Tools</button>
+      <button type="button" class="tab-pill" data-tab="notesPanel">Notes</button>
+      <button type="button" class="tab-pill" data-tab="linksPanel">Links</button>
+    </nav><button type="button" class="square-btn" id="openSettingsBtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
 
     <section class="panel active" id="toolsPanel">
-      <a class="main-tool" id="mainTool" href="https://alaminarif770-lgtm.github.io/bhoot-studio/"><span class="round"><svg class="ic solid"><use href="#i-play"/></svg></span><span><strong>ভূত স্টুডিও</strong><small>গল্পের ভিডিও রেন্ডার করো</small></span><svg class="ic"><use href="#i-next"/></svg></a>
+      <a class="main-tool" id="mainTool" href="https://alaminarif770-lgtm.github.io/bhoot-studio/"><span class="round"><svg class="ic solid"><use href="#i-play"/></svg></span><span>Bhoot Studio</span><svg class="ic"><use href="#i-next"/></svg></a>
       <div id="toolsGrid"></div>
-      <p class="hint" id="voiceDbStatus"></p>
     </section>
 
     <section class="panel" id="notesPanel"><div class="card">
-      <div class="card-top-bar"><h2 class="card-title"><svg class="ic"><use href="#i-edit"/></svg>নোট</h2><button type="button" class="btn btn-sm" id="clearNoteBtn">সব মোছো</button></div>
-      <textarea id="scratchpad" aria-label="নোট" placeholder="গল্পের আইডিয়া বা দরকারি কথা লেখো। নিজে নিজে সেভ হয়।"></textarea>
-      <div class="note-meta"><span id="noteStatus">নিজে নিজে সেভ হয়</span><span id="noteChars">০ অক্ষর</span></div>
+      <div class="card-top-bar"><h2 class="card-title"><svg class="ic"><use href="#i-edit"/></svg><span>Notes</span></h2><button type="button" class="btn btn-sm" id="clearNoteBtn">Clear</button></div>
+      <textarea id="scratchpad" aria-label="Notes" placeholder="Write here…"></textarea>
+      <div class="note-meta"><span id="noteStatus">Auto save</span><span id="noteChars">0 characters</span></div>
     </div></section>
 
     <section class="panel" id="linksPanel"><div class="card">
-      <h2 class="card-title"><svg class="ic"><use href="#i-link"/></svg>দরকারি লিংক</h2>
+      <h2 class="card-title"><svg class="ic"><use href="#i-link"/></svg><span>Quick links</span></h2>
       <div id="quickLinksList" style="margin:8px 0 15px"></div>
-      <label class="field-label" for="linkNameInput">নাম</label><input type="text" id="linkNameInput" placeholder="যেমন: Cloudflare" autocomplete="off" />
-      <label class="field-label" for="linkUrlInput" style="margin-top:11px">লিংক</label><input type="url" id="linkUrlInput" placeholder="https://..." autocomplete="off" />
-      <button type="button" class="btn btn-primary block" id="addLinkBtn" style="margin-top:12px"><svg class="ic"><use href="#i-plus"/></svg>যোগ করো</button>
+      <label class="field-label" for="linkNameInput">Name</label><input type="text" id="linkNameInput" placeholder="Cloudflare" autocomplete="off" />
+      <label class="field-label" for="linkUrlInput" style="margin-top:11px">Link</label><input type="url" id="linkUrlInput" placeholder="https://..." autocomplete="off" />
+      <button type="button" class="btn btn-primary block" id="addLinkBtn" style="margin-top:12px"><svg class="ic"><use href="#i-plus"/></svg><span>Add</span></button>
     </div></section>
   </main>
 
   <div class="modal-backdrop" id="settingsModal"><div class="modal-card">
-    <div class="topbar"><button type="button" class="square-btn" id="closeSettingsBtn" aria-label="ফেরো"><svg class="ic"><use href="#i-back"/></svg></button><h1>সেটিংস</h1><small class="muted" id="cloudSyncBadge">দেখছে…</small></div>
-    <div class="set" id="ytKeyBox"><h3>YouTube Key</h3><p class="hint">একবার দিলে সব ইউটিউব টুলে আর সব ফোনে চলবে।</p>
+    <div class="topbar"><button type="button" class="square-btn" id="closeSettingsBtn" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button><h1>Settings</h1><small class="muted" id="cloudSyncBadge">…</small></div>
+    <div class="set" id="ytKeyBox"><h3>YouTube key</h3>
       <input type="password" id="ytKeyInput" autocomplete="off" />
-      <div class="pair"><button type="button" class="btn btn-primary" id="ytKeySave">সেভ করো</button><button type="button" class="btn" id="ytKeyClear">মোছো</button></div>
+      <div class="pair"><button type="button" class="btn btn-primary" id="ytKeySave">Save</button><button type="button" class="btn" id="ytKeyClear">Delete</button></div>
       <div class="keyline" id="ytKeyStatus"></div></div>
-    <div class="set" id="gemKeyBox"><h3>Gemini Key</h3><p class="hint">ভিডিও বিশ্লেষণের জন্য লাগে।</p>
+    <div class="set" id="gemKeyBox"><h3>Gemini key</h3>
       <input type="password" id="gemKeyInput" autocomplete="off" />
-      <div class="pair"><button type="button" class="btn btn-primary" id="gemKeySave">সেভ করো</button><button type="button" class="btn" id="gemKeyClear">মোছো</button></div>
+      <div class="pair"><button type="button" class="btn btn-primary" id="gemKeySave">Save</button><button type="button" class="btn" id="gemKeyClear">Delete</button></div>
       <div class="keyline" id="gemKeyStatus"></div></div>
-    <label class="set toggle-card" style="padding:15px 0"><span class="toggle-text"><strong>নতুন ট্যাবে খোলো</strong><small>চালু থাকলে ড্যাশবোর্ড খোলা থেকে যায়</small></span><span class="switch"><input type="checkbox" id="newTabToggle" /><span class="slider"></span></span></label>
-    <div class="set"><h3 id="formHeading">নতুন লিংক যোগ করো</h3><p class="hint">প্রথম পাতায় "আমার লিংক" ঘরে দেখাবে।</p>
-      <label class="field-label" for="customNameInput">নাম</label><input type="text" id="customNameInput" placeholder="যেমন: YouTube Studio" autocomplete="off" />
-      <label class="field-label" for="customUrlInput">লিংক</label><input type="url" id="customUrlInput" placeholder="https://..." autocomplete="off" />
-      <label class="field-label" for="customDescInput">ছোট করে কী কাজ (না দিলেও চলে)</label><input type="text" id="customDescInput" autocomplete="off" />
-      <label class="field-label" for="customLogoInput">লোগোর লিংক (না দিলেও চলে)</label><div class="logo-preview-row"><div class="logo-preview-box" id="logoPreviewBox"><svg class="ic"><use href="#i-link"/></svg></div><input type="url" id="customLogoInput" placeholder="https://.../logo.png" autocomplete="off" /></div>
-      <div class="pair"><button type="button" class="btn btn-primary" id="saveCustomToolBtn">যোগ করো</button><button type="button" class="btn" id="cancelEditBtn" style="display:none">থাক</button></div>
+    <label class="set toggle-card" style="padding:15px 0"><span class="toggle-text"><strong>Open tools in a new tab</strong></span><span class="switch"><input type="checkbox" id="newTabToggle" /><span class="slider"></span></span></label>
+    <div class="set"><h3 id="formHeading">Add a link</h3>
+      <label class="field-label" for="customNameInput">Name</label><input type="text" id="customNameInput" placeholder="YouTube Studio" autocomplete="off" />
+      <label class="field-label" for="customUrlInput">Link</label><input type="url" id="customUrlInput" placeholder="https://..." autocomplete="off" />
+      <input type="hidden" id="customDescInput" />
+      <label class="field-label" for="customLogoInput">Logo link (optional)</label><div class="logo-preview-row"><div class="logo-preview-box" id="logoPreviewBox"><svg class="ic"><use href="#i-link"/></svg></div><input type="url" id="customLogoInput" placeholder="https://.../logo.png" autocomplete="off" /></div>
+      <div class="pair"><button type="button" class="btn btn-primary" id="saveCustomToolBtn">Add</button><button type="button" class="btn" id="cancelEditBtn" style="display:none">Cancel</button></div>
     </div>
-    <div class="set"><h3>আমার লিংক (<span id="customToolsCount">০</span>)</h3><div id="customToolsList" style="margin-top:8px"></div></div>
+    <div class="set"><h3>My links (<span id="customToolsCount">0</span>)</h3><div id="customToolsList" style="margin-top:8px"></div></div>
   </div></div>
 
   <script type="module">
@@ -97,25 +93,24 @@
 
     const DEFAULT_LINK_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
 
-    const GROUPS = [["video", "ভিডিও আর ভয়েস"], ["yt", "ইউটিউব"], ["mail", "ইমেইল"], ["mine", "আমার লিংক"]];
+    const GROUPS = [["video", "Video"], ["yt", "YouTube"], ["mail", "Email"], ["mine", "My links"]];
 
-    // সব ফোনে আর ব্রাউজারে সবসময় থাকে
     const BUILTIN_TOOLS = [
-      { group: "video", title: "CapCut", desc: "বাংলা ক্যাপশন (SRT) বানাও", href: "https://www.capcut.com/my-edit?enter_from=page_header&from_page=work_space", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>` },
-      { group: "video", title: "ভয়েস স্টুডিও", desc: "স্ক্রিপ্ট থেকে ভয়েস বানাও", href: "voice-studio.html", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>` },
-      { group: "video", title: "ভয়েস ঠিক করা", desc: "শেষের খসখস শব্দ সরাও", href: "ai-voice-glitch%20fixer.html", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>` },
-      { group: "video", title: "ভিডিও থেকে MP3", desc: "শুধু আওয়াজটা নামাও", href: "video-to-mp3.html", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>` },
-      { group: "yt", title: "চ্যানেলের হিসাব", desc: "কোন ভিডিও ভালো চলে", href: "yt-channel-stats.html", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>` },
-      { group: "yt", title: "চ্যানেল তুলনা", desc: "অন্যদের সাথে পাশাপাশি", href: "yt-compare.html", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></svg>` },
-      { group: "yt", title: "ভিডিও বিশ্লেষণ", desc: "স্ক্রিপ্ট আর গল্প লিখে দেয়", href: "yt-video-deep.html", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>` },
-      { group: "yt", title: "চ্যানেলের সব তথ্য", desc: "সব ভিডিওর লেখা আর ট্যাগ", href: "yt-channel-full.html", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>` },
-      { group: "yt", title: "টাইটেল ও ডেসক্রিপশন", desc: "ভিডিওর লিংক থেকে কপি", href: "yt-title-desc.html", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>` },
-      { group: "yt", title: "ভিডিওর থাম্বনেইল", desc: "লিংক থেকে বড় ছবি", href: "yt-hd-thumbnail.html", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>` },
-      { group: "yt", title: "চ্যানেলের থাম্বনেইল", desc: "সব একসাথে নামাও", href: "yt-thumbnails.html", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>` },
-      { group: "yt", title: "ভিডিওর তালিকা", desc: "চ্যানেলের সব ভিডিওর নাম", href: "yt-channel-export.html", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 14h6M9 18h6"/></svg>` },
-      { group: "yt", title: "প্লেলিস্টের তালিকা", desc: "প্লেলিস্টের সব লিংক", href: "yt-playlist.html", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13M3 12h13M3 18h8"/><path d="m16 15 5 3-5 3z"/></svg>` },
-      { group: "mail", title: "জিমেইলের নতুন ঠিকানা", desc: "এক ইনবক্সে অনেক ঠিকানা", href: "balk-emails.html", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>` },
-      { group: "mail", title: "অস্থায়ী ইমেইল", desc: "কোড নিতে কাজে লাগে", href: "temp-email.html", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>` },
+      { group: "video", title: "CapCut", href: "https://www.capcut.com/editor?enter_from=create_new&from_page=work_space&start_tab=video&__action_from=my_draft&position=my_draft&scenario=youtube_ads&scale=16%3A9", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.800"/><circle cx="6" cy="18" r="2.800"/><path d="M20 4.500 8.300 16.200M14.500 14.500 20 19.500M8.300 7.800 12 11.500"/></svg>` },
+      { group: "video", title: "Voice Studio", href: "voice-studio.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.500" width="6" height="11.500" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.500"/></svg>` },
+      { group: "video", title: "Voice Fixer", href: "ai-voice-glitch%20fixer.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2l2.500-7 4 14 3-10 1.800 3H21"/></svg>` },
+      { group: "video", title: "Video to MP3", href: "video-to-mp3.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5.500l11-2V16"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></svg>` },
+      { group: "yt", title: "Analytics", href: "yt-channel-stats.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M8.500 16v-4M13 16V8M17.500 16v-6"/></svg>` },
+      { group: "yt", title: "Compare", href: "yt-compare.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8.500 20h7M5 7h14M5 7l-2.500 6.500a2.700 2.700 0 0 0 5 0zM19 7l-2.500 6.500a2.700 2.700 0 0 0 5 0z"/></svg>` },
+      { group: "yt", title: "AI Analysis", href: "yt-video-deep.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4l1.900 5.100L18 11l-5.100 1.900L11 18l-1.900-5.100L4 11l5.100-1.900zM18.500 3v4M16.500 5h4M18.500 17v4M16.500 19h4"/></svg>` },
+      { group: "yt", title: "Channel Data", href: "yt-channel-full.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.500" rx="7.500" ry="2.800"/><path d="M4.500 5.500v13c0 1.500 3.300 2.800 7.500 2.800s7.500-1.300 7.500-2.800v-13M4.500 12c0 1.500 3.300 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg>` },
+      { group: "yt", title: "Title & Tags", href: "yt-title-desc.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.600 3H20a1 1 0 0 1 1 1v7.400a2 2 0 0 1-.6 1.400l-7.600 7.600a2 2 0 0 1-2.800 0L3.600 14a2 2 0 0 1 0-2.800l7.600-7.600a2 2 0 0 1 1.400-.6z"/><circle cx="16.500" cy="7.500" r="1.200"/></svg>` },
+      { group: "yt", title: "Thumbnail", href: "yt-hd-thumbnail.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="m21 15-4.500-4.500L7.500 19.500"/></svg>` },
+      { group: "yt", title: "All Thumbs", href: "yt-thumbnails.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="3.500" width="7" height="7" rx="1.800"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.800"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.800"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.800"/></svg>` },
+      { group: "yt", title: "Video List", href: "yt-channel-export.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>` },
+      { group: "yt", title: "Playlist", href: "yt-playlist.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13M3 11.500h13M3 17h7"/><path d="m15 14.500 6 3.500-6 3.500z"/></svg>` },
+      { group: "mail", title: "Gmail Alias", href: "balk-emails.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.700"/><path d="M15.700 8.300v5a2.700 2.700 0 0 0 5.300-.8V12a9 9 0 1 0-3.600 7.200"/></svg>` },
+      { group: "mail", title: "Temp Mail", href: "temp-email.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.500" y="4.500" width="19" height="15" rx="2.500"/><path d="m3.500 7 8.500 6 8.500-6"/></svg>` },
     ];
 
     const DEFAULT_QUICK_LINKS = [
@@ -174,7 +169,7 @@
 
     async function pushHubToCloud() {
       saveLocalCache();
-      setSyncBadge("সেভ হচ্ছে…");
+      setSyncBadge("Saving…");
       try {
         await setDoc(HUB_DOC_REF, {
           customTools,
@@ -182,28 +177,14 @@
           scratchpad: scratchpadText,
           updatedAt: serverTimestamp()
         }, { merge: true });
-        setSyncBadge("সব ফোনে সেভ আছে");
-        $("noteStatus").textContent = "সেভ হয়েছে";
+        setSyncBadge("Synced");
+        $("noteStatus").textContent = "Saved";
       } catch (err) {
         console.warn("Cloud sync error:", err.message);
-        setSyncBadge("শুধু এই ফোনে আছে", true);
-        $("noteStatus").textContent = "শুধু এই ফোনে সেভ হয়েছে";
+        setSyncBadge("Only on this device", true);
+        $("noteStatus").textContent = "Saved on this device only";
       }
     }
-
-    // Clock
-    function updateClock() {
-      const now = new Date();
-      const hr = now.getHours();
-      let greet = "শুভ সকাল";
-      if (hr >= 12 && hr < 16) greet = "শুভ দুপুর";
-      else if (hr >= 16 && hr < 19) greet = "শুভ বিকাল";
-      else if (hr >= 19 || hr < 5) greet = "শুভ রাত্রি";
-      $("clockGreeting").textContent = greet;
-      $("clockTime").textContent = now.toLocaleDateString("bn-BD", { weekday: "long", day: "numeric", month: "long" });
-    }
-    updateClock();
-    setInterval(updateClock, 15000);
 
     // Tabs
     document.querySelectorAll(".tab-pill").forEach(btn => {
@@ -232,14 +213,13 @@
     function renderAllTools() {
       const target = newTabToggle.checked ? 'target="_blank" rel="noopener"' : "";
       if (newTabToggle.checked) { $("mainTool").target = "_blank"; $("mainTool").rel = "noopener"; } else { $("mainTool").removeAttribute("target"); $("mainTool").removeAttribute("rel"); }
-      const all = [...BUILTIN_TOOLS, ...customTools.map(ct => ({ group: "mine", title: ct.name, desc: ct.desc || ct.url, href: sanitizeHref(ct.url), icon: buildLogoHtml(ct.logo) }))];
+      const all = [...BUILTIN_TOOLS, ...customTools.map(ct => ({ group: "mine", title: ct.name, href: sanitizeHref(ct.url), icon: buildLogoHtml(ct.logo) }))];
       $("toolsGrid").innerHTML = GROUPS.map(([id, name]) => {
         const list = all.filter(t => t.group === id);
-        return !list.length ? "" : `<h2 class="group">${name}</h2><div class="tools">` + list.map(t => `
+        return !list.length ? "" : `<h2 class="group">${name}</h2><div class="tools ${id}">` + list.map(t => `
           <a class="tool" href="${escapeHtml(t.href)}" ${target}>
             <span class="tool-icon">${t.icon}</span>
-            <strong>${escapeHtml(t.title)}</strong>
-            <small>${escapeHtml(t.desc)}</small>
+            <span class="tool-name">${escapeHtml(t.title)}</span>
           </a>`).join("") + "</div>";
       }).join("");
     }
@@ -267,16 +247,16 @@
       customUrlInput.value = "";
       customLogoInput.value = "";
       updateLogoPreview();
-      $("formHeading").textContent = "নতুন লিংক যোগ করো";
-      saveCustomToolBtn.textContent = "যোগ করো";
+      $("formHeading").textContent = "Add a link";
+      saveCustomToolBtn.textContent = "Add";
       cancelEditBtn.style.display = "none";
     }
 
     function renderCustomToolsManager() {
-      $("customToolsCount").textContent = bn(customTools.length);
+      $("customToolsCount").textContent = customTools.length;
       const list = $("customToolsList");
       if (!customTools.length) {
-        list.innerHTML = `<p class="muted">এখনো নিজের কোনো লিংক নেই।</p>`;
+        list.innerHTML = `<p class="muted">No links yet.</p>`;
         return;
       }
 
@@ -293,8 +273,8 @@
             </div>
           </div>
           <div style="display:flex; gap:6px; flex-shrink:0;">
-            <button type="button" class="icon-btn edit-btn" aria-label="বদলাও"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
-            <button type="button" class="icon-btn del del-btn" aria-label="মোছো"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+            <button type="button" class="icon-btn edit-btn" aria-label="Edit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+            <button type="button" class="icon-btn del del-btn" aria-label="Delete"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
         `;
 
@@ -305,13 +285,13 @@
           customUrlInput.value = item.url;
           customLogoInput.value = item.logo || "";
           updateLogoPreview();
-          $("formHeading").textContent = "লিংক বদলাও";
-          saveCustomToolBtn.textContent = "সেভ করো";
+          $("formHeading").textContent = "Edit link";
+          saveCustomToolBtn.textContent = "Save";
           cancelEditBtn.style.display = "inline-block";
         });
 
         row.querySelector(".del-btn").addEventListener("click", async () => {
-          if (!await sure("এই লিংক মুছে ফেলব?", item.name, "মোছো")) return;
+          if (!await sure("Delete this link?", item.name, "Delete")) return;
           customTools = customTools.filter(x => x !== item);
           if (editingIndex === idx) resetCustomForm();
           renderCustomToolsManager();
@@ -346,7 +326,7 @@
       const logo = customLogoInput.value.trim();
 
       if (!name || !urlRaw) {
-        return tell("নাম আর লিংক দুটোই লাগবে।");
+        return tell("Name and link are both needed.");
       }
 
       const url = sanitizeHref(urlRaw);
@@ -366,14 +346,14 @@
 
     // ================= CLOUD SCRATCHPAD =================
     const scratchpad = $("scratchpad");
-    const updateNoteMeta = () => { $("noteChars").textContent = `${bn(scratchpad.value.length)} অক্ষর`; };
+    const updateNoteMeta = () => { $("noteChars").textContent = `${scratchpad.value.length} characters`; };
 
     scratchpad.addEventListener("input", () => {
       isTypingNote = true;
       scratchpadText = scratchpad.value;
       updateNoteMeta();
       saveLocalCache();
-      $("noteStatus").textContent = "সেভ হচ্ছে…";
+      $("noteStatus").textContent = "Saving…";
       clearTimeout(noteSaveTimer);
       noteSaveTimer = setTimeout(async () => {
         await pushHubToCloud();
@@ -382,7 +362,7 @@
     });
 
     $("clearNoteBtn").addEventListener("click", async () => {
-      if (!scratchpad.value || await sure("নোটের সব লেখা মুছে ফেলব?", "আর ফেরত আনা যাবে না।", "মোছো")) {
+      if (!scratchpad.value || await sure("Clear the whole note?", "This cannot be undone.", "Delete")) {
         scratchpad.value = "";
         scratchpadText = "";
         updateNoteMeta();
@@ -394,7 +374,7 @@
     function renderQuickLinks() {
       const list = $("quickLinksList");
       if (!quickLinks.length) {
-        list.innerHTML = `<p class="muted">কোনো লিংক নেই।</p>`;
+        list.innerHTML = `<p class="muted">No links yet.</p>`;
         return;
       }
       list.innerHTML = "";
@@ -405,9 +385,9 @@
         a.href = sanitizeHref(item.url); a.target = "_blank"; a.rel = "noopener";
         a.textContent = item.name;
         const del = document.createElement("button");
-        del.type = "button"; del.className = "icon-btn del"; del.innerHTML = ic("trash"); del.setAttribute("aria-label", "মোছো");
+        del.type = "button"; del.className = "icon-btn del"; del.innerHTML = ic("trash"); del.setAttribute("aria-label", "Delete");
         del.onclick = async () => {
-          if (!await sure("এই লিংক মুছে ফেলব?", item.name, "মোছো")) return;
+          if (!await sure("Delete this link?", item.name, "Delete")) return;
           quickLinks = quickLinks.filter(x => x !== item);
           renderQuickLinks();
           await pushHubToCloud();
@@ -420,7 +400,7 @@
     $("addLinkBtn").addEventListener("click", async () => {
       const name = $("linkNameInput").value.trim();
       let url = $("linkUrlInput").value.trim();
-      if (!name || !url) return tell("নাম আর লিংক দুটোই লাগবে।");
+      if (!name || !url) return tell("Name and link are both needed.");
       url = sanitizeHref(url);
       quickLinks.push({ name, url });
       $("linkNameInput").value = "";
@@ -450,14 +430,14 @@
         renderAllTools();
         renderQuickLinks();
         if (settingsModal.classList.contains("open")) renderCustomToolsManager();
-        setSyncBadge("সব ফোনে সেভ আছে");
+        setSyncBadge("Synced");
       } else {
         // First-time init in Firestore
         pushHubToCloud();
       }
     }, err => {
       console.warn("Firestore snapshot error:", err.message);
-      setSyncBadge("শুধু এই ফোনে আছে", true);
+      setSyncBadge("Only on this device", true);
     });
 
     // ================= YOUTUBE API KEY (shared by every YouTube tool) =================
@@ -474,27 +454,27 @@
       ytKeyStatus.style.color = tone === "ok" ? "var(--success)" : tone === "warn" ? "var(--warn)" : "var(--text-secondary)";
     }
     function ytShowState(hasKey) {
-      ytKeyInput.placeholder = hasKey ? "•••••••••• বদলাতে নতুনটা বসাও" : "Key এখানে পেস্ট করো";
-      if (hasKey) ytMsg("সেভ করা আছে", "ok");
-      else ytMsg("এখনো বসানো হয়নি", "");
+      ytKeyInput.placeholder = hasKey ? "•••••••••• paste a new key to replace" : "Paste the key here";
+      if (hasKey) ytMsg("Saved", "ok");
+      else ytMsg("Not set yet", "");
     }
     $("ytKeySave").addEventListener("click", async () => {
       const k = ytKeyInput.value.trim();
-      if (!k) return ytMsg("আগে Key পেস্ট করো", "warn");
+      if (!k) return ytMsg("Paste the key first", "warn");
       ytSetLocal(k);
       ytKeyInput.value = "";
-      ytMsg("সেভ হচ্ছে...", "");
+      ytMsg("Saving…", "");
       try {
         await setDoc(YT_REF, { ytApiKey: k, ytKeyCleared: false, updatedAt: serverTimestamp() }, { merge: true });
-        ytMsg("সেভ হয়েছে, সব ফোনে কাজ করবে", "ok");
+        ytMsg("Saved", "ok");
       } catch (err) {
         console.warn("YT key cloud save error:", err.message);
-        ytMsg("শুধু এই ফোনে সেভ হয়েছে", "warn");
+        ytMsg("Saved on this device only", "warn");
       }
-      ytKeyInput.placeholder = "•••••••••• বদলাতে নতুনটা বসাও";
+      ytKeyInput.placeholder = "•••••••••• paste a new key to replace";
     });
     $("ytKeyClear").addEventListener("click", async () => {
-      if (!await sure("YouTube Key মুছে ফেলব?", "সব ফোন থেকে মুছে যাবে।", "মোছো")) return;
+      if (!await sure("Delete the YouTube key?", "It will be removed from all devices.", "Delete")) return;
       ytSetLocal("");
       ytKeyInput.value = "";
       try { await setDoc(YT_REF, { ytApiKey: "", ytKeyCleared: true, updatedAt: serverTimestamp() }, { merge: true }); } catch {}
@@ -508,28 +488,28 @@
     const gemSetLocal = k => { try { k ? localStorage.setItem("gemini_api_key", k) : localStorage.removeItem("gemini_api_key"); } catch {} };
     function gemShow(text) {
       const has = !!gemLocal();
-      $("gemKeyInput").placeholder = has ? "•••••••••• বদলাতে নতুনটা বসাও" : "Key এখানে পেস্ট করো";
-      $("gemKeyStatus").textContent = text || (has ? "সেভ করা আছে" : "এখনো বসানো হয়নি");
+      $("gemKeyInput").placeholder = has ? "•••••••••• paste a new key to replace" : "Paste the key here";
+      $("gemKeyStatus").textContent = text || (has ? "Saved" : "Not set yet");
     }
     async function gemPush(k) {
       gemSetLocal(k);
       $("gemKeyInput").value = "";
-      gemShow("সেভ হচ্ছে...");
+      gemShow("Saving…");
       try {
         await setDoc(YT_REF, { geminiApiKey: k, geminiKeyCleared: !k, updatedAt: serverTimestamp() }, { merge: true });
         gemShow();
       } catch (err) {
         console.warn("Gemini key cloud save error:", err.message);
-        gemShow("শুধু এই ফোনে বদলেছে");
+        gemShow("Changed on this device only");
       }
     }
     $("gemKeySave").addEventListener("click", () => {
       const k = $("gemKeyInput").value.trim();
-      if (!k) return gemShow("আগে Key পেস্ট করো");
+      if (!k) return gemShow("Paste the key first");
       gemPush(k);
     });
     $("gemKeyClear").addEventListener("click", async () => {
-      if (await sure("Gemini Key মুছে ফেলব?", "সব ফোন থেকে মুছে যাবে।", "মোছো")) gemPush("");
+      if (await sure("Delete the Gemini key?", "It will be removed from all devices.", "Delete")) gemPush("");
     });
     gemShow();
     onSnapshot(YT_REF, snap => {
@@ -554,24 +534,6 @@
       setTimeout(() => ytKeyInput.focus(), 50);
     }
 
-    // Voice Studio DB Count
-    try {
-      const req = indexedDB.open("VoiceStoryStudioDB", 2);
-      req.onupgradeneeded = e => {
-        const d = e.target.result;
-        if (!d.objectStoreNames.contains("projects")) d.createObjectStore("projects", { keyPath: "id" });
-        if (!d.objectStoreNames.contains("cache")) d.createObjectStore("cache", { keyPath: "key" });
-      };
-      req.onsuccess = e => {
-        const dbLocal = e.target.result;
-        if (dbLocal.objectStoreNames.contains("projects")) {
-          const c = dbLocal.transaction("projects", "readonly").objectStore("projects").count();
-          c.onsuccess = () => {
-            $("voiceDbStatus").textContent = c.result ? `ভয়েস স্টুডিওতে ${bn(c.result)}টা গল্প সেভ করা আছে` : "";
-          };
-        }
-      };
-    } catch {}
   </script>
 </body>
 </html>

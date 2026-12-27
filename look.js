@@ -29,6 +29,7 @@
     box.addEventListener("click", (e) => { if (e.target === box) done(null); });
     document.body.appendChild(box); box.querySelector("button").focus({ preventScroll: true });
   });
-  window.sure = (title, text, yes) => window.ask(title, text, [[true, yes, "btn-primary"], [null, "থাক"]]);
-  window.tell = (msg) => window.ask(msg, "", [[null, "ঠিক আছে", "btn-primary"]]);
+  const en = document.documentElement.lang === "en";
+  window.sure = (title, text, yes) => window.ask(title, text, [[true, yes, "btn-primary"], [null, en ? "Cancel" : "থাক"]]);
+  window.tell = (msg) => window.ask(msg, "", [[null, en ? "OK" : "ঠিক আছে", "btn-primary"]]);
 })();
