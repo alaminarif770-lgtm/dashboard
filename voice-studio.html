@@ -1886,7 +1886,7 @@
             hardErrors++; lastErr = `নেট সমস্যা: ${err.message || err}`; addLog(idx, keyObj, lastErr);
             if (hardErrors >= 3) return await finishError(lastErr);
             await sleep(5000 * hardErrors);
-            while (!stopRequested && awakeNow() < deadline && (navigator.onLine === false || (document.hidden && !(humming && !humming.a.paused)))) await sleep(1000);   // নেট না ফেরা বা পাতা সামনে না আসা পর্যন্ত আবার পাঠায় না
+            while (!stopRequested && awakeNow() < deadline && (navigator.onLine === false || document.hidden)) await sleep(1000);   // নেট না ফেরা বা পাতা সামনে না আসা পর্যন্ত আবার পাঠায় না
           } finally {
             lanes.active--;
             keyBusy.delete(keyObj.key);
@@ -1897,38 +1897,17 @@
       return await finishError(lastErr || NO_KEY);
     }
 
-    // ---------- পেছনে থাকলেও চলা ----------
-    // Android-এর Chrome পেছনের ট্যাবের কাজ থামিয়ে দেয়, কিন্তু আওয়াজ চলা ট্যাবের না। তাই জেনারেট চলার সময়
-    // খুব আস্তে একটা নিচু সুর (৪০ Hz, কানে লাগে না) বাজে। একদম নীরব হলে Chrome ধরে না।
-    let humming = null, wakeLock = null;
-    function startHum() {
-      if (humming) return;
-      const rate = 8000, data = new Int16Array(rate * 30);
-      for (let i = 0; i < data.length; i++) data[i] = Math.round(100 * Math.sin(2 * Math.PI * 40 * i / rate));
-      const url = URL.createObjectURL(new Blob([asWav(data.buffer, rate)], { type: "audio/wav" }));
-      const a = new Audio(url); a.loop = true; humming = { a, url };
-      a.addEventListener("pause", () => { if (humming?.a === a) setTimeout(() => { if (humming?.a === a && a.paused) a.play().catch(() => {}); }, 1000); });   // ফোন এলে থামে, পরে আবার
-      a.play().catch(() => {});
-    }
-    function stopHum() {
-      if (!humming) return;
-      const { a, url } = humming; humming = null; a.pause(); a.removeAttribute("src"); a.load(); URL.revokeObjectURL(url);
-      if ("mediaSession" in navigator) navigator.mediaSession.metadata = null;
-    }
-    function showOnPhone(text) {              // ফোনের নোটিফিকেশনে কতটা হলো
-      if (humming && "mediaSession" in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: text, artist: "এআই ভয়েস স্টুডিও", album: currentProject?.title || "" });
-    }
+    // জেনারেট চলার সময় ফোনের পর্দা নিজে নিজে বন্ধ হয় না
+    let wakeLock = null;
     async function keepAwake(on) {
-      if (on) startHum(); else stopHum();
       try { if (on) wakeLock = await navigator.wakeLock.request("screen"); else { await wakeLock?.release(); wakeLock = null; } } catch {}
     }
-    // তবু যদি ফোন পাতাটা ঘুম পাড়ায়: ঘুমের সময়টা অপেক্ষার হিসাবে ধরা হয় না, জাগলেই আবার চলে
+    // ফোন পাতাটা ঘুম পাড়ালে: ঘুমের সময়টা অপেক্ষার হিসাবে ধরা হয় না, জাগলেই আবার চলে
     let slept = 0, lastBeat = Date.now();
     const awakeNow = () => Date.now() - slept;
     setInterval(() => { const n = Date.now(); if (n - lastBeat > 45000) slept += n - lastBeat; lastBeat = n; }, 5000);
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden || !queueRunning) return;
-      keepAwake(true); if (humming?.a.paused) humming.a.play().catch(() => {});
+      if (!document.hidden && queueRunning) keepAwake(true);
     });
 
     let queueRunning = false;
@@ -1960,7 +1939,6 @@
       const countLeft = () => { lanes.left = [...run.todo].filter(i => !proj.batches[i]?.pending).length; };
       const showSummary = () => {
         countLeft();
-        showOnPhone(run.all ? `${bn(total - run.todo.size)}/${bn(total)} নতুন হয়েছে` : `${bn(proj.batches.filter(b => b.audioBuffer).length)}/${bn(total)} ব্যাচ হয়েছে`);
         if (proj !== currentProject) return;
         updateGenProgress();
         const model = TTS_MODEL, now = Date.now(), u = readUsage();
