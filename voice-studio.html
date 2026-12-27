@@ -2,569 +2,256 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Voice Story Studio • Permanent R2 & MP3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>এআই ভয়েস স্টুডিও</title>
 
   <!-- LameJS MP3 Encoder (Primary + Fallback CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.0/lame.min.js"
           onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.0/lame.min.js';"></script>
 
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #DC2626;
-      --secondary: #B91C1C;
-      --bg: #F8F9FC;
-      --card: #FFFFFF;
-      --soft-accent: #FFF1F2;
-      --soft-accent-border: #FECDD3;
-      --border: #E5E7EB;
-      --text: #111827;
-      --text-secondary: #6B7280;
-      --success: #16A34A;
-      --success-bg: #F0FDF4;
-      --success-border: #BBF7D0;
-      --shadow-card: 0 8px 28px rgba(17, 24, 39, 0.05), 0 1px 4px rgba(17, 24, 39, 0.03);
-      --shadow-red: 0 8px 20px rgba(220, 38, 38, 0.24);
+      --primary: #C8102E; --secondary: #A20D25; --bg: #F7F5F5; --card: #FFFFFF;
+      --soft-accent: #FDF3F4; --soft-accent-border: #F3DADE; --border: #E9E3E4; --line: #F1ECED;
+      --text: #1C1517; --text-secondary: #6F6467;
+      --success: #15803D; --success-bg: #EEF8F1; --success-border: #CBE8D4;
+      --warn: #A65A06; --warn-bg: #FDF6EA; --warn-border: #F2DFBC;
+      --ring: 0 0 0 3px rgba(200, 16, 46, 0.14);
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body, button, input, select, textarea { font-family: 'Inter', 'Hind Siliguri', -apple-system, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; min-height: 100vh; padding: 0 14px 56px; }
+    svg.ic { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    svg.ic.solid { fill: currentColor; stroke: none; }
+    button { cursor: pointer; color: inherit; }
+    button:focus-visible, a:focus-visible, summary:focus-visible { outline: none; box-shadow: var(--ring); }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
-    }
-
-    html, body {
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    body {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 16px 12px 54px;
-    }
-
-    .bg-wave-top {
-      position: fixed; top: 0; left: 0; width: 100%; height: 220px;
-      pointer-events: none; z-index: 0; overflow: hidden;
-    }
-    .bg-wave-bottom {
-      position: fixed; bottom: 0; left: 0; width: 100%; height: 110px;
-      pointer-events: none; z-index: 0; overflow: hidden;
-    }
-
-    .studio-wrapper {
-      position: relative; z-index: 1;
-      width: 100%; max-width: 820px;
-      display: flex; flex-direction: column; gap: 16px;
-    }
-
-    /* ================= HEADER ================= */
-    .studio-header {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(254, 205, 211, 0.85);
-      border-radius: 22px;
-      padding: 18px 20px;
-      box-shadow: var(--shadow-card);
-      display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
-    }
-
-    .mic-visual-box {
-      position: relative;
-      width: 112px; height: 96px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .mic-visual-box svg { width: 100%; height: 100%; display: block; }
-    .header-content { flex: 1; min-width: 200px; }
-
-    .studio-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--soft-accent); border: 1px solid var(--soft-accent-border);
-      color: var(--secondary); font-size: 11px; font-weight: 700;
-      padding: 4px 11px; border-radius: 999px; margin-bottom: 6px;
-    }
-
-    .header-title { font-size: 25px; font-weight: 800; line-height: 1.18; letter-spacing: -0.4px; margin-bottom: 4px; }
-    .header-title .ai-highlight { color: var(--primary); }
-    .header-subtitle { font-size: 13px; color: var(--text-secondary); line-height: 1.45; font-weight: 500; }
-
-    .header-actions {
-      width: 100%; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid #F3F4F6;
-    }
-
-    /* ================= CARDS & PILLS ================= */
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 22px; padding: 18px; box-shadow: var(--shadow-card);
-    }
-
-    .card-top-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
-    }
-
-    .step-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--primary); color: #FFFFFF; font-size: 13px; font-weight: 700;
-      padding: 5px 14px 5px 6px; border-radius: 999px;
-      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
-    }
-    .step-num {
-      width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; color: var(--primary);
-      font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
-    }
-
-    /* ================= INPUTS & CONTROLS ================= */
-    .field-label {
-      display: flex; align-items: center; gap: 6px;
-      font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 6px;
-    }
-
-    input[type="text"], input[type="password"], input[type="number"], select, textarea {
-      width: 100%; padding: 10px 13px; font-size: 13.5px; font-weight: 500;
-      color: var(--text); background: #FFFFFF; border: 1px solid var(--border);
-      border-radius: 12px; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    textarea { resize: vertical; line-height: 1.5; }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
-    }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .studio-wrapper { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .muted { color: var(--text-secondary); font-size: 12.5px; }
 
-    /* Upload Zone */
-    .upload-zone {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-      border: 2px dashed #FCA5A5;
-      background: linear-gradient(180deg, #FFFFFF 0%, #FFF8F8 100%);
-      border-radius: 18px; padding: 18px 14px; cursor: pointer;
-      touch-action: manipulation; user-select: none; transition: 0.2s;
-    }
-    .upload-zone.dragover { border-color: var(--primary); background: var(--soft-accent); }
-    .upload-zone input[type="file"] { display: none; }
+    /* ---------- উপরের বার ---------- */
+    .topbar { display: flex; align-items: center; gap: 10px; padding: 14px 0 2px; }
+    .topbar h1 { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .square-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; text-decoration: none; }
+    .square-btn.del:active { background: var(--soft-accent); }
+    .keys-btn { height: 44px; padding: 0 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .keys-btn #headerR2Dot { width: 8px; height: 8px; border-radius: 50%; background: #C9BFC1; }
+    .keys-btn #headerR2Dot.on { background: #22A55A; }
+    .project-row { display: flex; gap: 8px; }
+    .project-row select { flex: 1; min-width: 0; font-weight: 600; }
 
-    .upload-icon-circle {
-      width: 46px; height: 46px; border-radius: 50%;
-      background: var(--soft-accent); border: 1px solid var(--soft-accent-border);
-      display: flex; align-items: center; justify-content: center;
-      color: var(--primary); margin-bottom: 10px;
-    }
+    /* ---------- কার্ড ---------- */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: 0 1px 2px rgba(40, 10, 16, 0.04); }
+    .card-title { display: flex; align-items: center; gap: 9px; font-size: 15.5px; font-weight: 700; }
+    .card-title svg { color: var(--primary); }
+    .card-title .side { margin-left: auto; font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
 
-    .choose-file-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      background: var(--primary); color: #FFFFFF; font-size: 13px; font-weight: 700;
-      padding: 8px 18px; border-radius: 999px; margin-bottom: 8px;
-      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
-    }
-    .file-info { font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
+    details.card { padding: 0; }
+    details.card + details.card { margin-top: -6px; }
+    details.card > summary { list-style: none; cursor: pointer; padding: 12px 16px; border-radius: 18px; }
+    details.card > summary::-webkit-details-marker { display: none; }
+    details.card > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid #A99DA0; border-bottom: 2px solid #A99DA0; transform: rotate(45deg) translate(-2px, -2px); transition: transform 0.18s; flex-shrink: 0; margin-left: 4px; }
+    details.card[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+    details.card > .inner { padding: 2px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
 
-    /* Toggle Card */
-    .toggle-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; background: #FFFBFB; border: 1px solid var(--soft-accent-border);
-      border-radius: 14px; cursor: pointer; user-select: none;
+    /* ---------- ইনপুট ---------- */
+    .field-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%; min-height: 44px; padding: 10px 12px; font-size: 14px; color: var(--text); background: #FFF;
+      border: 1px solid var(--border); border-radius: 11px; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .toggle-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .toggle-icon {
-      width: 30px; height: 30px; border-radius: 9px;
-      background: var(--soft-accent); color: var(--primary);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .toggle-text strong { display: block; font-size: 12.5px; font-weight: 700; color: var(--text); }
-    .toggle-text small { display: block; font-size: 11px; color: var(--text-secondary); }
-
-    .switch { position: relative; width: 42px; height: 23px; flex-shrink: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; inset: 0; background: #D1D5DB; border-radius: 999px; transition: 0.2s; }
-    .slider::before {
-      content: ""; position: absolute; width: 17px; height: 17px; left: 3px; top: 3px;
-      border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: 0.2s;
-    }
+    textarea { resize: vertical; line-height: 1.55; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: var(--ring); }
+    .upload-zone { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1.5px dashed #DDB9BF; border-radius: 14px; background: var(--soft-accent); cursor: pointer; }
+    .upload-zone.dragover { border-color: var(--primary); }
+    .upload-zone input { display: none; }
+    .upload-zone .ic { width: 24px; height: 24px; color: var(--primary); }
+    .upload-zone strong { display: block; font-size: 14px; }
+    .file-info { font-size: 12.5px; color: var(--text-secondary); }
+    .toggle-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); cursor: pointer; user-select: none; }
+    .toggle-text strong { display: block; font-size: 13.5px; font-weight: 600; }
+    .toggle-text small { display: block; font-size: 12px; color: var(--text-secondary); }
+    .switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .slider { position: absolute; inset: 0; background: #D5CCCE; border-radius: 99px; transition: 0.18s; }
+    .slider::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 50%; background: #FFF; transition: 0.18s; }
     .switch input:checked + .slider { background: var(--primary); }
-    .switch input:checked + .slider::before { transform: translateX(19px); }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
 
-    /* Buttons */
-    .btn {
-      border: none; border-radius: 13px; padding: 11px 15px; font-size: 13.5px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      text-decoration: none; touch-action: manipulation; user-select: none; transition: 0.15s;
-    }
-    .btn:active:not(:disabled) { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    /* ---------- বোতাম ---------- */
+    .btn { min-height: 44px; border: 1px solid transparent; border-radius: 12px; padding: 0 16px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; touch-action: manipulation; user-select: none; transition: background-color 0.15s, transform 0.1s; }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn-full { width: 100%; }
+    .btn-primary-red { background: var(--primary); color: #FFF; }
+    .btn-primary-red:active:not(:disabled) { background: var(--secondary); }
+    .btn-outline { background: #FFF; border-color: var(--border); color: var(--text); }
+    .btn-soft { background: var(--soft-accent); border-color: var(--soft-accent-border); color: var(--secondary); }
+    .btn-success { background: var(--success); color: #FFF; }
+    .btn-small { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
+    .btn-icon { min-height: 34px; padding: 0 10px; border-radius: 9px; font-size: 12.5px; font-weight: 600; background: #FFF; border: 1px solid var(--border); }
 
-    .btn-primary-red {
-      background: linear-gradient(135deg, #EF4444 0%, var(--primary) 55%, var(--secondary) 100%);
-      color: #FFFFFF; box-shadow: var(--shadow-red);
-    }
-    .btn-soft {
-      background: var(--soft-accent); border: 1px solid var(--soft-accent-border);
-      color: var(--secondary); padding: 8px 13px; font-size: 12.5px; border-radius: 999px;
-    }
-    .btn-outline {
-      background: #FFFFFF; border: 1px solid var(--border); color: var(--text);
-      padding: 8px 13px; font-size: 12.5px; border-radius: 11px;
-    }
-    .btn-success {
-      background: linear-gradient(135deg, #22C55E 0%, var(--success) 100%);
-      color: #FFFFFF; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
-    }
-    .btn-icon {
-      padding: 6px 9px; border-radius: 9px; font-size: 12px;
-      background: #FFFFFF; border: 1px solid var(--border); color: var(--text); cursor: pointer;
-    }
-    .btn-icon.del:hover { background: #FEF2F2; border-color: #FCA5A5; color: var(--primary); }
+    /* ---------- জেনারেট প্যানেল ---------- */
+    .gen-panel { position: sticky; top: 8px; z-index: 20; box-shadow: 0 10px 28px -18px rgba(60, 10, 20, 0.45); }
+    .gen-top { display: flex; align-items: baseline; gap: 8px; }
+    .gen-top #progressLabelGen { font-size: 16px; font-weight: 700; }
+    .gen-top #progressPercentGen { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .progress-icon-slot { display: inline-flex; align-self: center; }
+    .progress-icon-slot:empty { display: none; }
+    .progress-icon-slot svg { width: 20px; height: 20px; }
+    .spinner-svg { color: var(--primary); animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .progress-track { height: 7px; background: #F0E8E9; border-radius: 99px; overflow: hidden; margin: 10px 0 12px; }
+    .progress-fill { width: 0; height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.25s; }
+    .done-state .progress-fill { background: var(--success); }
+    .gen-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .gen-buttons .btn { padding: 0 8px; min-height: 48px; }
+    .gen-buttons #stopBtn { grid-column: 1 / -1; }
+    .gen-panel.busy #generateRestBtn, .gen-panel.busy #generateAllBtn { display: none; }
 
-    /* Status Boxes */
-    .status-box {
-      display: none; align-items: center; justify-content: space-between; gap: 9px; flex-wrap: wrap;
-      padding: 10px 13px; border-radius: 12px; font-size: 12.5px; line-height: 1.45; font-weight: 500; margin-top: 10px;
-    }
-    .status-box.info { display: flex; background: var(--soft-accent); border: 1px solid var(--soft-accent-border); color: var(--secondary); }
-    .status-box.success { display: flex; background: var(--success-bg); border: 1px solid var(--success-border); color: #166534; }
-    .status-box.error { display: flex; background: #FEF2F2; border: 1px solid #FCA5A5; color: var(--secondary); font-weight: 600; }
+    .status-box { display: none; align-items: center; justify-content: space-between; gap: 9px; flex-wrap: wrap; padding: 9px 12px; border-radius: 11px; font-size: 13px; line-height: 1.5; margin-top: 10px; }
+    .status-box.info { display: flex; background: #F6F2F3; color: var(--text); }
+    .status-box.success { display: flex; background: var(--success-bg); color: #166534; }
+    .status-box.warn { display: flex; background: var(--warn-bg); color: #7C4304; }
+    .status-box.error { display: flex; background: var(--soft-accent); color: var(--secondary); }
 
-    /* Mini Badges */
-    .mini-badge {
-      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
-      font-size: 11px; font-weight: 700; background: #F3F4F6; color: var(--text-secondary); border: 1px solid var(--border);
-    }
-    .mini-badge.ok { background: var(--success-bg); color: var(--success); border-color: var(--success-border); }
-    .mini-badge.err { background: #FEF2F2; color: var(--primary); border-color: #FCA5A5; }
-    .mini-badge.run { background: var(--soft-accent); color: var(--primary); border-color: var(--soft-accent-border); }
+    /* ---------- ব্যাচ তালিকা ---------- */
+    #genStatus { margin: 0 0 12px; }
+    .list-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .seg { flex: 1; min-height: 38px; border: 0; border-radius: 10px; background: transparent; font-size: 13.5px; font-weight: 600; color: var(--text-secondary); }
+    .seg.active { background: #F4EEEF; color: var(--text); }
+    .batch-item { padding: 13px 0; border-top: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 98px; }
+    #batchesList .batch-item:first-child { border-top: 0; }
+    #batchesList[data-show="left"] .batch-item.has-audio, #batchesList[data-show="done"] .batch-item:not(.has-audio) { display: none; }
+    .bt-row { display: flex; align-items: center; gap: 11px; }
+    .bt-no { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: #F3EEEF; color: var(--text-secondary); flex-shrink: 0; position: relative; }
+    .has-audio .bt-no { background: var(--success-bg); color: var(--success); }
+    .error .bt-no { background: #FBE4E8; color: var(--primary); }
+    .running .bt-no::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2.5px solid var(--soft-accent-border); border-top-color: var(--primary); animation: spin 0.9s linear infinite; }
+    .bt-main { flex: 1; min-width: 0; }
+    .bt-title { font-size: 14.5px; font-weight: 600; }
+    .bt-sub { font-size: 12.5px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bt-state { font-weight: 600; }
+    .has-audio .bt-state { color: var(--success); } .error .bt-state, .running .bt-state { color: var(--primary); }
+    .bt-err { margin: 7px 0 0 45px; font-size: 12.5px; color: var(--secondary); word-break: break-word; }
+    .audio-slot { height: 40px; margin: 7px 0 0 45px; }
+    .mini-player { display: flex; align-items: center; gap: 10px; height: 40px; }
+    .mini-player button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--text); color: #FFF; display: grid; place-items: center; flex-shrink: 0; }
+    .mini-player.on button { background: var(--primary); }
+    .mini-player .time { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; min-width: 76px; text-align: right; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 24px; background: transparent; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 9px; background: linear-gradient(to right, var(--primary) var(--at, 0%), #E6DDDF var(--at, 0%)); }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--primary); margin-top: -5px; }
+    input[type="range"]::-moz-range-track { height: 4px; border-radius: 9px; background: #E6DDDF; }
+    input[type="range"]::-moz-range-progress { height: 4px; border-radius: 9px; background: var(--primary); }
 
-    /* Format Guide Box */
-    .format-guide {
-      margin-top: 10px; background: #F9FAFB; border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; font-size: 12px;
-    }
-    .code-preview {
-      background: #111827; color: #F9FAFB; padding: 10px 12px; border-radius: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
-      line-height: 1.45; overflow-x: auto; white-space: pre; margin-top: 8px;
-    }
-
-    /* Batch Cards */
-    .batch-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-    .batch-item {
-      background: #FAFAFA; border: 1px solid var(--border); border-radius: 16px; padding: 13px 14px;
-    }
-    .batch-item.done { background: #FFFFFF; border-color: var(--success-border); }
-    .batch-item.error { background: #FFF5F5; border-color: #FCA5A5; }
-    .batch-item.running { background: #FFFBFB; border-color: #F87171; }
-    .batch-item { content-visibility: auto; contain-intrinsic-size: auto 104px; }   /* পর্দার বাইরের কার্ড আঁকা হয় না */
-    .batch-item audio { width: 100%; height: 34px; }
-    .batch-item .audio-slot { height: 34px; margin-top: 8px; }
-
-    /* ================= MODAL ================= */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 100;
-      background: rgba(17, 24, 39, 0.55); backdrop-filter: blur(5px);
-      display: none; align-items: center; justify-content: center; padding: 14px;
-    }
-    .modal-backdrop.open { display: flex; animation: fadeIn 0.18s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-    .modal-box {
-      width: 100%; max-width: 650px; max-height: 90vh; overflow-y: auto;
-      background: #FFFFFF; border-radius: 22px; padding: 20px;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.25); border: 1px solid var(--soft-accent-border);
-    }
-    .modal-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
-    }
-    .modal-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .tab-btn {
-      flex: 1; padding: 9px 12px; border-radius: 12px; font-size: 13px; font-weight: 700;
-      background: #F3F4F6; color: var(--text-secondary); border: 1px solid transparent; cursor: pointer;
-    }
-    .tab-btn.active { background: var(--soft-accent); color: var(--secondary); border-color: var(--soft-accent-border); }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-
-    .key-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; background: #F9FAFB; border: 1px solid var(--border);
-      border-radius: 14px; margin-bottom: 8px; flex-wrap: wrap;
-    }
-    .key-card.dead { background: #FFF5F5; border-color: #FCA5A5; }
-    .key-mono { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; font-weight: 600; word-break: break-all; }
-
-    /* ================= STEP 2: AUDIO PREVIEW ================= */
-    .preview-card { display: none; }
-    .preview-card.active { display: block; animation: cardFadeIn 0.25s ease-out; }
-    @keyframes cardFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-
-    .stats-inline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .stat-chip {
-      display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px;
-      background: #FAFAFA; border: 1px solid var(--border); border-radius: 12px;
-    }
-    .stat-chip-text span { display: block; font-size: 10px; color: var(--text-secondary); }
-    .stat-chip-text strong { display: block; font-size: 12.5px; font-weight: 700; }
-
-    .player-shell {
-      background: linear-gradient(180deg, #FFF5F6 0%, var(--soft-accent) 100%);
-      border: 1px solid var(--soft-accent-border); border-radius: 18px; padding: 16px;
-    }
-    .player-main-row { display: flex; align-items: center; gap: 16px; }
-    .play-circle-btn {
-      width: 60px; height: 60px; border-radius: 50%; border: 4px solid #FFFFFF;
-      background: linear-gradient(145deg, #EF4444, var(--secondary)); color: #FFFFFF;
-      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
-      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.28);
-    }
+    /* ---------- পুরো গল্প শোনা ---------- */
+    #finishCard { scroll-margin-top: 12px; }
+    #jumpToPreviewBtn { margin-left: auto; }
+    .preview-card { display: none; } .preview-card.active { display: block; }
+    .player-shell { background: #FAF7F7; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .player-main-row { display: flex; align-items: center; gap: 13px; }
+    .play-circle-btn { width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--primary); color: #FFF; display: grid; place-items: center; flex-shrink: 0; }
     .player-track-area { flex: 1; min-width: 0; }
-    .player-meta-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-    .playing-label { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; }
-    .player-hint { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+    .player-meta-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .time-readout { font-variant-numeric: tabular-nums; color: var(--text-secondary); white-space: nowrap; }
+    canvas#waveformCanvas { width: 100%; height: 58px; display: block; cursor: pointer; }
+    .player-controls-row { display: flex; gap: 8px; margin-top: 11px; } .player-controls-row .btn { flex: 1; padding: 0 6px; }
+    .progress-wrap { display: none; margin-top: 12px; } .progress-wrap.active { display: block; }
+    .progress-info { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; } .progress-info #exportProgressPercent { margin-left: auto; }
 
-    .eq-bars { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 14px; }
-    .eq-bars span { width: 3px; height: 5px; background: var(--primary); border-radius: 2px; }
-    .player-shell.is-playing .eq-bars span:nth-child(1) { animation: eqDance 0.55s ease-in-out infinite alternate; }
-    .player-shell.is-playing .eq-bars span:nth-child(2) { animation: eqDance 0.42s ease-in-out 0.12s infinite alternate; }
-    .player-shell.is-playing .eq-bars span:nth-child(3) { animation: eqDance 0.58s ease-in-out 0.25s infinite alternate; }
-    .player-shell.is-playing .eq-bars span:nth-child(4) { animation: eqDance 0.46s ease-in-out 0.08s infinite alternate; }
-    @keyframes eqDance { 0% { height: 4px; } 100% { height: 14px; } }
+    .mini-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #F4EEEF; color: var(--text-secondary); }
+    .mini-badge.ok { background: var(--success-bg); color: var(--success); } .mini-badge.err { background: var(--soft-accent); color: var(--primary); }
+    .format-guide { background: #FAF7F7; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 12.5px; }
+    .code-preview { background: #1C1517; color: #F6F0F1; padding: 11px 12px; border-radius: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; line-height: 1.5; overflow-x: auto; white-space: pre; margin-top: 10px; }
+    details.log { margin-top: 10px; font-size: 13px; } details.log summary { cursor: pointer; color: var(--text-secondary); font-weight: 600; padding: 5px 0; }
+    #failLogList { max-height: 220px; overflow-y: auto; font-size: 12.5px; line-height: 1.6; word-break: break-word; margin: 6px 0 8px; }
 
-    .time-readout { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    canvas#waveformCanvas {
-      width: 100%; height: 68px; background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(254, 205, 211, 0.9); border-radius: 12px; display: block; cursor: pointer;
-    }
+    /* ---------- সেটিংস ---------- */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(28, 12, 16, 0.5); display: none; align-items: flex-end; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; background: #FFF; border-radius: 20px 20px 0 0; padding: 18px 16px 26px; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; font-size: 17px; }
+    .modal-tabs { display: flex; gap: 4px; padding: 4px; background: #F4EEEF; border-radius: 12px; margin-bottom: 16px; }
+    .tab-btn { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: transparent; font-size: 13.5px; font-weight: 600; color: var(--text-secondary); }
+    .tab-btn.active { background: #FFF; color: var(--text); box-shadow: 0 1px 3px rgba(40, 10, 16, 0.12); }
+    .tab-pane { display: none; } .tab-pane.active { display: block; }
+    .box { border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-top: 14px; }
+    .key-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+    .key-mono { font-family: ui-monospace, Menlo, monospace; font-size: 12px; word-break: break-all; color: var(--text-secondary); }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 28px); z-index: 200; background: #1C1517; color: #FFF; padding: 11px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 500; display: none; }
 
-    .player-controls-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-    .skip-group { display: flex; align-items: center; gap: 8px; }
-    .mini-pill-btn {
-      background: #FFFFFF; border: 1px solid var(--border); color: var(--text);
-      font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 999px; cursor: pointer;
-    }
-    .jump-end-btn {
-      background: #FFE4E6; border: 1px solid #FECDD3; color: var(--secondary);
-      font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 999px; cursor: pointer;
-    }
-
-    /* ================= STEP 3: MP3 EXPORT ================= */
-    .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; }
-    .format-indicator-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 13px; background: #FAFAFA; border: 1px solid var(--border);
-      border-radius: 12px; min-height: 44px;
-    }
-    .format-pill {
-      background: var(--soft-accent); border: 1px solid var(--soft-accent-border);
-      color: var(--secondary); font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
-    }
-
-    /* Progress Bar */
-    .progress-wrap {
-      display: none; margin-top: 12px; background: var(--soft-accent);
-      border: 1px solid var(--soft-accent-border); border-radius: 14px; padding: 12px 14px;
-    }
-    .progress-wrap.active { display: block; }
-    .progress-wrap.done-state { background: var(--success-bg); border-color: var(--success-border); }
-    .progress-row { display: flex; align-items: center; gap: 12px; }
-    .progress-icon-slot { width: 24px; height: 24px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-    .spinner-svg { width: 22px; height: 22px; color: var(--primary); animation: spinSmooth 0.9s linear infinite; }
-    @keyframes spinSmooth { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .progress-bar-col { flex: 1; min-width: 0; }
-    .progress-track { width: 100%; height: 8px; background: #FFE4E6; border-radius: 999px; overflow: hidden; }
-    .progress-wrap.done-state .progress-track { background: #DCFCE7; }
-    .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #EF4444, var(--secondary)); border-radius: 999px; transition: width 0.16s linear; }
-    .progress-wrap.done-state .progress-fill { background: linear-gradient(90deg, #22C55E, var(--success)); }
-    .progress-info { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-top: 5px; }
-
-    .toast {
-      position: fixed; bottom: 18px; right: 16px; z-index: 200;
-      background: #111827; color: #FFFFFF; padding: 11px 16px; border-radius: 12px;
-      font-size: 13px; font-weight: 600; border-left: 4px solid var(--primary);
-      box-shadow: 0 10px 26px rgba(0,0,0,0.25); display: none;
-    }
-
-    @media (max-width: 640px) {
-      body { padding: 12px 10px 32px; }
-      .studio-header { flex-direction: column; text-align: center; padding: 16px 14px; gap: 10px; }
-      .mic-visual-box { width: 96px; height: 82px; }
-      .header-title { font-size: 21px; }
-      .grid-2, .grid-3, .export-grid { grid-template-columns: 1fr; }
-      .player-main-row { flex-direction: column; align-items: stretch; }
-      .play-circle-btn { align-self: center; }
-      input, select, textarea { font-size: 16px; }
-    }
+    @media (min-width: 700px) { .modal-backdrop { align-items: center; padding: 20px; } .modal-box { border-radius: 20px; padding: 22px; } }
+    @media (max-width: 640px) { input[type="text"], input[type="password"], input[type="number"], select, textarea { font-size: 16px; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
-  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-  <div class="backbar"><a href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ড্যাশবোর্ড</a></div>
-  <svg class="bg-wave-top" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="#DC2626" fill-opacity="0.06" d="M0,0 L1440,0 L1440,120 C1220,195 960,40 620,115 C320,180 140,95 0,145 Z"></path>
-    <path fill="#DC2626" fill-opacity="0.04" d="M0,0 L1440,0 L1440,85 C1150,155 820,25 480,95 C230,145 90,65 0,105 Z"></path>
-  </svg>
-  <svg class="bg-wave-bottom" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="#DC2626" fill-opacity="0.07" d="M0,110 L1440,110 L1440,35 C1140,95 820,10 470,65 C220,105 90,50 0,75 Z"></path>
-  </svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c0-3.6 2.6-5.6 6-5.6s6 2 6 5.6M16 5a3.2 3.2 0 0 1 0 6.2M17.5 14.8c2.200.7 3.500 2.500 3.500 5.200"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h1M7 8v8M11 5v14M15 9v6M19 7v10"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.500" y="5" width="4" height="14" rx="1"/><rect x="13.500" y="5" width="4" height="14" rx="1"/></symbol>
+  </defs></svg>
 
   <main class="studio-wrapper">
-    <!-- HEADER -->
-    <header class="studio-header">
-      <div class="mic-visual-box" aria-hidden="true">
-        <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="micGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#EF4444" stop-opacity="0.32"/>
-              <stop offset="70%" stop-color="#DC2626" stop-opacity="0.1"/>
-              <stop offset="100%" stop-color="#DC2626" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="micBodyGrad" x1="50" y1="14" x2="90" y2="74" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#4B5563"/>
-              <stop offset="45%" stop-color="#1F2937"/>
-              <stop offset="100%" stop-color="#111827"/>
-            </linearGradient>
-            <linearGradient id="micAccent" x1="48" y1="45" x2="92" y2="55" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#EF4444"/>
-              <stop offset="100%" stop-color="#B91C1C"/>
-            </linearGradient>
-          </defs>
-          <circle cx="70" cy="54" r="52" fill="url(#micGlow)"/>
-          <rect x="12" y="48" width="4" height="16" rx="2" fill="#FCA5A5"/>
-          <rect x="20" y="38" width="4" height="36" rx="2" fill="#EF4444"/>
-          <rect x="28" y="44" width="4" height="24" rx="2" fill="#DC2626"/>
-          <rect x="36" y="34" width="4" height="44" rx="2" fill="#B91C1C"/>
-          <rect x="100" y="34" width="4" height="44" rx="2" fill="#B91C1C"/>
-          <rect x="108" y="44" width="4" height="24" rx="2" fill="#DC2626"/>
-          <rect x="116" y="38" width="4" height="36" rx="2" fill="#EF4444"/>
-          <rect x="124" y="48" width="4" height="16" rx="2" fill="#FCA5A5"/>
-          <path d="M48 52C48 64.1503 57.8497 74 70 74C82.1503 74 92 64.1503 92 52" stroke="#374151" stroke-width="4" stroke-linecap="round"/>
-          <rect x="67.5" y="74" width="5" height="20" fill="#1F2937"/>
-          <rect x="50" y="94" width="40" height="6" rx="3" fill="#111827"/>
-          <rect x="54" y="16" width="32" height="50" rx="16" fill="url(#micBodyGrad)" stroke="#6B7280" stroke-width="1.5"/>
-          <line x1="60" y1="26" x2="80" y2="26" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.55"/>
-          <line x1="58" y1="32" x2="82" y2="32" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.55"/>
-          <line x1="58" y1="38" x2="82" y2="38" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.55"/>
-          <rect x="53" y="44" width="34" height="6" rx="3" fill="url(#micAccent)"/>
-        </svg>
-      </div>
-
-      <div class="header-content">
-        <div class="studio-badge">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-            <path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/>
-          </svg>
-          <span>Gemini Story Studio • Permanent R2 Vault</span>
-        </div>
-        <h1 class="header-title"><span class="ai-highlight">AI</span> Voice Story Studio</h1>
-        <p class="header-subtitle">স্ক্রিপ্ট আপলোড, মাল্টি-কী অটো-সুইচ, ক্লাউড সেভ ও গ্লিচ-ফ্রি MP3 এক্সপোর্ট</p>
-      </div>
-
-      <div class="header-actions">
-        <div class="flex" style="flex:1; min-width:190px;">
-          <select id="projectSelector" style="padding:8px 12px; font-size:13px; flex:1;">
-            <option value="">-- সেভ করা প্রজেক্ট (0টি) --</option>
-          </select>
-          <button type="button" id="deleteProjectBtn" class="btn-icon del" title="প্রজেক্ট ডিলিট করুন" style="display:none;">🗑️</button>
-        </div>
-        <div class="flex">
-          <button type="button" id="newProjectBtn" class="btn btn-outline">+ নতুন</button>
-          <button type="button" id="openR2QuickBtn" class="btn btn-outline">Cloud</button>
-          <button type="button" id="openSettingsBtn" class="btn btn-soft">
-            Keys (<span id="headerKeyCount">0</span>) &amp; <span id="headerR2Dot">🟢</span>
-          </button>
-        </div>
-      </div>
+    <header class="topbar">
+      <a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ড"><svg class="ic"><use href="#i-back"/></svg></a>
+      <h1>এআই ভয়েস স্টুডিও</h1>
+      <button type="button" id="openSettingsBtn" class="keys-btn"><span id="headerR2Dot"></span><span><span id="headerKeyCount">0</span>টি Key</span><svg class="ic"><use href="#i-gear"/></svg></button>
     </header>
 
-    <!-- STEP 1: SCRIPT UPLOAD, VOICE CASTING & SMART GENERATION -->
-    <section class="card">
-      <div class="card-top-bar">
-        <div class="step-pill">
-          <span class="step-num">1</span>
-          <span>ধাপ ১ • স্ক্রিপ্ট ও ভয়েস জেনারেশন</span>
-        </div>
-        <div class="flex">
-          <span id="voiceStatusPill" class="mini-badge">ভয়েস: <span id="voiceCount">12</span>টি</span>
-          <button type="button" id="refreshVoicesBtn" class="btn btn-outline" style="padding:5px 10px; font-size:12px;">↻ ২০০০+ ভয়েস রিফ্রেশ</button>
-        </div>
-      </div>
+    <div class="project-row">
+      <select id="projectSelector" aria-label="সেভ করা গল্প"><option value="">সেভ করা গল্প (০টি)</option></select>
+      <button type="button" id="deleteProjectBtn" class="square-btn del" title="এই গল্প ডিলিট" aria-label="এই গল্প ডিলিট" style="display:none;"><svg class="ic"><use href="#i-trash"/></svg></button>
+      <button type="button" id="newProjectBtn" class="btn btn-outline" style="padding:0 13px;"><svg class="ic"><use href="#i-plus"/></svg>নতুন</button>
+    </div>
 
-      <div class="grid-2" style="margin-bottom:12px;">
+    <!-- গল্প -->
+    <details class="card" id="storyBox" open>
+      <summary class="card-title"><svg class="ic"><use href="#i-file"/></svg>গল্পের ফাইল<span class="side" id="parseSummary"></span></summary>
+      <div class="inner">
         <label class="upload-zone" id="uploadZone">
           <input type="file" id="scriptFileInput" accept=".json,.txt,.md,application/json,text/plain" />
-          <div class="upload-icon-circle">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <line x1="16" y1="13" x2="8" y2="13"/>
-              <line x1="16" y1="17" x2="8" y2="17"/>
-            </svg>
-          </div>
-          <div class="choose-file-pill">Choose File (.JSON / .TXT)</div>
-          <div class="file-info" id="fileInfo">
-            সাপোর্টেড: <strong>.JSON</strong> (সেরা ও নির্ভুল) • <strong>.TXT</strong> • <strong>.MD</strong>
-          </div>
+          <svg class="ic"><use href="#i-upload"/></svg>
+          <span><strong>ফাইল বেছে নাও</strong><span class="file-info" id="fileInfo">.json সবচেয়ে ভালো, .txt বা .md-ও চলে</span></span>
         </label>
-
-        <div style="display:flex; flex-direction:column; gap:10px; justify-content:space-between;">
-          <div>
-            <label class="field-label" for="projectTitleInput">প্রজেক্টের নাম</label>
-            <input type="text" id="projectTitleInput" placeholder="যেমন: বুড়ি গাছ" />
-          </div>
-
-          <label class="toggle-card">
-            <div class="toggle-left">
-              <div class="toggle-icon">⚡</div>
-              <div class="toggle-text">
-                <strong>Auto-Fallback to Flash-Lite</strong>
-                <small>সব Key-তে Flash শেষ হলে অটো Lite চলবে</small>
-              </div>
-            </div>
-            <div class="switch"><input type="checkbox" id="autoLiteCheck" checked /><span class="slider"></span></div>
-          </label>
-
-          <label class="toggle-card">
-            <div class="toggle-left">
-              <div class="toggle-icon">🎚️</div>
-              <div class="toggle-text">
-                <strong>Normalize (-1 dB) &amp; Mono 44.1k</strong>
-                <small>গ্লিচ-মুক্ত সমান ভলিউম আউটপুট</small>
-              </div>
-            </div>
-            <div class="switch"><input type="checkbox" id="normalizeCheck" checked /><span class="slider"></span></div>
-          </label>
+        <div>
+          <label class="field-label" for="projectTitleInput">গল্পের নাম</label>
+          <input type="text" id="projectTitleInput" placeholder="যেমন: বুড়ি গাছ" />
         </div>
-      </div>
-
-      <textarea id="rawInput" rows="5" placeholder="এখানে সরাসরি .JSON অথবা ── ব্লক ০১ | ... ── ফরম্যাটের টেক্সট পেস্ট করুন..."></textarea>
-
-      <div class="flex" style="margin-top:10px; justify-content:space-between;">
+        <div>
+          <label class="field-label" for="rawInput">অথবা লেখাটা এখানে পেস্ট করো</label>
+          <textarea id="rawInput" rows="4" placeholder="JSON বা ── ব্লক ০১ | ... ── ফরম্যাটের লেখা"></textarea>
+        </div>
         <div class="flex">
-          <button type="button" id="parseBtn" class="btn btn-primary-red" style="padding:9px 16px;">স্ক্রিপ্ট পার্স ও সেভ</button>
-          <button type="button" id="exportJsonScriptBtn" class="btn btn-outline" style="display:none;">⬇ .JSON সেভ</button>
+          <button type="button" id="parseBtn" class="btn btn-primary-red">গল্পটা খোলো</button>
+          <button type="button" id="exportJsonScriptBtn" class="btn btn-outline" style="display:none;"><svg class="ic"><use href="#i-down"/></svg>JSON</button>
+          <button type="button" id="toggleFormatGuideBtn" class="btn btn-outline">ফরম্যাট দেখো</button>
         </div>
-        <button type="button" id="toggleFormatGuideBtn" class="btn btn-soft">ফাইলের ফরম্যাট দেখুন</button>
-      </div>
-
-      <!-- Format Guide -->
-      <div id="formatGuideBox" class="format-guide" style="display:none;">
-        <div class="flex" style="justify-content:space-between;">
-          <strong>ফাইলের ভেতর কী লেখা থাকবে? (.JSON হলো সবচেয়ে সেরা ফরম্যাট)</strong>
-          <div class="flex">
-            <button type="button" id="copySampleJsonBtn" class="btn btn-outline" style="padding:5px 10px; font-size:11.5px;">Sample JSON কপি</button>
-            <button type="button" id="dlSampleJsonBtn" class="btn btn-soft" style="padding:5px 10px; font-size:11.5px;">⬇ Sample .json</button>
+        <div id="formatGuideBox" class="format-guide" style="display:none;">
+          <div class="flex" style="justify-content:space-between;">
+            <strong>ফাইলের ভেতরে যা থাকবে</strong>
+            <div class="flex">
+              <button type="button" id="copySampleJsonBtn" class="btn-icon">কপি</button>
+              <button type="button" id="dlSampleJsonBtn" class="btn-icon">নমুনা ফাইল</button>
+            </div>
           </div>
-        </div>
-        <div class="code-preview" id="sampleJsonCode">{
+          <div class="code-preview" id="sampleJsonCode">{
   "title": "গল্পের নাম",
   "speakers": {
     "Speaker 1": "Charon",
@@ -589,314 +276,194 @@
     }
   ]
 }</div>
-        <div style="margin-top:8px; color:var(--text-secondary);">
-          • এছাড়া আপনার পুরনো <code>── ব্লক ০১ | Speaker 1 – Charon | Style: মূল ──</code> ফরম্যাটের <strong>.TXT</strong> ফাইলও আগের মতোই সরাসরি কাজ করবে।
+          <div class="muted" style="margin-top:9px;">পুরনো <code>── ব্লক ০১ | Speaker 1 – Charon | Style: মূল ──</code> ফরম্যাটের .txt ফাইলও চলে।</div>
         </div>
       </div>
+    </details>
 
-      <!-- Casting & Batch Controls -->
-      <div id="castingBlock" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
-        <div class="flex" style="justify-content:space-between; margin-bottom:10px; flex-wrap:wrap;">
-          <div class="field-label" style="margin:0;">ক্যারেক্টার ভয়েস কাস্টিং</div>
-          <div class="flex">
-            <input type="text" id="voiceSearchInput" placeholder="🔍 ভয়েস খুঁজুন (যেমন: bn, female)" style="width:210px; padding:6px 10px; font-size:12px;" />
-            <span id="parseSummary" class="mini-badge ok"></span>
-          </div>
-        </div>
-
-        <div id="speakerMapContainer" class="grid-3" style="margin-bottom:12px;"></div>
-
-        <div class="grid-3" style="margin-bottom:12px;">
-          <div>
-            <label class="field-label" for="maxBatchChars">ব্যাচ সাইজ (Max Chars)</label>
-            <input type="number" id="maxBatchChars" value="2500" min="600" max="5500" step="200" />
-          </div>
-          <div>
-            <label class="field-label" for="gapMs">ব্লকের মাঝে গ্যাপ (ms)</label>
-            <input type="number" id="gapMs" value="350" min="0" step="50" />
-          </div>
-          <div style="display:flex; align-items:flex-end;">
-            <button type="button" id="generateAllBtn" class="btn btn-primary-red btn-full">
-              ▶ সব / বাকিগুলো জেনারেট
-            </button>
-          </div>
-        </div>
-
-        <div style="margin-bottom:12px;">
-          <div class="grid-2" style="gap:8px;">
-            <div>
-              <label class="field-label" for="perKeyLimit">🔑 এক Key-তে দিনে কয়টা</label>
-              <input type="number" id="perKeyLimit" value="8" min="1" max="100" step="1" />
-            </div>
-            <div>
-              <label class="field-label" for="parallelSelect">⚡ একসাথে কয়টা Key চলবে</label>
-              <select id="parallelSelect">
-                <option value="1">১টা (সবচেয়ে ধীর)</option>
-                <option value="2">২টা</option>
-                <option value="4" selected>৪টা (ভালো)</option>
-                <option value="8">৮টা</option>
-                <option value="0">সব একসাথে (ফেইল বেশি হয়)</option>
-              </select>
+    <div id="castingBlock" style="display:none;">
+      <div class="studio-wrapper">
+        <details class="card">
+          <summary class="card-title"><svg class="ic"><use href="#i-people"/></svg>চরিত্রের গলা<span class="side" id="castSummary"></span></summary>
+          <div class="inner">
+            <input type="text" id="voiceSearchInput" placeholder="গলা খোঁজো (যেমন: bn, female)" />
+            <div id="speakerMapContainer" class="grid-3"></div>
+            <div class="flex" style="justify-content:space-between;">
+              <span id="voiceStatusPill" class="mini-badge"><span id="voiceCount">12</span>টি গলা আছে</span>
+              <button type="button" id="refreshVoicesBtn" class="btn btn-outline btn-small">গলার তালিকা রিফ্রেশ</button>
             </div>
           </div>
-          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:5px; line-height:1.45;">
-            একটা Key-র ভাগ শেষ হলে তবে পরের Key খোলে, বাকি Key-গুলো অক্ষত থাকে। গুগল ব্যস্ত হলে নিজে থেকে কমে গিয়ে অপেক্ষা করে। কোনটা আগে শেষ হলো তাতে কিছু আসে যায় না, মার্জ ও MP3 সবসময় ১, ২, ৩... ক্রমে হয়।
-          </div>
-        </div>
-
-        <div class="flex" style="justify-content:space-between;">
-          <div class="flex">
-            <button type="button" id="stopBtn"class="btn btn-soft" style="display:none;">⏹ থামান</button>
-            <button type="button" id="retryFailedBtn" class="btn btn-outline">↻ ফেইল হওয়াগুলো আবার</button>
-            <button type="button" id="toggleBlocksEditorBtn" class="btn btn-outline">ব্লক এডিট</button>
-          </div>
-          <button type="button" id="mergeNowBtn" class="btn btn-soft">মার্জ ও প্রিভিউ</button>
-        </div>
-
-        <div id="blocksEditorDrawer" style="display:none; margin-top:12px;"></div>
-
-        <div class="progress-wrap" id="progressWrapGen">
-          <div class="progress-row">
-            <div class="progress-icon-slot" id="progressIconGen"></div>
-            <div class="progress-bar-col">
-              <div class="progress-track"><div class="progress-fill" id="progressFillGen"></div></div>
-              <div class="progress-info">
-                <span id="progressLabelGen">প্রস্তুত...</span>
-                <span id="progressPercentGen">0%</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="status-box info" id="genStatus">
-          <span id="genStatusText">স্ক্রিপ্ট প্রস্তুত — জেনারেট করতে উপরের লাল বাটনে ক্লিক করুন।</span>
-          <button type="button" id="jumpToPreviewBtn" class="btn btn-soft" style="display:none; padding:5px 11px; font-size:11.5px;">প্রিভিউ ও MP3-তে যান ↓</button>
-        </div>
-
-        <details id="failLogBox" style="display:none; margin-top:10px; border:1px solid var(--border); border-radius:12px; padding:9px 12px; font-size:12.5px;">
-          <summary style="cursor:pointer; font-weight:600;">📋 কোন ব্যাচ কেন আটকেছে (<span id="failLogCount">0</span>)</summary>
-          <div id="failLogList" style="margin-top:8px; line-height:1.55; word-break:break-word;"></div>
-          <button type="button" id="clearFailLogBtn" class="btn btn-outline" style="padding:5px 11px; font-size:12px; margin-top:8px;">তালিকা মুছুন</button>
         </details>
 
-        <div class="batch-list" id="batchesList"></div>
-      </div>
-    </section>
-
-    <!-- STEP 2: AUDIO PREVIEW -->
-    <section class="card preview-card" id="previewSection">
-      <div class="card-top-bar">
-        <div class="step-pill">
-          <span class="step-num">2</span>
-          <span>ধাপ ২ • সম্পূর্ণ অডিও প্রিভিউ</span>
-        </div>
-
-        <div class="stats-inline">
-          <div class="stat-chip">
-            <span>⏱️</span>
-            <div class="stat-chip-text"><span>মোট সময়</span><strong id="statDuration">00:00</strong></div>
-          </div>
-          <div class="stat-chip">
-            <span>🎚️</span>
-            <div class="stat-chip-text"><span>ফরম্যাট</span><strong id="statRate">44.1 kHz</strong></div>
-          </div>
-          <div class="stat-chip">
-            <span>🛡️</span>
-            <div class="stat-chip-text"><span>অবস্থা</span><strong id="statRepair" style="color:var(--success);">Clean</strong></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="player-shell" id="playerShell">
-        <audio id="audioPreview" preload="metadata" style="display:none;"></audio>
-        <div class="player-main-row">
-          <button class="play-circle-btn" id="playPauseBtn" type="button" aria-label="Play or Pause">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
-          </button>
-          <div class="player-track-area">
-            <div class="player-meta-row">
-              <div>
-                <div class="playing-label" id="playerStateText">
-                  <div class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-                  <span class="state-label">প্রিভিউ রেডি</span>
-                </div>
-                <div class="player-hint">ওয়েভফর্মে ট্যাপ করে যেকোনো জায়গায় যান</div>
-              </div>
-              <div class="time-readout" id="timeReadout">00:00 / 00:00</div>
+        <details class="card">
+          <summary class="card-title"><svg class="ic"><use href="#i-gear"/></svg>বাড়তি সেটিং<span class="side">না ছুঁলেও চলবে</span></summary>
+          <div class="inner">
+            <div class="grid-2">
+              <div><label class="field-label" for="maxBatchChars">এক ব্যাচে কত অক্ষর</label><input type="number" id="maxBatchChars" value="2500" min="600" max="5500" step="200" /></div>
+              <div><label class="field-label" for="gapMs">ব্যাচের মাঝে ফাঁক (ms)</label><input type="number" id="gapMs" value="350" min="0" step="50" /></div>
+              <div><label class="field-label" for="perKeyLimit">এক Key-তে দিনে কয়টা</label><input type="number" id="perKeyLimit" value="8" min="1" max="100" step="1" /></div>
+              <div><label class="field-label" for="parallelSelect">একসাথে কয়টা চলবে</label>
+                <select id="parallelSelect">
+                  <option value="1">১টা (ধীর)</option>
+                  <option value="2">২টা</option>
+                  <option value="4" selected>৪টা (ভালো)</option>
+                  <option value="8">৮টা</option>
+                  <option value="0">সব একসাথে</option>
+                </select></div>
             </div>
-            <canvas id="waveformCanvas"></canvas>
+            <div>
+              <label class="toggle-card">
+                <span class="toggle-text"><strong>Flash শেষ হলে Lite দিয়ে চালাও</strong><small>গলা একটু আলাদা শোনাতে পারে</small></span>
+                <span class="switch"><input type="checkbox" id="autoLiteCheck" /><span class="slider"></span></span>
+              </label>
+              <label class="toggle-card">
+                <span class="toggle-text"><strong>আওয়াজ সমান রাখো</strong><small>পুরো গল্পে একই ভলিউম</small></span>
+                <span class="switch"><input type="checkbox" id="normalizeCheck" checked /><span class="slider"></span></span>
+              </label>
+            </div>
+            <button type="button" id="toggleBlocksEditorBtn" class="btn btn-outline">ব্লকের লেখা বদলাও</button>
+            <div id="blocksEditorDrawer" style="display:none;"></div>
+          </div>
+        </details>
+
+        <!-- জেনারেট -->
+        <section class="card gen-panel" id="genPanel">
+          <div id="progressWrapGen">
+            <div class="gen-top">
+              <span class="progress-icon-slot" id="progressIconGen"></span>
+              <span id="progressLabelGen">প্রস্তুত</span>
+              <span id="progressPercentGen">0%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progressFillGen"></div></div>
+          </div>
+          <div class="gen-buttons">
+            <button type="button" id="generateRestBtn" class="btn btn-primary-red">বাকিগুলো জেনারেট</button>
+            <button type="button" id="generateAllBtn" class="btn btn-outline">সবগুলো জেনারেট</button>
+            <button type="button" id="stopBtn" class="btn btn-soft" style="display:none;"><svg class="ic solid"><use href="#i-stop"/></svg>থামাও</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="status-box info" id="genStatus">
+            <span id="genStatusText">গল্প তৈরি আছে। জেনারেট চাপো।</span>
+            <button type="button" id="jumpToPreviewBtn" class="btn btn-outline btn-small" style="display:none;">শোনো ও নামাও</button>
+          </div>
+          <div class="list-head" id="batchFilter">
+            <button type="button" class="seg active" data-show="all">সব <span id="cntAll"></span></button>
+            <button type="button" class="seg" data-show="left">বাকি <span id="cntLeft"></span></button>
+            <button type="button" class="seg" data-show="done">হয়েছে <span id="cntDone"></span></button>
+          </div>
+          <div id="batchesList" data-show="all"></div>
+          <div id="batchesEmpty" class="muted" style="display:none; padding:18px 0; text-align:center;"></div>
+          <details id="failLogBox" class="log" style="display:none;">
+            <summary>কোন ব্যাচ কেন আটকেছে (<span id="failLogCount">0</span>)</summary>
+            <div id="failLogList"></div>
+            <button type="button" id="clearFailLogBtn" class="btn btn-outline btn-small">তালিকা মুছো</button>
+          </details>
+        </section>
+      </div>
+    </div>
+
+    <!-- শোনা ও নামানো -->
+    <section class="card" id="finishCard">
+      <div class="card-title" style="margin-bottom:14px;"><svg class="ic"><use href="#i-wave"/></svg>পুরো গল্প শোনো ও নামাও<button type="button" id="mergeNowBtn" class="btn btn-outline btn-small side">আবার জোড়া দাও</button></div>
+      <div class="preview-card" id="previewSection" style="margin-bottom:14px;">
+        <div class="player-shell" id="playerShell">
+          <audio id="audioPreview" preload="metadata" style="display:none;"></audio>
+          <div class="player-main-row">
+            <button class="play-circle-btn" id="playPauseBtn" type="button" aria-label="চালাও বা থামাও"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg></button>
+            <div class="player-track-area">
+              <div class="player-meta-row"><span id="playerStateText"><span class="state-label">শোনার জন্য তৈরি</span></span><span class="time-readout" id="timeReadout">00:00 / 00:00</span></div>
+              <canvas id="waveformCanvas"></canvas>
+            </div>
+          </div>
+          <div class="player-controls-row">
+            <button class="btn btn-outline btn-small" id="back10Btn" type="button">১০ সে. পেছনে</button>
+            <button class="btn btn-outline btn-small" id="fwd10Btn" type="button">১০ সে. সামনে</button>
+            <button class="btn btn-outline btn-small" id="jumpEndBtn" type="button">শেষ ৩০ সে.</button>
           </div>
         </div>
-        <div class="player-controls-row">
-          <div class="skip-group">
-            <button class="mini-pill-btn" id="back10Btn" type="button">↺ -10s</button>
-            <button class="mini-pill-btn" id="fwd10Btn" type="button">+10s ↻</button>
-          </div>
-          <button class="jump-end-btn" id="jumpEndBtn" type="button">⏩ শেষের ৩০ সেকেন্ড</button>
-        </div>
+        <div class="muted" style="margin-top:8px;">সময় <strong id="statDuration">00:00</strong> · <span id="statRate">44.1 kHz</span> · <span id="statRepair"></span></div>
       </div>
-    </section>
-
-    <!-- STEP 3: MP3 EXPORT -->
-    <section class="card">
-      <div class="card-top-bar">
-        <div class="step-pill">
-          <span class="step-num">3</span>
-          <span>ধাপ ৩ • কমপ্লিট MP3 এক্সপোর্ট</span>
-        </div>
-        <button type="button" id="syncR2QuickBtn" class="btn btn-soft">R2 ব্যাকআপ</button>
+      <div class="grid-2">
+        <div><label class="field-label" for="voiceNameInput">ফাইলের নাম</label><input type="text" id="voiceNameInput" placeholder="যেমন: story_part_1" /></div>
+        <div><label class="field-label" for="bitrateSelect">MP3 মান</label>
+          <select id="bitrateSelect"><option value="128">128 kbps (ছোট)</option><option value="192" selected>192 kbps (ভালো)</option><option value="320">320 kbps (সেরা)</option></select></div>
       </div>
-
-      <div class="export-grid">
-        <div>
-          <label class="field-label" for="voiceNameInput">Voice Name (ভয়েস নেম)</label>
-          <input type="text" id="voiceNameInput" placeholder="যেমন: story_part_1" />
-        </div>
-        <div>
-          <label class="field-label" for="bitrateSelect">অডিও কোয়ালিটি (Bitrate)</label>
-          <select id="bitrateSelect">
-            <option value="128">128 kbps (Standard Voice - কম সাইজ)</option>
-            <option value="192" selected>192 kbps (Recommended - সেরা)</option>
-            <option value="320">320 kbps (Studio Max Quality)</option>
-          </select>
-        </div>
-        <div class="format-indicator-box">
-          <div style="font-size:12.5px; font-weight:700;">Voice Format</div>
-          <span class="format-pill">MP3 • 44.1 kHz</span>
-        </div>
-        <button class="btn btn-primary-red btn-full" id="exportBtn" type="button" disabled>⬇ Export Complete MP3</button>
-      </div>
-
+      <button class="btn btn-primary-red btn-full" id="exportBtn" type="button" style="margin-top:14px; min-height:50px;" disabled><svg class="ic"><use href="#i-down"/></svg>MP3 নামাও</button>
       <div class="progress-wrap" id="exportProgressWrap">
-        <div class="progress-row">
-          <div class="progress-icon-slot" id="progressIconExport"></div>
-          <div class="progress-bar-col">
-            <div class="progress-track"><div class="progress-fill" id="exportProgressFill"></div></div>
-            <div class="progress-info">
-              <span id="exportProgressLabel">MP3 এনকোডিং চলছে...</span>
-              <span id="exportProgressPercent">0%</span>
-            </div>
-          </div>
-        </div>
+        <div class="progress-info"><span class="progress-icon-slot" id="progressIconExport"></span><span id="exportProgressLabel"></span><span id="exportProgressPercent">0%</span></div>
+        <div class="progress-track" style="margin-bottom:0;"><div class="progress-fill" id="exportProgressFill"></div></div>
       </div>
-
       <div class="status-box" id="exportStatus"></div>
+      <button type="button" id="syncR2QuickBtn" class="btn btn-outline btn-full" style="margin-top:10px;">ক্লাউডে ব্যাকআপ রাখো</button>
     </section>
   </main>
 
-  <!-- ================= SETTINGS MODAL ================= -->
+  <!-- সেটিংস -->
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal-box">
-      <div class="modal-header">
-        <div>
-          <strong style="font-size:16px;">Studio Configuration</strong>
-          <div style="font-size:12px; color:var(--text-secondary);">API Keys ম্যানেজ ও Permanent R2 Vault</div>
-        </div>
-        <button type="button" id="closeSettingsBtn" class="btn-icon" style="font-size:15px; padding:6px 11px;">✕</button>
-      </div>
-
+      <div class="modal-header"><strong>সেটিংস</strong><button type="button" id="closeSettingsBtn" class="btn-icon">বন্ধ করো</button></div>
       <div class="modal-tabs">
-        <button type="button" class="tab-btn active" data-tab="keysTab">API Keys &amp; Model</button>
-        <button type="button" class="tab-btn" data-tab="r2Tab">R2 Cloud Vault</button>
+        <button type="button" class="tab-btn active" data-tab="keysTab">API Key ও মডেল</button>
+        <button type="button" class="tab-btn" data-tab="r2Tab">ক্লাউড (R2)</button>
       </div>
 
-      <!-- Tab 1: Keys -->
       <div id="keysTab" class="tab-pane active">
-        <div style="margin-bottom:14px;">
-          <label class="field-label" for="modelSelect">প্রাইমারি TTS মডেল</label>
-          <select id="modelSelect">
-            <option value="gemini-3.8-flash-tts">gemini-3.8-flash-tts (Best Acting &amp; Emotions)</option>
-            <option value="gemini-3.8-flash-lite-tts">gemini-3.8-flash-lite-tts (Fast / আলাদা কোটা)</option>
-          </select>
-        </div>
-
-        <div style="background:#FFFBFB; border:1px solid var(--soft-accent-border); border-radius:16px; padding:12px; margin-bottom:14px;">
-          <div class="field-label">➕ নতুন Gemini API Key যোগ করুন (অটো R2-তেও সেভ হবে)</div>
-          <div class="grid-2" style="gap:8px; margin-bottom:8px;">
-            <input type="text" id="newKeyLabel" placeholder="অ্যাকাউন্টের নাম (যেমন: Gmail 1)" />
-            <input type="text" id="newKeyValue" placeholder="API Key দিন (AQ.... বা AIza...)" />
+        <label class="field-label" for="modelSelect">ভয়েস মডেল</label>
+        <select id="modelSelect">
+          <option value="gemini-3.8-flash-tts">Flash (সেরা অভিনয়)</option>
+          <option value="gemini-3.8-flash-lite-tts">Flash-Lite (দ্রুত, আলাদা কোটা)</option>
+        </select>
+        <div class="box">
+          <div class="field-label">নতুন Key যোগ করো</div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <input type="text" id="newKeyLabel" placeholder="নাম (যেমন: Gmail 1)" />
+            <input type="text" id="newKeyValue" placeholder="Key পেস্ট করো" autocomplete="off" />
           </div>
-          <div class="flex" style="justify-content:space-between;">
-            <button type="button" id="addKeyBtn" class="btn btn-primary-red" style="padding:8px 16px;">+ Add Key</button>
-            <div class="flex">
-              <button type="button" id="syncKeysR2Btn" class="btn btn-soft" style="padding:7px 11px; font-size:12px;">R2 থেকে Keys আনুন</button>
-              <button type="button" id="resetKeyQuotaBtn" class="btn btn-outline" style="padding:7px 11px; font-size:12px;">↻ রিসেট</button>
-            </div>
+          <div class="flex">
+            <button type="button" id="addKeyBtn" class="btn btn-primary-red btn-small">যোগ করো</button>
+            <button type="button" id="syncKeysR2Btn" class="btn btn-outline btn-small">ক্লাউড থেকে আনো</button>
+            <button type="button" id="resetKeyQuotaBtn" class="btn btn-outline btn-small">সব Key আবার চালু করো</button>
           </div>
         </div>
-
-        <div class="field-label">সেভ করা API Keys (<span id="modalKeyCount">0</span>টি)</div>
+        <div class="field-label" style="margin:18px 0 8px;">সেভ করা Key (<span id="modalKeyCount">0</span>টি)</div>
         <div id="keyCardsList"></div>
       </div>
 
-      <!-- Tab 2: Permanent R2 Vault + Restore -->
       <div id="r2Tab" class="tab-pane">
-        <div style="font-size:12px; color:var(--text-secondary); background:var(--soft-accent); border:1px solid var(--soft-accent-border); border-radius:12px; padding:9px 12px; margin-bottom:12px; line-height:1.5;">
-          🔒 Access Key ও Secret Key শুধু এই ব্রাউজারে সেভ থাকে, কোডে বা GitHub-এ নেই। নতুন ব্রাউজারে একবার বসিয়ে <strong>"সেটিংস সেভ"</strong> চাপলেই আপনার API Keys R2 থেকে নিজে ফিরে আসবে।
-        </div>
+        <div class="muted" style="margin-bottom:12px;">Access Key আর Secret Key শুধু এই ব্রাউজারে থাকে। নতুন ব্রাউজারে একবার বসিয়ে "সেভ করো" চাপলে তোমার API Key-গুলো ক্লাউড থেকে নিজে চলে আসবে।</div>
         <div class="grid-2">
-          <div>
-            <label class="field-label" for="r2Endpoint">R2 Endpoint</label>
-            <input type="text" id="r2Endpoint" placeholder="https://....r2.cloudflarestorage.com" />
-          </div>
-          <div>
-            <label class="field-label" for="r2Bucket">Bucket Name</label>
-            <input type="text" id="r2Bucket" placeholder="voice-studio" />
-          </div>
-          <div>
-            <label class="field-label" for="r2AccessKey">Access Key ID</label>
-            <input type="password" id="r2AccessKey" placeholder="R2 Access Key ID" />
-          </div>
-          <div>
-            <label class="field-label" for="r2SecretKey">Secret Access Key</label>
-            <input type="password" id="r2SecretKey" placeholder="R2 Secret Access Key" />
-          </div>
+          <div><label class="field-label" for="r2Endpoint">Endpoint</label><input type="text" id="r2Endpoint" placeholder="https://....r2.cloudflarestorage.com" /></div>
+          <div><label class="field-label" for="r2Bucket">Bucket</label><input type="text" id="r2Bucket" placeholder="voice-studio" /></div>
+          <div><label class="field-label" for="r2AccessKey">Access Key ID</label><input type="password" id="r2AccessKey" placeholder="Access Key ID" /></div>
+          <div><label class="field-label" for="r2SecretKey">Secret Access Key</label><input type="password" id="r2SecretKey" placeholder="Secret Access Key" /></div>
         </div>
-
         <label class="toggle-card" style="margin-top:12px;">
-          <div class="toggle-left">
-            <div class="toggle-icon">☁️</div>
-            <div class="toggle-text">
-              <strong>Auto-Backup Every Batch &amp; Keys to R2</strong>
-              <small>জেনারেট হওয়ার সাথে সাথেই voice-studio বাকেটে সেভ হবে</small>
-            </div>
-          </div>
-          <div class="switch"><input type="checkbox" id="r2AutoSyncCheck" checked /><span class="slider"></span></div>
+          <span class="toggle-text"><strong>নিজে নিজে ব্যাকআপ</strong><small>প্রতিটা ব্যাচ হওয়ার সাথে সাথে ক্লাউডে যায়</small></span>
+          <span class="switch"><input type="checkbox" id="r2AutoSyncCheck" checked /><span class="slider"></span></span>
         </label>
-
-        <div class="flex" style="margin-top:12px;">
-          <button type="button" id="saveR2Btn" class="btn btn-outline">সেটিংস সেভ</button>
-          <button type="button" id="testR2Btn" class="btn btn-soft">Test Connection</button>
-          <button type="button" id="syncR2Btn" class="btn btn-success">এখনই ব্যাকআপ</button>
+        <div class="flex" style="margin-top:8px;">
+          <button type="button" id="saveR2Btn" class="btn btn-primary-red btn-small">সেভ করো</button>
+          <button type="button" id="testR2Btn" class="btn btn-outline btn-small">কানেকশন পরীক্ষা</button>
+          <button type="button" id="syncR2Btn" class="btn btn-outline btn-small">এখনই ব্যাকআপ</button>
         </div>
-
-        <div id="r2TestStatus" class="status-box" style="margin-top:10px;"></div>
-
-        <!-- Cloud Restore Browser -->
-        <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
-          <div class="flex" style="justify-content:space-between; margin-bottom:10px;">
-            <strong style="font-size:13.5px;">R2 বাকেটে থাকা প্রজেক্টসমূহ (Restore)</strong>
-            <button type="button" id="listR2ProjectsBtn" class="btn btn-soft" style="padding:6px 12px; font-size:12px;">Cloud প্রজেক্ট দেখুন</button>
-          </div>
-          <div id="r2ProjectsList" style="font-size:12.5px; color:var(--text-secondary);">
-            "🔄 Cloud প্রজেক্ট দেখুন" বাটনে ক্লিক করলে আপনার R2 বাকেটে সেভ থাকা সব গল্প দেখাবে।
-          </div>
+        <div id="r2TestStatus" class="status-box"></div>
+        <div class="box">
+          <div class="flex" style="justify-content:space-between; margin-bottom:8px;"><strong>ক্লাউডে রাখা গল্প</strong><button type="button" id="listR2ProjectsBtn" class="btn btn-outline btn-small">তালিকা দেখো</button></div>
+          <div id="r2ProjectsList" class="muted">তালিকা দেখো চাপলে ক্লাউডের সব গল্প আসবে।</div>
         </div>
-
-        <!-- R2 অডিও ক্লিনআপ (API Keys সুরক্ষিত) -->
-        <div style="margin-top:16px; padding:14px; border:1px solid var(--soft-accent-border); background:var(--soft-accent); border-radius:14px;">
-          <strong style="font-size:13.5px;">🧹 R2 থেকে সব অডিও পরিষ্কার করুন</strong>
-          <div style="font-size:12px; color:var(--text-secondary); margin:6px 0 10px; line-height:1.5;">
-            বাকেটের সব .wav / .mp3 অডিও মুছে যাবে। <strong>API Keys (config/) ও প্রজেক্ট script.json কখনো মুছবে না।</strong>
-          </div>
-          <button type="button" id="cleanR2AudioBtn" class="btn btn-primary-red">🗑️ সব অডিও মুছুন</button>
-          <div id="r2CleanStatus" class="status-box" style="margin-top:10px;"></div>
+        <div class="box">
+          <strong>ক্লাউডের সব অডিও মোছা</strong>
+          <div class="muted" style="margin:4px 0 10px;">শুধু অডিও মোছে। API Key আর গল্পের লেখা থাকে।</div>
+          <button type="button" id="cleanR2AudioBtn" class="btn btn-soft btn-small"><svg class="ic"><use href="#i-trash"/></svg>সব অডিও মোছো</button>
+          <div id="r2CleanStatus" class="status-box"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status"></div>
 
   <script>
     // ==================== EMBEDDED PERMANENT R2 DEFAULTS ====================
@@ -937,11 +504,13 @@
 
     const ICON_PLAY_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>';
     const ICON_PAUSE_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
-    const ICON_SPINNER_SVG = '<svg class="spinner-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke="#FECDD3"/><path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor"/></svg>';
+    const ICON_SPINNER_SVG = '<svg class="spinner-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke="#F3DADE"/><path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor"/></svg>';
     const ICON_CHECK_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="#DCFCE7" stroke="#16A34A"/><polyline points="8.5 12.5 11 15 16 9.5"/></svg>';
     const ICON_IDLE_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
 
     const $ = id => document.getElementById(id);
+    const bn = v => String(v).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+    const ic = (name, cls = "") => `<svg class="ic ${cls}"><use href="#i-${name}"/></svg>`;
 
     // Safe Storage (খালি স্ট্রিং "" থাকলেও fallback ব্যবহার করবে!)
     const memStorage = {};
@@ -1251,8 +820,8 @@
 
     function renderProjectOptions() {
       const list = sortedProjects(), sel = $("projectSelector");
-      sel.innerHTML = `<option value="">-- সেভ করা প্রজেক্ট (${list.length}টি) --</option>` +
-        list.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)} (${p.done}/${p.total} ব্যাচ)</option>`).join("");
+      sel.innerHTML = `<option value="">সেভ করা গল্প (${bn(list.length)}টি)</option>` +
+        list.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)} (${bn(p.done)}/${bn(p.total)})</option>`).join("");
       sel.value = currentProject && projectIndex.has(currentProject.id) ? currentProject.id : "";
       $("deleteProjectBtn").style.display = currentProject ? "inline-flex" : "none";
     }
@@ -1292,7 +861,7 @@
       }
       if (!apiKeyPool.length) return;
       const btn = $("refreshVoicesBtn");
-      btn.disabled = true; btn.textContent = "⏳ ভয়েস লোড হচ্ছে...";
+      btn.disabled = true; btn.textContent = "আনা হচ্ছে...";
 
       for (const keyObj of apiKeyPool) {
         try {
@@ -1314,18 +883,18 @@
             $("voiceCount").textContent = allVoices.length;
             $("voiceStatusPill").className = "mini-badge ok";
             if (currentProject) renderProjectUI();
-            if (forceFetch) toast(`মোট ${allVoices.length}টি ভয়েস লোড হয়েছে!`);
-            btn.disabled = false; btn.textContent = "↻ ২০০০+ ভয়েস রিফ্রেশ";
+            if (forceFetch) toast(`মোট ${allVoices.length}টি ভয়েস লোড হয়েছে!`);
+            btn.disabled = false; btn.textContent = "গলার তালিকা রিফ্রেশ";
             return;
           }
         } catch {}
       }
-      btn.disabled = false; btn.textContent = "↻ ২০০০+ ভয়েস রিফ্রেশ";
+      btn.disabled = false; btn.textContent = "গলার তালিকা রিফ্রেশ";
     }
 
     $("refreshVoicesBtn").addEventListener("click", () => {
       if (!apiKeyPool.length) {
-        toast("ভয়েস লোড করতে আগে একটি API Key যোগ করুন!");
+        toast("ভয়েস লোড করতে আগে একটি API Key যোগ করুন!");
         $("settingsModal").classList.add("open"); return;
       }
       autoLoadAllVoices(true);
@@ -1333,11 +902,6 @@
 
     // ==================== SETTINGS & + ADD KEY ====================
     $("openSettingsBtn").addEventListener("click", () => { renderKeyCards(); $("settingsModal").classList.add("open"); });
-    $("openR2QuickBtn").addEventListener("click", () => {
-      $("settingsModal").classList.add("open");
-      document.querySelector('[data-tab="r2Tab"]').click();
-      $("listR2ProjectsBtn").click();
-    });
     $("closeSettingsBtn").addEventListener("click", () => $("settingsModal").classList.remove("open"));
     $("settingsModal").addEventListener("click", e => { if (e.target === $("settingsModal")) $("settingsModal").classList.remove("open"); });
 
@@ -1380,7 +944,7 @@
     }
 
     function updateR2Dot() {
-      $("headerR2Dot").textContent = hasR2Credentials() ? "🟢" : "☁️";
+      $("headerR2Dot").className = hasR2Credentials() ? "on" : "";
     }
 
     async function saveKeyPool(syncR2 = true) {
@@ -1411,7 +975,7 @@
         if (Array.isArray(list) && list.length) {
           apiKeyPool = list.map((x, i) => ({ id: x.id || ("k_" + i), label: x.label || `Account #${i + 1}`, key: x.key, revealed: false, testStatus: "" }));
           await saveKeyPool(false);
-          toast(`☁️ R2 থেকে ${apiKeyPool.length}টি API Key রিস্টোর হয়েছে!`);
+          toast(`ক্লাউড থেকে ${bn(apiKeyPool.length)}টি Key চলে এসেছে`);
           return true;
         }
       } catch {
@@ -1432,7 +996,7 @@
       const list = $("keyCardsList"), model = $("modelSelect").value;
       list.innerHTML = "";
       if (!apiKeyPool.length) {
-        list.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary); padding:10px; text-align:center; border:1px dashed var(--border); border-radius:12px;">এখনো কোনো API Key যোগ করা হয়নি। উপরে "+ Add Key" দিয়ে যোগ করুন।</div>`;
+        list.innerHTML = `<div style="font-size:12.5px; color:var(--text-secondary); padding:10px; text-align:center; border:1px dashed var(--border); border-radius:12px;">এখনো কোনো API Key যোগ করা হয়নি। উপরে "+ Add Key" দিয়ে যোগ করুন।</div>`;
         return;
       }
       const usage = readUsage();
@@ -1445,20 +1009,20 @@
           <div style="min-width:0; flex:1;">
             <div class="flex" style="margin-bottom:4px;">
               <strong style="font-size:13px;">${escapeHtml(item.label || `Key #${idx + 1}`)}</strong>
-              <span class="mini-badge ${isDead ? "err" : "ok"}">${isDead ? "কোটা শেষ / ব্যর্থ" : isCooling ? "⏳ ঠান্ডা হচ্ছে" : "সচল"}</span>
+              <span class="mini-badge ${isDead ? "err" : isCooling ? "" : "ok"}">${isDead ? "আজ আর নিচ্ছে না" : isCooling ? "একটু বিরতিতে" : "সচল"}</span>
               ${item.testStatus ? `<span class="mini-badge">${escapeHtml(item.testStatus)}</span>` : ""}
             </div>
             <div class="key-mono">${escapeHtml(item.revealed ? item.key : maskKey(item.key))}</div>
-            <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">📊 ${escapeHtml(usageText(item, usage))}</div>
+            <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">${escapeHtml(usageText(item, usage))}</div>
           </div>
           <div class="flex">
-            <button type="button" class="btn-icon toggle-eye">${item.revealed ? "🙈" : "👁️"}</button>
-            <button type="button" class="btn-icon test-key">⚡ Test</button>
-            <button type="button" class="btn-icon del del-key">🗑️</button>
+            <button type="button" class="btn-icon toggle-eye">${item.revealed ? "লুকাও" : "দেখাও"}</button>
+            <button type="button" class="btn-icon test-key">পরীক্ষা</button>
+            <button type="button" class="btn-icon del del-key" aria-label="Key মুছো">${ic("trash")}</button>
           </div>
         `;
         card.querySelector(".toggle-eye").addEventListener("click", () => { item.revealed = !item.revealed; renderKeyCards(); });
-        card.querySelector(".del-key").addEventListener("click", () => { apiKeyPool.splice(idx, 1); saveKeyPool(true); toast("API Key ডিলিট করা হয়েছে"); });
+        card.querySelector(".del-key").addEventListener("click", () => { if (!confirm(`"${item.label}" Key-টা মুছে ফেলব?`)) return; apiKeyPool.splice(idx, 1); saveKeyPool(true); toast("API Key ডিলিট করা হয়েছে"); });
         card.querySelector(".test-key").addEventListener("click", async () => {
           item.testStatus = "চেক হচ্ছে..."; renderKeyCards();
           try {
@@ -1479,11 +1043,11 @@
       apiKeyPool.push({ id: "k_" + Date.now(), label, key: val, revealed: false, testStatus: "" });
       $("newKeyLabel").value = ""; $("newKeyValue").value = "";
       await saveKeyPool(true);
-      toast(`নতুন Key যোগ ও R2-তে সেভ হয়েছে: ${label}`);
+      toast(`নতুন Key যোগ ও R2-তে সেভ হয়েছে: ${label}`);
       if (allVoices.length <= 30) autoLoadAllVoices(true);
     });
 
-    $("resetKeyQuotaBtn").addEventListener("click", () => { exhaustedKeys.clear(); keyCooldown.clear(); key429Streak.clear(); keyLastSent.clear(); key400.clear(); clearDeadToday(); renderKeyCards(); toast("কোটা স্ট্যাটাস রিসেট হয়েছে!"); });
+    $("resetKeyQuotaBtn").addEventListener("click", () => { exhaustedKeys.clear(); keyCooldown.clear(); key429Streak.clear(); keyLastSent.clear(); key400.clear(); clearDeadToday(); renderKeyCards(); toast("কোটা স্ট্যাটাস রিসেট হয়েছে!"); });
     $("modelSelect").addEventListener("change", () => { safeSetLS("vss_model", $("modelSelect").value); renderKeyCards(); });
 
     $("saveR2Btn").addEventListener("click", async () => {
@@ -1497,7 +1061,7 @@
       safeSetLS("vss_r2_autosync", $("r2AutoSyncCheck").checked ? "true" : "false");
       updateR2Dot();
       if (hasR2Credentials() && !apiKeyPool.length) { setTimeout(() => restoreKeysFromR2(false), 0); }
-      toast("Permanent R2 সেটিংস সেভ হয়েছে!");
+      toast("সেভ হয়েছে");
     });
     $("r2AutoSyncCheck").addEventListener("change", () => {
       safeSetLS("vss_r2_autosync", $("r2AutoSyncCheck").checked ? "true" : "false");
@@ -1508,7 +1072,7 @@
       const box = $("formatGuideBox"); box.style.display = box.style.display === "none" ? "block" : "none";
     });
     $("copySampleJsonBtn").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText($("sampleJsonCode").textContent); toast("Sample JSON কপি হয়েছে!"); }
+      try { await navigator.clipboard.writeText($("sampleJsonCode").textContent); toast("Sample JSON কপি হয়েছে!"); }
       catch { toast("কপি করতে টেক্সট সিলেক্ট করুন"); }
     });
     $("dlSampleJsonBtn").addEventListener("click", () => {
@@ -1532,7 +1096,7 @@
       const base = file.name.replace(/\.[^.]+$/, "");
       if (!$("projectTitleInput").value.trim()) $("projectTitleInput").value = base;
       if (!$("voiceNameInput").value.trim()) $("voiceNameInput").value = base;
-      $("fileInfo").innerHTML = `লোড হয়েছে: <strong>${escapeHtml(file.name)}</strong>`;
+      $("fileInfo").innerHTML = `লোড হয়েছে: <strong>${escapeHtml(file.name)}</strong>`;
       parseScript();
     }
 
@@ -1544,7 +1108,7 @@
       let data;
       try { data = JSON.parse(trimmed); } catch { return null; }
       const rawBlocks = Array.isArray(data) ? data : (Array.isArray(data.blocks) ? data.blocks : null);
-      if (!rawBlocks || !rawBlocks.length) throw new Error("JSON ফাইলে 'blocks' অ্যারে পাওয়া যায়নি!");
+      if (!rawBlocks || !rawBlocks.length) throw new Error("JSON ফাইলে 'blocks' অ্যারে পাওয়া যায়নি!");
 
       const styleDict = (data.styles && typeof data.styles === "object") ? { ...data.styles } : {};
       const speakerMap = (data.speakers && typeof data.speakers === "object") ? { ...data.speakers } : {};
@@ -1573,7 +1137,7 @@
       if (!raw.trim()) return alert("স্ক্রিপ্ট ফাইল (.JSON বা .TXT) আপলোড বা পেস্ট করুন!");
 
       if (currentProject && currentProject.batches?.some(b => b.audioBuffer) && currentProject.rawScript !== raw) {
-        if (!confirm("বর্তমান প্রজেক্টে তৈরি হওয়া অডিও সেভ আছে। নতুন স্ক্রিপ্টের জন্য নতুন প্রজেক্ট খুলতে চান?")) return;
+        if (!confirm("বর্তমান প্রজেক্টে তৈরি হওয়া অডিও সেভ আছে। নতুন স্ক্রিপ্টের জন্য নতুন প্রজেক্ট খুলতে চান?")) return;
         currentProject = null;
       }
 
@@ -1621,7 +1185,7 @@
         }
       } catch (err) { return alert(err.message); }
 
-      if (!parsedBlocks.length) return alert("কোনো ব্লক পাওয়া যায়নি!");
+      if (!parsedBlocks.length) return alert("কোনো ব্লক পাওয়া যায়নি!");
 
       const title = $("projectTitleInput").value.trim() || jsonTitle || `Story_${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }).replace(":", "")}`;
       $("projectTitleInput").value = title;
@@ -1635,7 +1199,7 @@
 
       await saveProjectToDB();
       renderProjectUI();
-      toast("স্ক্রিপ্ট পার্স ও সেভ হয়েছে!");
+      toast("স্ক্রিপ্ট পার্স ও সেভ হয়েছে!");
     }
 
     $("exportJsonScriptBtn").addEventListener("click", () => {
@@ -1710,7 +1274,9 @@
       $("rawInput").value = currentProject.rawScript || "";
       $("projectTitleInput").value = currentProject.title;
       if (!$("voiceNameInput").value.trim()) $("voiceNameInput").value = currentProject.title;
-      $("parseSummary").textContent = `${currentProject.parsedBlocks.length} ব্লক ➔ ${currentProject.batches.length} ব্যাচ`;
+      $("parseSummary").textContent = `${bn(currentProject.parsedBlocks.length)} ব্লক`;
+      $("castSummary").textContent = `${bn(Object.keys(currentProject.speakerMap).length)} জন`;
+      $("storyBox").open = false;
       $("castingBlock").style.display = "block";
       $("exportJsonScriptBtn").style.display = "inline-flex";
       $("deleteProjectBtn").style.display = "inline-flex";
@@ -1750,31 +1316,45 @@
       });
     }
 
+    let run = null;                          // চলমান জেনারেট: { all, todo:Set, total }
+
     function updateGenProgress() {
       if (!currentProject) return;
-      const total = currentProject.batches.length;
-      const done = currentProject.batches.filter(b => b.audioBuffer).length;
+      const list = currentProject.batches, total = list.length;
+      const have = list.filter(b => b.audioBuffer).length, left = total - have;
+      const redo = run?.all && queueRunning && generatingProject === currentProject;      // সব নতুন করে: পুরনোটা থাকলেও নতুনটাই গোনা হয়
+      const done = redo ? run.total - run.todo.size : have;
       const pct = total ? Math.round((done / total) * 100) : 0;
 
-      const wrap = $("progressWrapGen"), iconSlot = $("progressIconGen");
-      wrap.classList.add("active");
+      $("cntAll").textContent = bn(total); $("cntLeft").textContent = bn(left); $("cntDone").textContent = bn(have);
       $("progressFillGen").style.width = `${pct}%`;
-      $("progressPercentGen").textContent = `${pct}%`;
-      $("progressLabelGen").textContent = `${done}/${total} ব্যাচ সম্পন্ন`;
+      $("progressPercentGen").textContent = `${bn(pct)}%`;
+      $("progressLabelGen").textContent = redo ? `নতুন করে ${bn(done)}/${bn(total)}` : `${bn(done)}/${bn(total)} ব্যাচ হয়েছে`;
+      $("generateRestBtn").textContent = left ? `বাকিগুলো জেনারেট (${bn(left)})` : "বাকি নেই";
+      $("generateRestBtn").disabled = !left;
+      $("genPanel").classList.toggle("busy", queueRunning);
 
-      if (isGenerating) {
-        wrap.classList.remove("done-state"); iconSlot.innerHTML = ICON_SPINNER_SVG; $("jumpToPreviewBtn").style.display = "none";
-      } else if (done === total && total > 0) {
-        wrap.classList.add("done-state"); iconSlot.innerHTML = ICON_CHECK_SVG;
-        setBoxStatus($("genStatus"), `সব ${total}টি ব্যাচ সম্পন্ন!`, "success");
-        $("jumpToPreviewBtn").style.display = "inline-flex";
-      } else {
-        wrap.classList.remove("done-state"); iconSlot.innerHTML = ICON_IDLE_SVG;
-        $("jumpToPreviewBtn").style.display = done > 0 ? "inline-flex" : "none";
-      }
+      const wrap = $("progressWrapGen"), full = done === total && total > 0 && !isGenerating;
+      wrap.classList.toggle("done-state", full);
+      $("progressIconGen").innerHTML = isGenerating ? ICON_SPINNER_SVG : full ? ICON_CHECK_SVG : "";
+      $("jumpToPreviewBtn").style.display = !isGenerating && have ? "inline-flex" : "none";
+      if (full) setBoxStatus($("genStatus"), "সব ব্যাচ হয়ে গেছে। এবার শোনো, তারপর MP3 নামাও।", "success");
+      showEmptyNote();
     }
 
-    $("jumpToPreviewBtn").addEventListener("click", () => $("previewSection").scrollIntoView({ behavior: "smooth", block: "start" }));
+    // তালিকার ছাঁকনি: সব / বাকি / হয়েছে
+    function showEmptyNote() {
+      const show = $("batchesList").dataset.show, have = currentProject?.batches.filter(b => b.audioBuffer).length || 0, total = currentProject?.batches.length || 0;
+      const text = show === "left" && have === total ? "কোনো ব্যাচ বাকি নেই" : show === "done" && !have ? "এখনো কোনো ব্যাচ হয়নি" : "";
+      $("batchesEmpty").textContent = text; $("batchesEmpty").style.display = text ? "block" : "none";
+    }
+    $("batchFilter").addEventListener("click", e => {
+      const btn = e.target.closest(".seg"); if (!btn) return;
+      document.querySelectorAll("#batchFilter .seg").forEach(x => x.classList.toggle("active", x === btn));
+      $("batchesList").dataset.show = btn.dataset.show; showEmptyNote();
+    });
+
+    $("jumpToPreviewBtn").addEventListener("click", () => [0, 150, 450].forEach(ms => setTimeout(() => $("finishCard").scrollIntoView({ block: "start" }), ms)));
 
     // ---------- ব্যাচ কার্ড: শুধু যেটা বদলেছে সেটাই আবার আঁকা হয় ----------
     let shownBatches = null;                 // এখন পর্দায় যে ব্যাচ তালিকা আছে
@@ -1787,14 +1367,28 @@
       const b = el._batch, slot = el.querySelector(".audio-slot");
       if (!b?.audioBuffer || !slot || slot.firstChild) return;
       const a = document.createElement("audio");
-      a.controls = true; a.preload = "metadata";
+      a.preload = "metadata";
       a._url = URL.createObjectURL(new Blob([asWav(b.audioBuffer)], { type: "audio/wav" })); a.src = a._url;
-      slot.appendChild(a);
+      const box = document.createElement("div");
+      box.className = "mini-player";
+      box.innerHTML = `<button type="button" aria-label="চালাও বা থামাও">${ic("play", "solid")}</button><input type="range" min="0" max="1000" value="0" aria-label="কোথা থেকে শুনবে"><span class="time">00:00</span>`;
+      const [btn, bar, time] = box.children;
+      const show = () => {
+        const d = a.duration || 0, part = d ? a.currentTime / d : 0;
+        bar.value = part * 1000; bar.style.setProperty("--at", `${part * 100}%`);
+        time.textContent = a.currentTime ? `${formatTime(a.currentTime)} / ${formatTime(d)}` : formatTime(Math.round(d));
+      };
+      const state = () => { box.classList.toggle("on", !a.paused); btn.innerHTML = ic(a.paused ? "play" : "pause", "solid"); show(); };
+      btn.addEventListener("click", () => { if (a.paused) a.play().catch(() => toast("এই ব্যাচটা চালানো যাচ্ছে না, আবার বানাও")); else a.pause(); });
+      bar.addEventListener("input", () => { if (a.duration) { a.currentTime = bar.value / 1000 * a.duration; show(); } });
+      a.addEventListener("loadedmetadata", show); a.addEventListener("timeupdate", show);
+      a.addEventListener("play", state); a.addEventListener("pause", state); a.addEventListener("ended", () => { a.currentTime = 0; state(); });
+      slot.append(box, a);
     }
     function unmountPlayer(el, force = false) {
       const a = el.querySelector("audio");
       if (!a || (!force && !a.paused)) return;
-      a.pause(); a.removeAttribute("src"); a.load(); URL.revokeObjectURL(a._url); a.remove();
+      a.pause(); a.removeAttribute("src"); a.load(); URL.revokeObjectURL(a._url); a.parentNode.replaceChildren();
     }
     const nearScreen = "IntersectionObserver" in window
       ? new IntersectionObserver(es => es.forEach(e => { setNear(e.target, e.isIntersecting); }), { rootMargin: "400px 0px" })
@@ -1814,31 +1408,28 @@
     function drawBatchCard(div, batch, idx) {
       const voices = [...new Set(batch.blocks.map(b => b.voice))];
       const firstT = batch.blocks[0].title, lastT = batch.blocks[batch.blocks.length - 1].title;
-      const range = batch.blocks.length === 1 ? firstT : `${firstT} ➔ ${lastT}`;
-      const badgeCls = batch.status === "done" ? "ok" : batch.status === "running" ? "run" : batch.status === "error" ? "err" : "";
-      const badgeTxt = batch.status === "done" ? "✓ সেভ" : batch.status === "running" ? "⏳ চলছে" : batch.status === "error" ? "✕ ব্যর্থ" : "অপেক্ষমান";
+      const range = batch.blocks.length === 1 ? firstT : `${firstT} – ${lastT.replace(/^ব্লক\s*/, "")}`;
+      const has = !!batch.audioBuffer, st = batch.status === "running" ? "running" : has ? "done" : batch.status === "error" ? "error" : "idle";
+      const word = { running: "তৈরি হচ্ছে", done: "হয়েছে", error: "হয়নি", idle: "বাকি" }[st];
+      const from = batch.usedKeyHint ? ` · Key ${batch.usedKeyHint.replace(" · Flash", "")}${batch.r2Synced ? " · ক্লাউডে আছে" : ""}` : "";
       unmountPlayer(div, true);
       div._batch = batch;
-      div.className = `batch-item ${batch.status}`;
+      div.className = `batch-item ${st}${has ? " has-audio" : ""}`;
       div.innerHTML = `
-          <div class="flex" style="justify-content:space-between;">
-            <div class="flex">
-              <strong style="font-size:13.5px;">ব্যাচ ${idx + 1}: ${escapeHtml(range)}</strong>
-              <span class="mini-badge ${badgeCls}">${badgeTxt}</span>
-              <span class="mini-badge">${escapeHtml(voices.join(" + "))}</span>
-              ${batch.usedKeyHint ? `<span class="mini-badge">${escapeHtml(batch.usedKeyHint)}</span>` : ""}
-              ${batch.r2Synced ? `<span class="mini-badge ok">☁️ R2</span>` : ""}
+          <div class="bt-row">
+            <span class="bt-no">${bn(idx + 1)}</span>
+            <div class="bt-main">
+              <div class="bt-title">${escapeHtml(range)}</div>
+              <div class="bt-sub"><span class="bt-state">${word}</span> · ${escapeHtml(voices.join(", "))}${escapeHtml(from)}</div>
             </div>
-            <button type="button" class="btn btn-outline gen-one" style="padding:5px 11px; font-size:12px;">
-              ${batch.audioBuffer ? "↻ রিটেক" : "▶ জেনারেট"}
-            </button>
+            <button type="button" class="btn btn-small ${has ? "btn-outline" : "btn-soft"} gen-one" ${st === "running" ? "disabled" : ""}>${has ? "আবার" : "জেনারেট"}</button>
           </div>
-          ${batch.errorMsg ? `<div style="font-size:12px; color:var(--primary); margin-top:5px; font-weight:600;">${escapeHtml(batch.errorMsg)}</div>` : ""}
-          ${batch.audioBuffer ? `<div class="audio-slot"></div>` : ""}
+          ${batch.errorMsg ? `<div class="bt-err">${escapeHtml(batch.errorMsg)}</div>` : ""}
+          ${has ? `<div class="audio-slot"></div>` : ""}
         `;
       div.querySelector(".gen-one").addEventListener("click", async () => {
-        if (queueRunning) { toast("একসাথে জেনারেট চলছে — শেষ হলে রিটেক করুন"); return; }
-        isGenerating = true; updateGenProgress();
+        if (queueRunning || isGenerating) { toast("জেনারেট চলছে, শেষ হলে চাপো"); return; }
+        secondChance(); isGenerating = true; updateGenProgress();
         await generateBatchWithFailover(idx, true, currentProject, 0);
         isGenerating = false; updateGenProgress();
       });
@@ -1863,7 +1454,7 @@
         });
         $("batchesList").appendChild(frag);
         if (nearScreen) cardOf.forEach(c => nearScreen.observe(c.el));
-        shownBatches = list;
+        shownBatches = list; updateGenProgress();
         return;
       }
       list.forEach((batch, idx) => {
@@ -1953,6 +1544,8 @@
       $("failLogList").innerHTML = l.map(e => `<div>${new Date(e.t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })} • ব্যাচ ${e.b}${e.k ? ` • Key ${escapeHtml(e.k)}` : ""} • ${escapeHtml(e.m)}</div>`).join("");
     }
     $("clearFailLogBtn").addEventListener("click", () => { safeSetLS("vss_log", "[]"); renderLog(); });
+    $("autoLiteCheck").checked = safeGetLS("vss_lite", "") === "1";
+    $("autoLiteCheck").addEventListener("change", () => safeSetLS("vss_lite", $("autoLiteCheck").checked ? "1" : "0"));
     [["perKeyLimit", "vss_per_key"], ["parallelSelect", "vss_lanes"]].forEach(([id, k]) => {
       const v = safeGetLS(k, ""); if (v) $(id).value = v;
       $(id).addEventListener("change", () => safeSetLS(k, $(id).value));
@@ -1971,6 +1564,12 @@
     }
     const usedToday = (keyObj, model, u = readUsage()) => u.k[keyObj.id + (model.includes("lite") ? "|L" : "|F")] || { s: 0, o: 0, q: 0 };
     const isKeyDead = (keyObj, model, u = readUsage()) => exhaustedKeys.has(keyIdOf(keyObj, model)) || !!usedToday(keyObj, model, u).x;
+    // "শেষ" ধরা Key আসলে আবার কাজ করতে পারে: নিজে বোতাম চাপলে (২ মিনিটে একবার) সবাইকে আরেকবার দেখা হয়
+    let lastChance = 0;
+    function secondChance() {
+      if (Date.now() - lastChance < 2 * 60000) return;
+      lastChance = Date.now(); exhaustedKeys.clear(); key400.clear(); key429Streak.clear(); clearDeadToday();
+    }
     function clearDeadToday() { const u = readUsage(); Object.values(u.k).forEach(c => { delete c.x; }); safeSetLS("vss_usage", JSON.stringify(u)); }
     function usageText(keyObj, u = readUsage()) {
       const part = (t, n) => { const c = u.k[keyObj.id + t]; return c ? `${n}: ${c.s} বার, সফল ${c.o}${c.q ? `, কোটায় ফেরত ${c.q}` : ""}` : ""; };
@@ -2095,7 +1694,7 @@
 
       const finishError = async msg => {
         if (!stillValid()) return false;
-        batch.status = "error"; batch.errorMsg = msg; addLog(idx, null, `থেমে গেছে: ${msg}`);
+        batch.status = batch.audioBuffer ? "done" : "error"; batch.errorMsg = batch.audioBuffer ? "নতুনটা হয়নি, আগেরটা আছে" : msg; addLog(idx, null, `থেমে গেছে: ${msg}`);
         await saveProjectToDB(proj);
         if (isCurrent()) { renderBatches(); updateGenProgress(); }
         return false;
@@ -2138,7 +1737,7 @@
           if (typeof got === "string") {
             if (got === "stop") return stopped();
             if (got === "busy") return await finishError("গুগলের সার্ভার এখন ব্যস্ত। কোটা বাঁচাতে থামা হয়েছে, ১০-১৫ মিনিট পর আবার চাপুন।");
-            if (got === "timeout") lastErr = "Key-গুলোর অপেক্ষায় সময় শেষ। কিছুক্ষণ পর '↻ ফেইল হওয়াগুলো আবার' চাপুন।";
+            if (got === "timeout") lastErr = "Key-গুলোর অপেক্ষায় সময় শেষ। কিছুক্ষণ পর 'বাকিগুলো জেনারেট' চাপুন।";
             break;   // "none"/"timeout" → পরের মডেল (Lite) দেখা হবে
           }
 
@@ -2246,7 +1845,7 @@
         }
       }
 
-      return await finishError(lastErr || "সব Key-তে কোটা শেষ বা কাজ করছে না! নতুন Key যোগ করে আবার জেনারেট চাপুন।");
+      return await finishError(lastErr || "এখন কোনো Key নিচ্ছে না। একটু পরে আবার চাপো, না হলে দুপুর ২টার পর।");
     }
 
     // জেনারেট চলার সময় ফোনের পর্দা নিজে নিজে বন্ধ হয় না
@@ -2260,77 +1859,71 @@
     let generatingProject = null;
     let mergeMissingBatches = [];
 
-    // সব পেন্ডিং ব্যাচ একসাথে (প্যারালাল) জেনারেট। ব্যাচ নম্বর অনুযায়ী ফলাফল নিজ নিজ জায়গায় বসে,
-    // তাই কোনটা আগে শেষ হলো তাতে মার্জ/এক্সপোর্টের ক্রম বদলায় না।
-    async function runBatchQueue(onlyFailed = false) {
-      if (!currentProject || queueRunning) return;
-      const proj = currentProject;
-      const pending = [];
-      proj.batches.forEach((b, i) => {
-        if (b.audioBuffer) return;
-        if (onlyFailed && b.status !== "error") return;
-        pending.push(i);
-      });
-      if (!pending.length) { toast(onlyFailed ? "কোনো ফেইল ব্যাচ নেই" : "সব ব্যাচ আগেই জেনারেট হয়েছে"); return; }
+    // all=false: যেগুলোর অডিও নেই (বাকি বা ব্যর্থ); all=true: সব নতুন করে। ফলাফল ব্যাচ নম্বর ধরে বসে,
+    // তাই কোনটা আগে শেষ হলো তাতে মার্জ/এক্সপোর্টের ক্রম বদলায় না। নতুনটা না আসা পর্যন্ত আগের অডিও থাকে।
+    async function runBatchQueue(all = false) {
+      if (!currentProject || queueRunning || isGenerating) return;
+      const proj = currentProject, total = proj.batches.length;
+      const have = proj.batches.filter(b => b.audioBuffer).length;
+      const pending = proj.batches.map((b, i) => (all || !b.audioBuffer ? i : -1)).filter(i => i >= 0);
+      if (!pending.length) { toast("কোনো ব্যাচ বাকি নেই"); return; }
+      if (all && have && !confirm(`${bn(have)}টা ব্যাচ আগেই হয়ে আছে।\n\nসব নতুন করে বানালে ওগুলোর জন্যও আবার কোটা খরচ হবে। শুধু না-হওয়াগুলো চাইলে "বাকিগুলো জেনারেট" চাপো।\n\nতবু সব নতুন করে বানাব?`)) return;
 
+      secondChance();
       queueRunning = true; isGenerating = true; stopRequested = false; generatingProject = proj;
+      run = { all: all && have > 0, todo: new Set(pending), total };
       resetLanes(); keepAwake(true);
       $("generateAllBtn").disabled = true; $("stopBtn").style.display = "inline-flex";
-      updateGenProgress();
 
-      const total = proj.batches.length;
-      const countLeft = () => { lanes.left = pending.filter(i => !proj.batches[i]?.audioBuffer && proj.batches[i]?.status !== "error" && !proj.batches[i]?.pending).length; };
+      const countLeft = () => { lanes.left = [...run.todo].filter(i => !proj.batches[i]?.pending).length; };
       const showSummary = () => {
         countLeft();
         if (proj !== currentProject) return;
-        const done = proj.batches.filter(b => b.audioBuffer).length;
-        const running = proj.batches.filter(b => b.status === "running").length;
-        const failed = proj.batches.filter(b => b.status === "error").length;
-        const model = $("modelSelect").value, now = Date.now();
-        const u = readUsage(), dead = apiKeyPool.filter(k => isKeyDead(k, model, u)).length;
-        const fresh = apiKeyPool.filter(k => !usedToday(k, model, u).s && !isKeyDead(k, model, u)).length, wait = Math.ceil((serverBusy.until - now) / 1000);
-        const cooling = apiKeyPool.filter(k => !isKeyDead(k, model, u) && (keyCooldown.get(keyIdOf(k, model)) || 0) > now).length;
-        const sending = keyBusy.size;
-        setBoxStatus($("genStatus"),
-          `⚡ ${done}/${total} সম্পন্ন • ${sending}টি Key-তে রিকোয়েস্ট চলছে` +
-          (wait > 0 ? ` • ⏸ গুগল ব্যস্ত, ${wait} সেকেন্ড পর আবার` : "") +
-          ` • 🔑 ${fresh}টি Key অক্ষত` +
-          (cooling ? ` • ⏳ ${cooling}টি Key ঠান্ডা হচ্ছে (rate-limit)` : "") +
-          (dead ? ` • 🚫 ${dead}টি Key-র আজকের কোটা শেষ` : "") +
-          (failed ? ` • ✕ ${failed}টি ব্যর্থ` : "") +
-          (t => ` • 📊 আজ মোট পাঠানো ${t.s}, সফল ${t.o}`)(usageTotal()), "info");
+        updateGenProgress();
+        const model = $("modelSelect").value, now = Date.now(), u = readUsage();
+        const running = proj.batches.filter(b => b.status === "running").length, wait = Math.ceil((serverBusy.until - now) / 1000);
+        const dead = apiKeyPool.filter(k => isKeyDead(k, model, u)).length;
+        const failed = pending.filter(i => !run.todo.has(i) && proj.batches[i]?.errorMsg).length;
+        setBoxStatus($("genStatus"), stopRequested ? "থামছে, হাতের কাজটা শেষ করে নিচ্ছে..." : [
+          wait > 0 ? `গুগল ব্যস্ত, ${bn(wait)} সেকেন্ড পর আবার চেষ্টা` : `${bn(running)}টা তৈরি হচ্ছে`,
+          failed ? `${bn(failed)}টা হয়নি` : "",
+          dead ? `${bn(apiKeyPool.length - dead)}/${bn(apiKeyPool.length)}টা Key সচল` : ""
+        ].filter(Boolean).join(" · "), "info");
       };
 
-      const limit = lanes.cap;
-      pending.forEach(i => { proj.batches[i].status = "idle"; proj.batches[i].errorMsg = ""; }); countLeft();
+      pending.forEach(i => { proj.batches[i].status = "idle"; proj.batches[i].errorMsg = ""; });
+      renderBatches(); showSummary();
       let cursor = 0;
       const worker = async () => {
         while (!stopRequested) {
-          const n = cursor++;
-          if (n >= pending.length) return;
-          await generateBatchWithFailover(pending[n], false, proj, n);
+          const i = pending[cursor++];
+          if (i === undefined) return;
+          await generateBatchWithFailover(i, false, proj, i);
+          if (!stopRequested || proj.batches[i]?.status === "done") run.todo.delete(i);
           showSummary();
         }
       };
       const ticker = setInterval(showSummary, 1500);
       try {
-        await Promise.all(Array.from({ length: Math.min(limit, pending.length) }, worker));
+        await Promise.all(Array.from({ length: Math.min(lanes.cap, pending.length) }, worker));
       } finally {
         clearInterval(ticker);
-        queueRunning = false; isGenerating = false; generatingProject = null; keepAwake(false); renderKeyCards();
-        $("generateAllBtn").disabled = false; $("stopBtn").style.display = "none";
+        queueRunning = false; isGenerating = false; generatingProject = null; run = null; keepAwake(false); renderKeyCards();
+        $("generateAllBtn").disabled = false; $("stopBtn").style.display = "none"; $("genPanel").classList.remove("busy");
       }
 
+      proj.batches.forEach(b => { if (b.audioBuffer) b.status = "done"; else if (b.status === "running") b.status = "idle"; });
       if (proj !== currentProject) return;
-      proj.batches.forEach(b => { if (b.status === "running") b.status = b.audioBuffer ? "done" : "idle"; });
       renderBatches(); updateGenProgress();
-      const quotaFail = proj.batches.some(b => b.status === "error" && (b.errorMsg || "").includes("কোটা শেষ"));
-      if (quotaFail) setBoxStatus($("genStatus"), "কিছু ব্যাচে সব Key-এর কোটা শেষ। ⚙️ Keys থেকে নতুন Key যোগ করে '↻ ফেইল হওয়াগুলো আবার' চাপুন।", "error");
       await mergeAndPreparePreview(true);
+      const left = proj.batches.filter(b => !b.audioBuffer).length, why = proj.batches.map(b => b.errorMsg).filter(Boolean);
+      if (stopRequested) setBoxStatus($("genStatus"), left ? `থামানো হয়েছে। ${bn(left)}টা বাকি।` : "থামানো হয়েছে।", "info");
+      else if (left) setBoxStatus($("genStatus"), `${bn(left)}টা হয়নি। ${escapeHtml(why[0] || "")}`, "error");
+      else if (why.length) setBoxStatus($("genStatus"), `${bn(why.length)}টা নতুন করে হয়নি, সেগুলোর আগের অডিও আছে।`, "warn");
     }
 
-    $("generateAllBtn").addEventListener("click", () => runBatchQueue(false));
-    $("retryFailedBtn").addEventListener("click", () => runBatchQueue(true));
+    $("generateAllBtn").addEventListener("click", () => runBatchQueue(true));
+    $("generateRestBtn").addEventListener("click", () => runBatchQueue(false));
     $("stopBtn").addEventListener("click", () => { stopRequested = true; });
     $("mergeNowBtn").addEventListener("click", () => mergeAndPreparePreview(false));
 
@@ -2396,9 +1989,7 @@
       if (!ready.length) { if (!silent) alert("আগে অন্তত একটি ব্যাচ জেনারেট করুন!"); return; }
       // মাঝখানের কোনো ব্যাচ বাদ পড়লে ধরা পড়বে (এক্সপোর্টে চুপচাপ অংশ হারিয়ে যাওয়া ঠেকাতে)
       mergeMissingBatches = proj.batches.map((b, i) => b.audioBuffer ? 0 : i + 1).filter(Boolean);
-      if (mergeMissingBatches.length) {
-        setBoxStatus($("genStatus"), `⚠️ ব্যাচ ${mergeMissingBatches.join(", ")} এখনো নেই — প্রিভিউতে এই অংশগুলো বাদ আছে। আগে এগুলো জেনারেট করুন।`, "error");
-      }
+      if (mergeMissingBatches.length && !isGenerating) setBoxStatus($("genStatus"), `${bn(mergeMissingBatches.length)}টা ব্যাচ বাকি। যেগুলো হয়েছে সেগুলো শুনতে পারো।`, "warn");
 
       stopPlaybackUI();
       $("exportBtn").disabled = true;
@@ -2423,7 +2014,7 @@
             out[i] = Math.max(-32768, Math.min(32767, Math.round(v * STORE)));
           }
           pieces.push(out); total += out.length;
-          if (!silent) setBoxStatus($("genStatus"), `⏳ প্রিভিউ তৈরি হচ্ছে... ${n + 1}/${ready.length}`, "info");
+          if (!silent) setBoxStatus($("genStatus"), `জোড়া দেওয়া হচ্ছে... ${bn(n + 1)}/${bn(ready.length)}`, "info");
           await breathe();
         }
         if (stale()) return;
@@ -2456,12 +2047,12 @@
         waveformPeaks = bars;
         $("statDuration").textContent = formatTime(duration);
         $("statRate").textContent = "44.1 kHz Mono";
-        $("statRepair").textContent = ready.length === proj.batches.length ? "Complete" : `${ready.length}/${proj.batches.length}`;
+        $("statRepair").textContent = ready.length === proj.batches.length ? "সব ব্যাচ আছে" : `${bn(ready.length)}/${bn(proj.batches.length)} ব্যাচ`;
         $("timeReadout").textContent = `00:00 / ${formatTime(duration)}`;
 
         $("previewSection").classList.add("active");
         requestAnimationFrame(() => renderWaveform(0));
-        if (!silent) { updateGenProgress(); toast("মার্জ ও প্রিভিউ প্রস্তুত!"); }
+        if (!silent) { updateGenProgress(); toast("জোড়া দেওয়া শেষ, এবার শোনো"); }
       } catch (err) {
         if (!silent) alert("মার্জ ত্রুটি: " + err.message);
       } finally {
@@ -2474,7 +2065,7 @@
       if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
       $("audioPreview").pause(); $("playerShell").classList.remove("is-playing");
       $("playPauseBtn").innerHTML = ICON_PLAY_SVG;
-      $("playerStateText").querySelector(".state-label").textContent = "প্রিভিউ রেডি";
+      $("playerStateText").querySelector(".state-label").textContent = "শোনার জন্য তৈরি";
     }
 
     function renderWaveform(progressRatio = 0) {
@@ -2490,11 +2081,11 @@
       const pad = 8, usableW = cssW - pad * 2, slotW = usableW / count, barW = Math.max(2, slotW * 0.58), midY = cssH / 2, maxH = cssH - 14;
       for (let i = 0; i < count; i++) {
         const h = Math.max(4, Math.max(0.08, waveformPeaks[i]) * maxH);
-        ctx.fillStyle = ((i + 0.5) / count) <= progressRatio ? "#DC2626" : "#E5E7EB";
+        ctx.fillStyle = ((i + 0.5) / count) <= progressRatio ? "#C8102E" : "#DDD3D5";
         ctx.fillRect(pad + i * slotW + (slotW - barW) / 2, midY - h / 2, barW, h);
       }
       if (progressRatio > 0 && progressRatio < 1) {
-        ctx.fillStyle = "#B91C1C"; ctx.fillRect(pad + progressRatio * usableW - 1, 4, 2, cssH - 8);
+        ctx.fillStyle = "#A20D25"; ctx.fillRect(pad + progressRatio * usableW - 1, 4, 2, cssH - 8);
       }
       ctx.restore();
     }
@@ -2538,7 +2129,7 @@
 
     // ==================== MP3 EXPORT ====================
     async function encodeProcessedToMp3Blob(withUi = true) {
-      if (typeof window.lamejs === "undefined") throw new Error("MP3 এনকোডার লোড হয়নি।");
+      if (typeof window.lamejs === "undefined") throw new Error("MP3 এনকোডার লোড হয়নি।");
       const { blob, totalSamples, sampleRate } = processedAudio;
       const kbps = parseInt($("bitrateSelect").value, 10) || 192;
       const mp3encoder = new lamejs.Mp3Encoder(1, sampleRate, kbps);
@@ -2572,12 +2163,12 @@
       wrap.classList.add("active"); wrap.classList.remove("done-state");
       $("progressIconExport").innerHTML = ICON_SPINNER_SVG;
       $("exportProgressFill").style.width = "0%"; $("exportProgressPercent").textContent = "0%";
-      $("exportProgressLabel").textContent = "MP3 এনকোডিং চলছে...";
+      $("exportProgressLabel").textContent = "MP3 তৈরি হচ্ছে...";
 
       try {
         const mp3Blob = await encodeProcessedToMp3Blob(true);
         wrap.classList.add("done-state"); $("progressIconExport").innerHTML = ICON_CHECK_SVG;
-        $("exportProgressLabel").textContent = "MP3 ডাউনলোড সম্পন্ন!";
+        $("exportProgressLabel").textContent = "MP3 নেমে গেছে";
         const url = URL.createObjectURL(mp3Blob);
         const fileName = sanitizeFilename($("voiceNameInput").value, "mp3");
         const a = document.createElement("a");
@@ -2681,7 +2272,7 @@
         }
         await saveProjectToDB();
         renderBatches();
-        toast("☁️ স্থায়ীভাবে R2 বাকেটে সেভ হয়েছে!");
+        toast("☁️ স্থায়ীভাবে R2 বাকেটে সেভ হয়েছে!");
       } catch (err) {
         alert("R2 Sync ত্রুটি: " + err.message);
       }
@@ -2695,7 +2286,7 @@
       setBoxStatus(st, "⏳ R2 কানেকশন চেক করা হচ্ছে...", "info");
       try {
         await r2SignedFetch("GET", "", { "list-type": "2", "max-keys": "1" });
-        setBoxStatus(st, `✅ সফল! আপনার <strong>${escapeHtml(getActiveR2Config().bucket)}</strong> বাকেট কানেক্ট হয়েছে।`, "success");
+        setBoxStatus(st, `✅ সফল! আপনার <strong>${escapeHtml(getActiveR2Config().bucket)}</strong> বাকেট কানেক্ট হয়েছে।`, "success");
         updateR2Dot();
       } catch (err) {
         setBoxStatus(st, `❌ কানেকশন ব্যর্থ: ${escapeHtml(err.message)}`, "error");
@@ -2779,11 +2370,11 @@
 
     $("listR2ProjectsBtn").addEventListener("click", async () => {
       const box = $("r2ProjectsList");
-      box.innerHTML = "⏳ Cloud প্রজেক্ট খোঁজা হচ্ছে...";
+      box.innerHTML = "খোঁজা হচ্ছে...";
       try {
         const items = await listR2AllObjects("projects/");
         if (!items.length) {
-          box.innerHTML = `<div style="padding:10px; border:1px dashed var(--border); border-radius:10px;">R2 বাকেটে এখনো কোনো প্রজেক্ট ব্যাকআপ করা হয়নি।</div>`;
+          box.innerHTML = `<div style="padding:10px; border:1px dashed var(--border); border-radius:10px;">R2 বাকেটে এখনো কোনো প্রজেক্ট ব্যাকআপ করা হয়নি।</div>`;
           return;
         }
         const groups = new Map();
@@ -2807,21 +2398,21 @@
             <div style="min-width:0; flex:1;">
               <strong style="font-size:13px;">${escapeHtml(g.name)}</strong>
               <div class="flex" style="margin-top:4px;">
-                <span class="mini-badge ok">${wavCount} WAV ব্যাচ</span>
+                <span class="mini-badge ok">${bn(wavCount)}টা অডিও</span>
                 <span class="mini-badge">${mb} MB</span>
               </div>
             </div>
             <div class="flex">
-              ${hasScript ? `<button type="button" class="btn btn-soft restore-r2" style="padding:6px 12px; font-size:12px;">⬇ Restore</button>` : ""}
-              <button type="button" class="btn-icon del del-r2" title="Cloud থেকে ডিলিট">🗑️</button>
+              ${hasScript ? `<button type="button" class="btn btn-soft restore-r2" style="min-height:34px; padding:0 12px; font-size:12.5px;">এখানে আনো</button>` : ""}
+              <button type="button" class="btn-icon del del-r2" title="ক্লাউড থেকে মুছো" aria-label="ক্লাউড থেকে মুছো">${ic("trash")}</button>
             </div>
           `;
           if (hasScript) row.querySelector(".restore-r2").addEventListener("click", () => restoreProjectFromR2(g));
           row.querySelector(".del-r2").addEventListener("click", async () => {
-            if (!confirm(`"${g.name}" Cloud থেকে স্থায়ীভাবে ডিলিট করতে চান?`)) return;
+            if (!confirm(`"${g.name}" Cloud থেকে স্থায়ীভাবে ডিলিট করতে চান?`)) return;
             const res = await r2DeleteKeys(g.files);
             if (res.failed.length) { alert(`${res.failed.length}টি ফাইল মোছা যায়নি: ${res.firstErr}${r2DeleteHint(res.firstErr)}`); $("listR2ProjectsBtn").click(); return; }
-            toast("Cloud থেকে ডিলিট হয়েছে"); $("listR2ProjectsBtn").click();
+            toast("Cloud থেকে ডিলিট হয়েছে"); $("listR2ProjectsBtn").click();
           });
           box.appendChild(row);
         });
@@ -2863,9 +2454,9 @@
         renderProjectUI();
         await mergeAndPreparePreview(true);
         $("settingsModal").classList.remove("open");
-        toast(`✅ R2 থেকে "${currentProject.title}" রিস্টোর হয়েছে!`);
+        toast(`"${currentProject.title}" ক্লাউড থেকে চলে এসেছে`);
       } catch (err) {
-        alert("Restore ত্রুটি: " + err.message);
+        alert("ক্লাউড থেকে আনা যায়নি: " + err.message);
       }
     }
 
@@ -2909,7 +2500,7 @@
       $("castingBlock").style.display = "none"; $("exportJsonScriptBtn").style.display = "none";
       $("deleteProjectBtn").style.display = "none";
       $("previewSection").classList.remove("active"); $("exportBtn").disabled = true;
-      $("projectSelector").value = ""; toast("নতুন প্রজেক্ট তৈরি করতে প্রস্তুত!");
+      $("projectSelector").value = ""; $("parseSummary").textContent = ""; $("storyBox").open = true; toast("নতুন গল্পের ফাইল দাও");
     });
 
     function buildVoiceOptions(selectedId, query = "") {
@@ -2924,8 +2515,8 @@
 
     function voiceOptionHtml(v, selected) {
       const tag = PREBUILT_SET.has(v.id) ? "⭐ Studio" : (v.language_code || "lib");
-      const g = v.gender ? ` (${v.gender})` : "";
-      return `<option value="${escapeHtml(v.id)}" ${selected ? "selected" : ""}>[${escapeHtml(tag)}] ${escapeHtml(v.display_name || v.id)}${escapeHtml(g)}</option>`;
+      const extra = [PREBUILT_SET.has(v.id) ? "" : tag, v.gender].filter(Boolean).join(", ");
+      return `<option value="${escapeHtml(v.id)}" ${selected ? "selected" : ""}>${escapeHtml(v.display_name || v.id)}${extra ? ` (${escapeHtml(extra)})` : ""}</option>`;
     }
 
     function base64ToArrayBuffer(base64) {
@@ -2965,7 +2556,7 @@
       if (!hasR2Credentials()) {
         $("settingsModal").classList.add("open");
         document.querySelector('[data-tab="r2Tab"]').click();
-        toast("🔒 প্রথমে R2 Access Key ও Secret Key বসিয়ে 'সেটিংস সেভ' চাপুন");
+        toast("আগে Access Key আর Secret Key বসিয়ে 'সেভ করো' চাপো");
       }
       await autoLoadAllVoices(false);
       await buildProjectIndex();
