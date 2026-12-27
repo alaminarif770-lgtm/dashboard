@@ -1788,7 +1788,7 @@
       if (!b?.audioBuffer || !slot || slot.firstChild) return;
       const a = document.createElement("audio");
       a.controls = true; a.preload = "metadata";
-      a._url = URL.createObjectURL(new Blob([b.audioBuffer], { type: "audio/wav" })); a.src = a._url;
+      a._url = URL.createObjectURL(new Blob([asWav(b.audioBuffer)], { type: "audio/wav" })); a.src = a._url;
       slot.appendChild(a);
     }
     function unmountPlayer(el, force = false) {
@@ -2041,7 +2041,9 @@
         return { data: JSON.parse(t) };
       } catch { return { data: {}, cut: true, raw: t.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120), id: (t.match(/"id"\s*:\s*"([^"]{6,})"/) || [])[1] || "" }; }
     }
-    const audioOf = data => ([...(data.steps || [])].reverse().find(s => s.type === "model_output")?.content || []).find(c => c.type === "audio")?.data || "";
+    const audioPart = data => ([...(data.steps || [])].reverse().find(s => s.type === "model_output")?.content || []).find(c => c.type === "audio");
+    const audioOf = data => audioPart(data)?.data || "";
+    const rateOf = data => { const c = audioPart(data) || {}; return Number(c.sample_rate || (String(c.mime_type || "").match(/rate=(\d+)/) || [])[1]) || RAW_RATE; };
     const replyError = data => { const e = (Array.isArray(data) ? data[0] : data)?.error; return typeof e === "string" ? e : e?.message || e?.code || ""; };
 
     // 400: লেখার দোষ, না Key-র দোষ? দুইটা আলাদা Key একই ব্যাচ ফেরত দিলে লেখার; একটা Key দুইটা আলাদা ব্যাচ ফেরত দিলে Key-র।
@@ -2099,8 +2101,8 @@
         return false;
       };
 
-      const finishDone = async (b64, keyObj, model) => {
-        batch.audioBuffer = base64ToArrayBuffer(b64);
+      const finishDone = async (b64, keyObj, model, rate) => {
+        batch.audioBuffer = asWav(base64ToArrayBuffer(b64), rate);
         batch.status = "done"; batch.pending = null; batch.errorMsg = "";
         batch.usedKeyHint = `${keyObj.label} · ${model.includes("lite") ? "Lite" : "Flash"}`;
         if ($("r2AutoSyncCheck").checked && hasR2Credentials()) {
@@ -2125,7 +2127,7 @@
         if (!stillValid()) return false;
         if (r.stop) return stopped();
         if (r.wait) return await finishError(r.wait);
-        if (r.data && audioOf(r.data)) { countUse(k, pend.m, "o"); return await finishDone(audioOf(r.data), k, pend.m); }
+        if (r.data && audioOf(r.data)) { countUse(k, pend.m, "o"); return await finishDone(audioOf(r.data), k, pend.m, rateOf(r.data)); }
         addLog(idx, k, `আগের কাজটা পাওয়া যায়নি (${r.gone || r.failed || "অডিও নেই"}), নতুন করে বানানো হচ্ছে`);
         batch.pending = null;
       }
@@ -2231,7 +2233,7 @@
             noteGood(sentAt); key400.delete(id); key429Streak.set(id, 0); keyCooldown.delete(id); countUse(keyObj, model, "o");
             // ব্যাচ লিস্ট এর মধ্যে বদলে গেলে (ব্লক এডিট/কাস্টিং পরিবর্তন) এই পুরনো ফলাফল বসানো হবে না
             if (!stillValid()) return false;
-            return await finishDone(b64, keyObj, model);
+            return await finishDone(b64, keyObj, model, rateOf(data));
           } catch (err) {
             hardErrors++; lastErr = `নেট সমস্যা: ${err.message || err}`; addLog(idx, keyObj, lastErr);
             if (hardErrors >= 3) return await finishError(lastErr);
@@ -2362,7 +2364,8 @@
     const breathe = () => new Promise(r => setTimeout(r, 0));     // পাতাকে মাঝে মাঝে দম নিতে দেয়
     let mergeRun = 0;                                             // নতুন মার্জ শুরু হলে পুরনোটা থেমে যায়
 
-    async function decodeBatchMono(arrayBuffer) {
+    async function decodeBatchMono(stored) {
+      const arrayBuffer = asWav(stored);
       let buf;
       const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       try {
@@ -2940,6 +2943,15 @@
       view.setUint16(32, 2, true); view.setUint16(34, 16, true); w(36, "data");
       view.setUint32(40, dataSize, true);
       return view.buffer;
+    }
+
+    // গুগল কখনো WAV দেয়, কখনো মাথা (header) ছাড়া কাঁচা ১৬-বিট আওয়াজ (background-এ)। কাঁচা হলে মাথা বসানো হয়, নইলে বাজে না।
+    const RAW_RATE = 24000;
+    function asWav(buf, rate = RAW_RATE) {
+      if (/^(RIFF|OggS|fLaC|ID3)/.test(String.fromCharCode(...new Uint8Array(buf, 0, Math.min(4, buf.byteLength))))) return buf;
+      const samples = buf.byteLength >> 1, out = new Uint8Array(44 + samples * 2);
+      out.set(new Uint8Array(wavHeader(samples, rate))); out.set(new Uint8Array(buf, 0, samples * 2), 44);
+      return out.buffer;
     }
 
     // Boot
