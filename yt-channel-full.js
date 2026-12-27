@@ -92,7 +92,7 @@
         `${T.fmtDate(v.publishedAt)} • ${T.formatDuration(v.durationSec)} • ${esc(v.category)}${v.language ? " • " + esc(v.language) : ""}<br>` +
         `ভিউ ${T.fmtNum(v.views)} • লাইক ${T.fmtNum(v.likes)} • কমেন্ট ${T.fmtNum(v.comments)}<br>` +
         `${esc(v.definition.toUpperCase())} • ক্যাপশন ${v.hasCaptions ? "আছে" : "আপলোড করা নেই"} • বাচ্চাদের জন্য: ${v.madeForKids ? "হ্যাঁ" : "না"}</div></div>` +
-        `<div class="btn-row"><a class="btn btn-sm" href="${esc(v.url)}" target="_blank" rel="noopener">ভিডিও খুলুন ↗</a>` +
+        `<div class="btn-row"><a class="btn btn-sm" href="${esc(v.url)}" target="_blank" rel="noopener">ভিডিও খোলো ↗</a>` +
         v.thumbOptions.map((t) => `<a class="btn btn-sm" href="${esc(t.url)}" target="_blank" rel="noopener">থাম্বনেল ${esc(t.quality)}</a>`).join("") +
         `<a class="btn btn-primary btn-sm" href="yt-video-deep.html?v=${encodeURIComponent(v.id)}">ডিপ অ্যানালাইসিস</a></div>` +
         block("টাইটেল", v.title) + block("ডেসক্রিপশন", v.description) + chips("কিওয়ার্ড / ট্যাগ", v.tags) +
@@ -118,7 +118,7 @@
     const key = await T.readKey();
     if (!key) return;
     const parsed = T.parseChannelInput($("channelInput").value);
-    if (!parsed) return T.showStatus("চ্যানেলের সঠিক লিংক বা @Handle দিন।", "error");
+    if (!parsed) return T.showStatus("চ্যানেলের সঠিক লিংক বা @নাম দাও।", "error");
     $("goBtn").disabled = true;
     $("channelCard").classList.remove("show");
     $("toolbar").classList.remove("show");
@@ -143,7 +143,7 @@
       $("toolbar").classList.add("show");
       T.showStatus(`${videos.length}টি ভিডিওর সব তথ্য পাওয়া গেছে।`, "success");
     } catch (e) {
-      T.showStatus("ত্রুটি: " + e.message, "error");
+      T.showStatus("হয়নি: " + e.message, "error");
     } finally {
       $("goBtn").disabled = false;
     }
@@ -185,7 +185,7 @@
   }
 
   $("allBtn").addEventListener("click", async () => {
-    if (typeof JSZip === "undefined") return T.showStatus("JSZip লোড হয়নি। পেজ রিলোড দিন।", "error");
+    if (typeof JSZip === "undefined") return T.showStatus("JSZip লোড হয়নি। পেজ আবার খোলো।", "error");
     $("allBtn").disabled = true;
     try {
       const zip = new JSZip(), bom = "\uFEFF";
@@ -210,7 +210,7 @@
         T.showStatus(`ZIP তৈরি হচ্ছে... ${i + 1}/${videos.length}`);
       }
       T.downloadBlob(await zip.generateAsync({ type: "blob" }), `${name}_complete.zip`);
-      T.showStatus(`ডাউনলোড শুরু হয়েছে: ${videos.length}টি ভিডিওর তথ্য।\nস্ক্রিপ্ট/অ্যানালাইসিস আছে ${deep}টি ভিডিওর।` + (failed ? `\n${failed}টি থাম্বনেল আনা যায়নি।` : ""), "success");
+      T.showStatus(`নামা শুরু হয়েছে: ${videos.length}টি ভিডিওর তথ্য।\nস্ক্রিপ্ট/অ্যানালাইসিস আছে ${deep}টি ভিডিওর।` + (failed ? `\n${failed}টি থাম্বনেল আনা যায়নি।` : ""), "success");
     } catch (e) {
       T.showStatus("ZIP বানানো যায়নি: " + e.message, "error");
     } finally {
@@ -218,7 +218,7 @@
     }
   });
   $("zipBtn").addEventListener("click", async () => {
-    if (typeof JSZip === "undefined") return T.showStatus("JSZip লোড হয়নি। পেজ রিলোড দিন।", "error");
+    if (typeof JSZip === "undefined") return T.showStatus("JSZip লোড হয়নি। পেজ আবার খোলো।", "error");
     $("zipBtn").disabled = true;
     const zip = new JSZip();
     let done = 0, failed = 0;

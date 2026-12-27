@@ -3,34 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>চ্যানেল তুলনা • Studio Dashboard</title>
-  <link rel="stylesheet" href="yt-tools.css">
-  <link rel="stylesheet" href="theme.css">
+  <title>চ্যানেল তুলনা</title>
+  <link rel="preload" href="fonts/noto-sans-bengali.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="look.css">
 </head>
 <body>
-  <div class="backbar"><a href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ড্যাশবোর্ড</a></div>
+  <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="studio-header">
-      <div class="header-content"><h1 class="header-title"><span class="highlight">চ্যানেল</span> তুলনা</h1></div>
-    </header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>চ্যানেল তুলনা</h1></header>
+    <p class="lead">তোমার চ্যানেল আর অন্যদের চ্যানেল পাশাপাশি দেখো।</p>
 
     <section class="card">
-      <div class="card-top-bar"><div class="step-pill"><span class="step-num">1</span><span>ধাপ ১ • চ্যানেল দিন (২–৩টি)</span></div></div>
       <div id="keyBanner" class="key-banner hidden"></div>
       <div class="form-grid">
-        <div class="field wide"><label class="field-label" for="ch1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>আপনার চ্যানেল</label><input type="text" id="ch1" placeholder="@YourChannel" autocomplete="off" /></div>
-        <div class="field"><label class="field-label" for="ch2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>প্রতিযোগী চ্যানেল ১</label><input type="text" id="ch2" placeholder="@Competitor1" autocomplete="off" /></div>
-        <div class="field"><label class="field-label" for="ch3"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>প্রতিযোগী চ্যানেল ২ (ঐচ্ছিক)</label><input type="text" id="ch3" placeholder="@Competitor2" autocomplete="off" /></div>
-        <div class="field"><label class="field-label" for="limitSelect"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>প্রতি চ্যানেলে কতগুলো সাম্প্রতিক লং ভিডিও?</label><select id="limitSelect"><option value="30" selected>সর্বশেষ ৩০টি</option><option value="50">সর্বশেষ ৫০টি</option><option value="100">সর্বশেষ ১০০টি</option></select></div>
+        <div class="field wide"><label class="field-label" for="ch1">তোমার চ্যানেল</label><input type="text" id="ch1" placeholder="@MONER_BHOY_1" autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="ch2">অন্য চ্যানেল</label><input type="text" id="ch2" placeholder="@নাম" autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="ch3">আরেকটা (না দিলেও চলে)</label><input type="text" id="ch3" placeholder="@নাম" autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="limitSelect">কয়টা নতুন ভিডিও দেখব</label><select id="limitSelect"><option value="30" selected>সর্বশেষ ৩০টি</option><option value="50">সর্বশেষ ৫০টি</option><option value="100">সর্বশেষ ১০০টি</option></select></div>
       </div>
-      <button type="button" class="btn btn-primary block" id="goBtn">তুলনা করুন</button>
+      <button type="button" class="btn btn-primary block" id="goBtn">তুলনা করো</button>
       <div id="statusBox" class="status"></div>
       <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
     </section>
 
     <section id="toolbar" class="card result-card">
       <div class="card-top-bar">
-        <div class="step-pill"><span class="step-num">2</span><span>ধাপ ২ • পাশাপাশি তুলনা</span></div>
+        <h2 class="card-title">ফলাফল</h2>
       </div>
       <div class="result-title">সবুজ ঘর = ওই সারিতে সবচেয়ে ভালো</div>
       <div id="table"></div>
@@ -68,7 +66,7 @@
       const key = await T.readKey();
       if (!key) return;
       const inputs = ["ch1", "ch2", "ch3"].map((id) => $(id).value.trim()).filter(Boolean);
-      if (inputs.length < 2) return T.showStatus("কমপক্ষে ২টি চ্যানেল দিন।", "error");
+      if (inputs.length < 2) return T.showStatus("কমপক্ষে ২টি চ্যানেল দাও।", "error");
       $("goBtn").disabled = true;
       $("toolbar").classList.remove("show");
       try {
@@ -98,11 +96,11 @@
           return `<tr><td>${label}</td>` + vals.map((v) => `<td class="num${best != null && v === best ? " best" : ""}">${v == null ? "—" : show(v)}</td>`).join("") + "</tr>";
         }).join("");
         $("table").innerHTML = `<div class="tbl-wrap"><table class="cmp"><thead>${head}</thead><tbody>${body}</tbody></table></div>` +
-          '<p class="hint">সাম্প্রতিক হিসাব শুধু লং ভিডিওর (Shorts বাদ)। "গড় দৈর্ঘ্য"-তে ভালো-খারাপ ধরা হয়নি।</p>';
+          '<p class="hint">সাম্প্রতিক হিসাব শুধু বড় ভিডিওর (Shorts বাদ)। "গড় দৈর্ঘ্য"-তে ভালো-খারাপ ধরা হয়নি।</p>';
         $("toolbar").classList.add("show");
         T.showStatus("তুলনা সম্পূর্ণ!", "success");
       } catch (e) {
-        T.showStatus("ত্রুটি: " + e.message, "error");
+        T.showStatus("হয়নি: " + e.message, "error");
       } finally {
         $("goBtn").disabled = false;
       }

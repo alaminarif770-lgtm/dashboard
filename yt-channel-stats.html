@@ -3,26 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>চ্যানেল অ্যানালাইজার • Studio Dashboard</title>
-  <link rel="stylesheet" href="yt-tools.css">
-  <link rel="stylesheet" href="theme.css">
+  <title>চ্যানেলের হিসাব</title>
+  <link rel="preload" href="fonts/noto-sans-bengali.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="look.css">
 </head>
 <body>
-  <div class="backbar"><a href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ড্যাশবোর্ড</a></div>
+  <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="studio-header">
-      <div class="header-content"><h1 class="header-title"><span class="highlight">চ্যানেল</span> অ্যানালাইজার</h1></div>
-    </header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>চ্যানেলের হিসাব</h1></header>
+    <p class="lead">কোন ভিডিও ভালো চলে, কখন আপলোড করলে ভালো, সব এক জায়গায়।</p>
 
     <section class="card">
-      <div class="card-top-bar"><div class="step-pill"><span class="step-num">1</span><span>ধাপ ১ • চ্যানেল নির্বাচন</span></div></div>
       <div id="keyBanner" class="key-banner hidden"></div>
       <div class="form-grid">
-        <div class="field wide"><label class="field-label" for="channelInput"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>চ্যানেলের লিংক, @Handle বা Channel ID</label><input type="text" id="channelInput" placeholder="যেমন: @MonerBhoot" autocomplete="off" /></div>
-        <div class="field"><label class="field-label" for="limitSelect"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>কতগুলো সাম্প্রতিক ভিডিও বিশ্লেষণ?</label><select id="limitSelect"><option value="50">সর্বশেষ ৫০টি</option><option value="100" selected>সর্বশেষ ১০০টি</option><option value="200">সর্বশেষ ২০০টি</option></select></div>
-        <div class="field"><label class="field-label" for="videoTypeSelect"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>ভিডিওর ধরন</label><select id="videoTypeSelect"><option value="long_uulf" selected>শুধুমাত্র লং ভিডিও (Shorts বাদ)</option><option value="all">সব ভিডিও (Shorts সহ)</option></select></div>
+        <div class="field wide"><label class="field-label" for="channelInput">চ্যানেলের লিংক বা @নাম</label><input type="text" id="channelInput" placeholder="যেমন: @MONER_BHOY_1" autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="limitSelect">কয়টা ভিডিও দেখব</label><select id="limitSelect"><option value="50">সর্বশেষ ৫০টি</option><option value="100" selected>সর্বশেষ ১০০টি</option><option value="200">সর্বশেষ ২০০টি</option></select></div>
+        <div class="field"><label class="field-label" for="videoTypeSelect">ভিডিওর ধরন</label><select id="videoTypeSelect"><option value="long_uulf" selected>শুধু বড় ভিডিও</option><option value="all">সব ভিডিও (Shorts সহ)</option></select></div>
       </div>
-      <button type="button" class="btn btn-primary block" id="fetchBtn">পুরো চ্যানেল বিশ্লেষণ করুন</button>
+      <button type="button" class="btn btn-primary block" id="fetchBtn">হিসাব দেখাও</button>
       <div id="statusBox" class="status"></div>
       <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
     </section>
@@ -30,7 +28,7 @@
     <div id="out" class="out-stack">
       <section class="card">
         <div class="card-top-bar">
-          <div class="step-pill"><span class="step-num">2</span><span>ধাপ ২ • চ্যানেল প্রোফাইল</span></div>
+          <h2 class="card-title">চ্যানেল</h2>
           <button class="btn btn-ok btn-sm" id="csvBtn">ভিডিও ডেটা CSV</button>
         </div>
         <div class="ch-head"><img id="chImg" alt="" /><div><h2 id="chName"></h2><p id="chMeta"></p></div></div>
@@ -40,31 +38,31 @@
       </section>
 
       <section class="card">
-        <div class="card-top-bar"><div class="step-pill"><span class="step-num">3</span><span>ধাপ ৩ • সাম্প্রতিক পারফরম্যান্স</span></div></div>
+        <div class="card-top-bar"><h2 class="card-title">নতুন ভিডিওগুলো কেমন চলছে</h2></div>
         <p class="card-note" id="sampleNote"></p>
         <div class="stats" id="vidStats"></div>
         <div id="insights"></div>
       </section>
 
       <section class="card">
-        <div class="card-top-bar"><div class="step-pill"><span class="step-num">4</span><span>ধাপ ৪ • ভিউ ট্রেন্ড (পুরনো → নতুন)</span></div></div>
+        <div class="card-top-bar"><h2 class="card-title">ভিউ বাড়ছে না কমছে (পুরনো থেকে নতুন)</h2></div>
         <div id="trend"></div>
-        <p class="hint">লাল কলাম = গড়ের উপরে চলা ভিডিও। কলামের উপর ধরলে (বা চাপলে) টাইটেল দেখা যাবে।</p>
+        <p class="hint">লাল দাগ মানে গড়ের চেয়ে ভালো চলেছে। দাগে চাপলে ভিডিওর নাম দেখাবে।</p>
       </section>
 
       <section class="card">
-        <div class="card-top-bar"><div class="step-pill"><span class="step-num">5</span><span>ধাপ ৫ • ডিউরেশন ও আপলোড সময়</span></div></div>
+        <div class="card-top-bar"><h2 class="card-title">কত বড় ভিডিও, কখন আপলোড</h2></div>
         <div class="two-col">
           <div><div class="sub-title">ভিডিওর দৈর্ঘ্য অনুযায়ী গড় ভিউ</div><div id="durBars"></div></div>
           <div><div class="sub-title">সপ্তাহের বার অনুযায়ী গড় ভিউ</div><div id="dayBars"></div></div>
           <div><div class="sub-title">দিনের সময় অনুযায়ী গড় ভিউ</div><div id="hourBars"></div></div>
           <div><div class="sub-title">মাসিক আপলোড (শেষ ১২ মাস)</div><div id="monthCols"></div></div>
         </div>
-        <p class="hint">সময় আপনার ডিভাইসের টাইমজোন (বাংলাদেশ সময় ধরলে) অনুযায়ী। ছোট নমুনায় ফল নির্দেশক মাত্র।</p>
+        <p class="hint">সময়গুলো তোমার ফোনের ঘড়ি ধরে। অল্প ভিডিও হলে শুধু একটা ধারণা দেয়।</p>
       </section>
 
       <section class="card">
-        <div class="card-top-bar"><div class="step-pill"><span class="step-num">6</span><span>ধাপ ৬ • সেরা ও দুর্বল ভিডিও</span></div></div>
+        <div class="card-top-bar"><h2 class="card-title">সবচেয়ে ভালো আর খারাপ ভিডিও</h2></div>
         <div class="sub-title">সবচেয়ে বেশি ভিউ (টপ ১০)</div>
         <div id="topTable"></div>
         <div class="sub-title" style="margin-top:16px">সবচেয়ে কম ভিউ (নিচের ৫)</div>
@@ -72,7 +70,7 @@
       </section>
 
       <section class="card">
-        <div class="card-top-bar"><div class="step-pill"><span class="step-num">7</span><span>ধাপ ৭ • জনপ্রিয় ট্যাগ</span></div></div>
+        <div class="card-top-bar"><h2 class="card-title">বেশি ব্যবহার করা ট্যাগ</h2></div>
         <div id="tags"></div>
       </section>
     </div>
@@ -123,7 +121,7 @@
 
       if (!vids.length) {
         $("sampleNote").textContent = "";
-        $("vidStats").innerHTML = '<p class="empty">নির্বাচিত ফিল্টারে কোনো ভিডিও পাওয়া যায়নি।</p>';
+        $("vidStats").innerHTML = '<p class="empty">কোনো ভিডিও পাওয়া যায়নি।</p>';
         ["insights", "trend", "durBars", "dayBars", "hourBars", "monthCols", "topTable", "bottomTable", "tags"].forEach((id) => ($(id).innerHTML = ""));
         return;
       }
@@ -165,7 +163,7 @@
         (avgViews > T.median(views) * 1.5 ? " — কয়েকটা বড় হিট গড় টেনে তুলেছে, সাধারণ ভিডিও তার চেয়ে কম পায়।" : " — ভিউ মোটামুটি সমানভাবে ছড়ানো।"));
       lines.push(`${vids.length}টির মধ্যে <b>${above}টি</b> গড়ের উপরে, <b>${hits}টি</b> গড়ের দ্বিগুণ বা বেশি।`);
       lines.push(`সবচেয়ে বেশি ভিউ: <b>${T.escapeHtml(maxV.title)}</b> (${T.fmtNum(maxV.views)})।`);
-      $("insights").innerHTML = lines.map((l) => `<div class="insight">💡<div>${l}</div></div>`).join("");
+      $("insights").innerHTML = lines.map((l) => `<div class="insight"><div>${l}</div></div>`).join("");
 
       // trend (oldest -> newest)
       const chrono = [...vids].reverse();
@@ -207,7 +205,7 @@
       const key = await T.readKey();
       if (!key) return;
       const parsed = T.parseChannelInput($("channelInput").value);
-      if (!parsed) return T.showStatus("অনুগ্রহ করে চ্যানেলের সঠিক লিংক বা @Handle দিন।", "error");
+      if (!parsed) return T.showStatus("চ্যানেলের সঠিক লিংক বা @নাম দাও।", "error");
       $("fetchBtn").disabled = true;
       $("out").style.display = "none";
       T.showStatus("বিশ্লেষণ চলছে...", "info");
@@ -220,9 +218,9 @@
         });
         render(ch, sample);
         $("out").style.display = "flex";
-        T.showStatus("বিশ্লেষণ সম্পূর্ণ! নিচে স্ক্রল করে দেখুন।", "success");
+        T.showStatus("বিশ্লেষণ সম্পূর্ণ! নিচে স্ক্রল করে দেখো।", "success");
       } catch (e) {
-        T.showStatus("ত্রুটি: " + e.message, "error");
+        T.showStatus("হয়নি: " + e.message, "error");
       } finally {
         $("fetchBtn").disabled = false;
       }

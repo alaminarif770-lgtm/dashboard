@@ -3,711 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gmail Cloner • White & Red Studio</title>
+  <title>জিমেইলের নতুন ঠিকানা</title>
+  <link rel="preload" href="fonts/noto-sans-bengali.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="look.css">
   <style>
-    :root {
-      --primary: #DC2626;
-      --secondary: #B91C1C;
-      --bg: #F8F9FC;
-      --card: #FFFFFF;
-      --soft-accent: #FFF1F2;
-      --soft-accent-border: #FECDD3;
-      --border: #E5E7EB;
-      --text: #111827;
-      --text-secondary: #6B7280;
-      --success: #16A34A;
-      --success-bg: #F0FDF4;
-      --success-border: #BBF7D0;
-      --warning: #D97706;
-      --shadow-card: 0 8px 26px rgba(17, 24, 39, 0.05), 0 1px 4px rgba(17, 24, 39, 0.03);
-      --shadow-red: 0 8px 20px rgba(220, 38, 38, 0.22);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
-    }
-
-    html, body {
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100dvh;
-      overflow-x: hidden;
-    }
-
-    body {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 14px 12px 44px;
-    }
-
-    .bg-wave-top {
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 200px;
-      pointer-events: none; z-index: 0; overflow: hidden;
-    }
-    .bg-wave-bottom {
-      position: fixed;
-      bottom: 0; left: 0; width: 100%; height: 100px;
-      pointer-events: none; z-index: 0; overflow: hidden;
-    }
-
-    .studio-wrapper {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 680px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    /* ================= HEADER ================= */
-    .studio-header {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(254, 205, 211, 0.9);
-      border-radius: 20px;
-      padding: 14px 18px;
-      box-shadow: var(--shadow-card);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .infinity-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #EF4444, #B91C1C);
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: var(--shadow-red);
-    }
-
-    .header-title {
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.2;
-      letter-spacing: -0.3px;
-    }
-    .header-title .highlight { color: var(--primary); }
-    .header-sub {
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    .main-email-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--soft-accent);
-      border: 1px solid var(--soft-accent-border);
-      padding: 7px 12px;
-      border-radius: 999px;
-      max-width: 100%;
-    }
-
-    .main-email-text {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--secondary);
-      max-width: 185px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .edit-email-btn {
-      border: none;
-      background: #FFFFFF;
-      color: var(--primary);
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-      flex-shrink: 0;
-    }
-    .edit-email-btn:hover { background: var(--primary); color: #FFFFFF; }
-
-    /* ================= TABS ================= */
-    .nav-bar {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 6px;
-      box-shadow: var(--shadow-card);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .nav-tab {
-      border: none;
-      background: #F3F4F6;
-      color: var(--text-secondary);
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 9px 8px;
-      border-radius: 11px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: 0.15s;
-      white-space: nowrap;
-    }
-
-    .nav-tab.active {
-      background: var(--primary);
-      color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
-    }
-
-    .tab-badge {
-      background: rgba(255, 255, 255, 0.25);
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-    }
-    .nav-tab:not(.active) .tab-badge {
-      background: #E5E7EB;
-      color: var(--text);
-    }
-
-    /* ================= VIEWS & CARDS ================= */
-    .view-panel { display: none; flex-direction: column; gap: 12px; }
-    .view-panel.active { display: flex; animation: fadeIn 0.18s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .card-top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .step-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--primary);
-      color: #FFFFFF;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 5px 13px;
-      border-radius: 999px;
-      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
-    }
-
-    .optional-pill {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--secondary);
-      background: var(--soft-accent);
-      border: 1px solid var(--soft-accent-border);
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-
-    .field-label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 7px;
-    }
-
-    input[type="text"], input[type="email"] {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 13px;
-      border: 1.5px solid var(--border);
-      background: #FFFFFF;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
-    }
-
-    .btn {
-      border: none;
-      border-radius: 13px;
-      padding: 12px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      touch-action: manipulation;
-      user-select: none;
-      transition: transform 0.14s ease, opacity 0.15s ease;
-    }
-    .btn:active:not(:disabled) { transform: scale(0.98); }
-    .btn-full { width: 100%; }
-
-    .btn-red {
-      background: linear-gradient(135deg, #EF4444 0%, var(--primary) 55%, var(--secondary) 100%);
-      color: #FFFFFF;
-      box-shadow: var(--shadow-red);
-    }
-    .btn-soft {
-      background: var(--soft-accent);
-      border: 1px solid var(--soft-accent-border);
-      color: var(--secondary);
-    }
-    .btn-outline {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    .btn-success {
-      background: linear-gradient(135deg, #22C55E 0%, var(--success) 100%);
-      color: #FFFFFF;
-    }
-
-    /* Result Box */
-    .result-box {
-      display: none;
-      margin-top: 14px;
-      background: linear-gradient(135deg, #FFF5F6 0%, #FFF1F2 100%);
-      border: 1.5px dashed #FCA5A5;
-      border-radius: 16px;
-      padding: 14px;
-      animation: fadeIn 0.22s ease;
-    }
-    .result-box.show { display: block; }
-
-    .result-tag {
-      font-size: 10.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--secondary);
-      letter-spacing: 0.4px;
-      margin-bottom: 4px;
-    }
-
-    .generated-address {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--text);
-      word-break: break-all;
-      margin-bottom: 10px;
-      line-height: 1.35;
-    }
-
-    /* List Items */
-    .list-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .alias-row {
-      background: #FFFBFB;
-      border: 1px solid var(--soft-accent-border);
-      border-radius: 15px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .alias-row.trash-row {
-      flex-direction: column;
-      align-items: stretch;
-      background: #FAFAFA;
-      border-color: var(--border);
-    }
-
-    .alias-info { min-width: 0; flex: 1; }
-    .alias-email {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .trash-row .alias-email {
-      text-decoration: line-through;
-      color: var(--text-secondary);
-    }
-    .alias-date {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-      font-weight: 600;
-    }
-
-    .row-actions {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #FFFFFF;
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .icon-btn:hover {
-      border-color: #FCA5A5;
-      background: var(--soft-accent);
-      color: var(--primary);
-    }
-    .icon-btn.del:hover {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #FFFFFF;
-    }
-
-    .trash-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .empty-msg {
-      text-align: center;
-      padding: 28px 14px;
-      border: 1.5px dashed #FECDD3;
-      background: #FFFBFB;
-      border-radius: 16px;
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .btn-delete-all {
-      border: 1px solid #FCA5A5;
-      background: #FEF2F2;
-      color: var(--secondary);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .btn-delete-all:hover {
-      background: var(--primary);
-      color: #FFFFFF;
-      border-color: var(--primary);
-    }
-
-    /* ================= MODALS ================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(17, 24, 39, 0.55);
-      backdrop-filter: blur(5px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; animation: fadeIn 0.15s ease-out; }
-
-    .modal-card {
-      width: 100%;
-      max-width: 380px;
-      background: #FFFFFF;
-      border: 1px solid var(--soft-accent-border);
-      border-radius: 22px;
-      padding: 22px;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.25);
-    }
-
-    .modal-center { text-align: center; }
-
-    .modal-icon-circle {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: var(--soft-accent);
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 12px;
-    }
-
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    /* ================= SNACKBAR ================= */
-    .snackbar {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #111827;
-      color: #FFFFFF;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
-      border-left: 4px solid var(--primary);
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      opacity: 0;
-      visibility: hidden;
-      transition: 0.25s ease;
-      z-index: 90;
-      white-space: nowrap;
-    }
-    .snackbar.show {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    @media (max-width: 540px) {
-      body { padding: 10px 10px 32px; }
-      .studio-header { padding: 12px 14px; }
-      .header-title { font-size: 18px; }
-      .main-email-pill { width: 100%; justify-content: space-between; }
-      .main-email-text { max-width: none; }
-      .card { padding: 15px; }
-      input[type="text"], input[type="email"] { font-size: 16px; }
-    }
+    .main-mail { display: flex; align-items: center; gap: 10px; } .main-mail > span { flex: 1; min-width: 0; } .main-mail b { display: block; overflow-wrap: anywhere; }
+    .nav-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #EFE8E9; border-radius: 13px; padding: 4px; }
+    .nav-tab { border: 0; background: none; min-height: 42px; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: var(--text-secondary); } .nav-tab.active { background: #FFF; color: var(--text); }
+    .view-panel { display: none; flex-direction: column; gap: 14px; } .view-panel.active { display: flex; }
+    .result-box { display: none; margin-top: 14px; background: var(--success-bg); border-radius: 13px; padding: 13px; } .result-box.show { display: block; }
+    .generated-address { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; margin: 2px 0 11px; }
+    .alias-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); } .alias-row:first-child { border-top: 0; } .alias-row.trash-row { flex-direction: column; align-items: stretch; }
+    .alias-info { flex: 1; min-width: 0; } .alias-email { font-weight: 600; overflow-wrap: anywhere; } .alias-date { font-size: 12px; color: var(--text-secondary); }
+    .row-actions, .trash-btns { display: flex; gap: 7px; } .trash-btns .btn { flex: 1; } .empty-msg { text-align: center; color: var(--text-secondary); padding: 22px 0; }
   </style>
-  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-  <div class="backbar"><a href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ড্যাশবোর্ড</a></div>
-  <svg class="bg-wave-top" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="#DC2626" fill-opacity="0.06" d="M0,0 L1440,0 L1440,115 C1220,185 960,35 620,105 C320,165 140,85 0,135 Z"></path>
-  </svg>
-  <svg class="bg-wave-bottom" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="#DC2626" fill-opacity="0.07" d="M0,100 L1440,100 L1440,30 C1140,85 820,10 470,60 C220,95 90,45 0,70 Z"></path>
-  </svg>
-
+  <script src="look.js"></script>
   <main class="studio-wrapper">
-    <!-- HEADER -->
-    <header class="studio-header">
-      <div class="header-left">
-        <div class="infinity-logo" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="header-title"><span class="highlight">Gmail</span> Cloner</h1>
-          <div class="header-sub">Gmail Alias Vault • Cloud Sync</div>
-        </div>
-      </div>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>জিমেইলের নতুন ঠিকানা</h1></header>
+    <p class="lead">একটা জিমেইল থেকে যত খুশি আলাদা ঠিকানা। সব মেইল তোমার একই ইনবক্সে আসবে।</p>
+    <section class="card main-mail"><span><small class="muted">তোমার জিমেইল</small><b id="mainEmailDisplay">আসছে…</b></span><button type="button" class="icon-btn" id="openSettingsBtn" aria-label="জিমেইল বদলাও"><svg class="ic"><use href="#i-edit"/></svg></button></section>
 
-      <div class="main-email-pill">
-        <span class="main-email-text" id="mainEmailDisplay">Loading...</span>
-        <button type="button" class="edit-email-btn" id="openSettingsBtn" title="Edit Main Email" aria-label="Edit Main Email">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20h9"/>
-            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- NAVIGATION TABS -->
     <nav class="nav-bar">
-      <button type="button" class="nav-tab active" data-view="home">
-        <span>Home</span>
-      </button>
-      <button type="button" class="nav-tab" data-view="active">
-        <span>Active</span>
-        <span class="tab-badge" id="activeCountBadge">0</span>
-      </button>
-      <button type="button" class="nav-tab" data-view="trash">
-        <span>Trash</span>
-        <span class="tab-badge" id="trashCountBadge">0</span>
-      </button>
+      <button type="button" class="nav-tab active" data-view="home">নতুন</button>
+      <button type="button" class="nav-tab" data-view="active">তালিকা <span id="activeCountBadge">০</span></button>
+      <button type="button" class="nav-tab" data-view="trash">মুছে ফেলা <span id="trashCountBadge">০</span></button>
     </nav>
 
-    <!-- VIEW 1: HOME -->
     <section class="view-panel active" id="homeView">
       <div class="card">
-        <div class="card-top-bar">
-          <div class="step-pill">Create New Alias</div>
-          <span class="optional-pill">Cloud Synced</span>
-        </div>
-
-        <label class="field-label" for="labelInput">
-          <span>Email Label (পছন্দের নাম)</span>
-          <span style="font-size:11px; color:var(--text-secondary);">Optional</span>
-        </label>
-        <input type="text" id="labelInput" placeholder="যেমন: ytchannel1 বা খালি রাখুন" style="margin-bottom:12px;" />
-
-        <button type="button" class="btn btn-red btn-full" id="generateBtn">
-          <span>Generate Email</span>
-        </button>
-
+        <label class="field-label" for="labelInput">কী নামে চাও? খালি রাখলে নিজে একটা বানাবে।</label>
+        <input type="text" id="labelInput" placeholder="যেমন: ytchannel1" autocomplete="off" autocapitalize="off" style="margin-bottom:12px" />
+        <button type="button" class="btn btn-primary block" id="generateBtn">নতুন ঠিকানা বানাও</button>
         <div class="result-box" id="resultSection">
-          <div class="result-tag">Ready to use</div>
+          <small class="muted">এটা এখনই ব্যবহার করতে পারো</small>
           <div class="generated-address" id="emailDisplay">...</div>
-          <button type="button" class="btn btn-outline btn-full" id="copyResultBtn" style="padding:9px 14px; font-size:13px;">
-            Copy Email
-          </button>
+          <button type="button" class="btn block" id="copyResultBtn"><svg class="ic"><use href="#i-copy"/></svg>কপি করো</button>
         </div>
       </div>
-
-      <div class="card" id="homeRecentContainer" style="display:none;">
-        <div class="card-top-bar" style="margin-bottom:10px;">
-          <strong style="font-size:14.5px;">Recently Created</strong>
-          <button type="button" class="btn btn-soft" id="seeAllActiveBtn" style="padding:5px 11px; font-size:11.5px;">সব দেখুন →</button>
-        </div>
-        <div class="list-stack" id="homeRecentList"></div>
+      <div class="card" id="homeRecentContainer" style="display:none">
+        <div class="card-top-bar" style="margin-bottom:4px"><h2 class="card-title">শেষ যেগুলো বানিয়েছ</h2><button type="button" class="btn btn-sm" id="seeAllActiveBtn">সব দেখো</button></div>
+        <div id="homeRecentList"></div>
       </div>
     </section>
 
-    <!-- VIEW 2: ACTIVE LIST -->
-    <section class="view-panel" id="activeView">
-      <div class="card">
-        <div class="card-top-bar">
-          <div class="step-pill">Active Email List</div>
-          <span class="optional-pill" id="activeListSummary">0টি</span>
-        </div>
-        <div class="list-stack" id="activeList">
-          <div class="empty-msg">লোড হচ্ছে...</div>
-        </div>
-      </div>
-    </section>
+    <section class="view-panel" id="activeView"><div class="card">
+      <div class="card-top-bar" style="margin-bottom:4px"><h2 class="card-title"><svg class="ic"><use href="#i-mail"/></svg>সব ঠিকানা</h2><span class="muted" id="activeListSummary">০টা</span></div>
+      <div id="activeList"><div class="empty-msg">আসছে…</div></div>
+    </div></section>
 
-    <!-- VIEW 3: TRASH LIST -->
-    <section class="view-panel" id="trashView">
-      <div class="card">
-        <div class="card-top-bar">
-          <div class="step-pill">Deleted Emails</div>
-          <button type="button" class="btn-delete-all" id="deleteAllBtn">Delete All</button>
-        </div>
-        <div class="list-stack" id="trashList">
-          <div class="empty-msg">Trash খালি আছে</div>
-        </div>
-      </div>
-    </section>
+    <section class="view-panel" id="trashView"><div class="card">
+      <div class="card-top-bar" style="margin-bottom:4px"><h2 class="card-title"><svg class="ic"><use href="#i-trash"/></svg>মুছে ফেলা</h2><button type="button" class="btn btn-sm" id="deleteAllBtn">সব একেবারে মোছো</button></div>
+      <div id="trashList"><div class="empty-msg">এখানে কিছু নেই</div></div>
+    </div></section>
   </main>
 
-  <!-- MODAL: SETTINGS (MAIN EMAIL) -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="modal-card">
-      <h3 style="font-size:17px; font-weight:800; margin-bottom:10px;">Main Gmail পরিবর্তন করুন</h3>
-      <input type="email" id="newMainEmailInput" placeholder="example@gmail.com" />
-      <div class="modal-actions">
-        <button type="button" class="btn btn-outline" data-close-modal="settingsModal">Cancel</button>
-        <button type="button" class="btn btn-red" id="saveMainEmailBtn">Save</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: MOVE TO TRASH -->
-  <div class="modal-backdrop" id="deleteModal">
-    <div class="modal-card modal-center">
-      <div class="modal-icon-circle">🗑️</div>
-      <h3 style="font-size:17px; font-weight:800;">Move to Trash?</h3>
-      <p id="deleteTargetEmail" style="font-size:12.5px; color:var(--text-secondary); margin-top:6px; word-break:break-all;">--</p>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-outline" data-close-modal="deleteModal">Cancel</button>
-        <button type="button" class="btn btn-red" id="confirmSoftDeleteBtn">Yes, Delete</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: PERMANENT DELETE SINGLE -->
-  <div class="modal-backdrop" id="permDeleteModal">
-    <div class="modal-card modal-center">
-      <div class="modal-icon-circle">⚠️</div>
-      <h3 style="font-size:17px; font-weight:800; color:var(--primary);">Delete Forever?</h3>
-      <p style="font-size:12.5px; color:var(--text-secondary); margin-top:6px;">এটি স্থায়ীভাবে মুছে যাবে, আর ফিরিয়ে আনা যাবে না।</p>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-outline" data-close-modal="permDeleteModal">Cancel</button>
-        <button type="button" class="btn btn-red" id="confirmPermDeleteBtn">Delete</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: DELETE ALL TRASH -->
-  <div class="modal-backdrop" id="deleteAllModal">
-    <div class="modal-card modal-center">
-      <div class="modal-icon-circle">🔥</div>
-      <h3 style="font-size:17px; font-weight:800; color:var(--primary);">Delete All Trash?</h3>
-      <p style="font-size:12.5px; color:var(--text-secondary); margin-top:6px;">Trash-এ থাকা সব ইমেইল স্থায়ীভাবে মুছে যাবে।</p>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-outline" data-close-modal="deleteAllModal">Cancel</button>
-        <button type="button" class="btn btn-red" id="confirmDeleteAllBtn">Delete All</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SNACKBAR -->
-  <div class="snackbar" id="snackbar">
-    <span style="color:#4ADE80;">✓</span>
-    <span id="snackbarText">Done</span>
-  </div>
+  <div class="modal-backdrop" id="settingsModal"><div class="modal-card"><strong>কোন জিমেইল ব্যবহার করবে?</strong><input type="email" id="newMainEmailInput" placeholder="example@gmail.com" style="margin-top:12px" />
+    <div class="modal-actions"><button type="button" class="btn btn-primary" id="saveMainEmailBtn">সেভ করো</button><button type="button" class="btn" data-close-modal="settingsModal">থাক</button></div></div></div>
+  <div class="modal-backdrop" id="deleteModal"><div class="modal-card"><strong>এটা মুছে ফেলব?</strong><p id="deleteTargetEmail">--</p>
+    <div class="modal-actions"><button type="button" class="btn btn-primary" id="confirmSoftDeleteBtn">হ্যাঁ, মোছো</button><button type="button" class="btn" data-close-modal="deleteModal">থাক</button></div></div></div>
+  <div class="modal-backdrop" id="permDeleteModal"><div class="modal-card"><strong>একেবারে মুছে ফেলব?</strong><p>আর ফেরত আনা যাবে না।</p>
+    <div class="modal-actions"><button type="button" class="btn btn-primary" id="confirmPermDeleteBtn">একেবারে মোছো</button><button type="button" class="btn" data-close-modal="permDeleteModal">থাক</button></div></div></div>
+  <div class="modal-backdrop" id="deleteAllModal"><div class="modal-card"><strong>সবগুলো একেবারে মুছে ফেলব?</strong><p>মুছে ফেলার ঘরে যা আছে সব যাবে। আর ফেরত আনা যাবে না।</p>
+    <div class="modal-actions"><button type="button" class="btn btn-primary" id="confirmDeleteAllBtn">সব মোছো</button><button type="button" class="btn" data-close-modal="deleteAllModal">থাক</button></div></div></div>
+  <div class="snackbar" id="snackbar"><span id="snackbarText"></span></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
@@ -762,14 +122,14 @@
         document.execCommand("copy");
         ta.remove();
       }
-      showSnackbar("Copied");
+      showSnackbar("কপি হয়েছে");
     }
 
     function formatDate(timestamp) {
-      if (!timestamp) return "Just now";
+      if (!timestamp) return "এইমাত্র";
       const d = new Date(timestamp.seconds * 1000);
-      return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + ", " +
-             d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+      return d.toLocaleDateString("bn-BD", { month: "short", day: "numeric" }) + ", " +
+             d.toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" });
     }
 
     // ================= NAVIGATION & BACK BUTTON =================
@@ -825,9 +185,9 @@
         localStorage.setItem("infinityMainEmail", mainEmail);
         $("mainEmailDisplay").textContent = mainEmail;
         closeModal("settingsModal");
-        showSnackbar("Email updated");
+        showSnackbar("বদলানো হয়েছে");
       } else {
-        alert("সঠিক ইমেইল ঠিকানা লিখুন!");
+        tell("ঠিক করে জিমেইল লেখো।");
       }
     });
 
@@ -838,7 +198,7 @@
       if (!cleanLabel) cleanLabel = Math.random().toString(36).substring(2, 8);
 
       const parts = mainEmail.split("@");
-      if (parts.length < 2) return alert("Invalid Main Email");
+      if (parts.length < 2) return tell("আগে নিজের জিমেইল ঠিক করে দাও।");
 
       const newEmail = `${parts[0]}+${cleanLabel}@${parts[1]}`;
       $("emailDisplay").textContent = newEmail;
@@ -852,9 +212,10 @@
           createdAt: serverTimestamp()
         });
         $("labelInput").value = "";
-        showSnackbar("Created Successfully");
+        showSnackbar("তৈরি হয়েছে, তালিকায় সেভ আছে");
       } catch (e) {
         console.error(e);
+        showSnackbar("তালিকায় সেভ হয়নি, ইমেইলটা কপি করে রাখো");
       }
     });
 
@@ -867,14 +228,14 @@
       if (!currentId) return;
       await updateDoc(doc(db, "aliases", currentId), { deleted: true });
       closeModal("deleteModal");
-      showSnackbar("Moved to Trash");
+      showSnackbar("মুছে ফেলাতে রাখা হলো");
     });
 
     $("confirmPermDeleteBtn").addEventListener("click", async () => {
       if (!currentId) return;
       await deleteDoc(doc(db, "aliases", currentId));
       closeModal("permDeleteModal");
-      showSnackbar("Deleted Forever");
+      showSnackbar("একেবারে মোছা হলো");
     });
 
     $("deleteAllBtn").addEventListener("click", () => openModal("deleteAllModal"));
@@ -885,22 +246,22 @@
         const snap = await getDocs(q);
         if (snap.empty) {
           closeModal("deleteAllModal");
-          showSnackbar("Trash already empty");
+          showSnackbar("এখানে কিছু নেই");
           return;
         }
         const batch = writeBatch(db);
         snap.forEach(d => batch.delete(d.ref));
         await batch.commit();
         closeModal("deleteAllModal");
-        showSnackbar("All Trash Emptied");
+        showSnackbar("সব মোছা হলো");
       } catch (e) {
         console.error(e);
       }
     });
 
     // ================= REAL-TIME FIRESTORE LISTENER =================
-    const COPY_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
-    const TRASH_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+    const COPY_SVG = ic("copy");
+    const TRASH_SVG = ic("trash");
 
     onSnapshot(query(collection(db, "aliases")), snapshot => {
       const activeItems = [];
@@ -916,9 +277,9 @@
       activeItems.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
       trashItems.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 
-      $("activeCountBadge").textContent = activeItems.length;
-      $("trashCountBadge").textContent = trashItems.length;
-      $("activeListSummary").textContent = `${activeItems.length}টি`;
+      $("activeCountBadge").textContent = bn(activeItems.length);
+      $("trashCountBadge").textContent = bn(trashItems.length);
+      $("activeListSummary").textContent = `${bn(activeItems.length)}টা`;
 
       // 1. Recent (Last 3) on Home
       const recent = activeItems.slice(0, 3);
@@ -934,7 +295,7 @@
               <div class="alias-email"></div>
               <div class="alias-date"></div>
             </div>
-            <button type="button" class="icon-btn" title="Copy">${COPY_SVG}</button>
+            <button type="button" class="icon-btn" aria-label="কপি করো">${COPY_SVG}</button>
           `;
           row.querySelector(".alias-email").textContent = item.email;
           row.querySelector(".alias-date").textContent = formatDate(item.createdAt);
@@ -949,7 +310,7 @@
       const activeList = $("activeList");
       activeList.innerHTML = "";
       if (!activeItems.length) {
-        activeList.innerHTML = `<div class="empty-msg">কোনো Active ইমেইল নেই</div>`;
+        activeList.innerHTML = `<div class="empty-msg">এখনো কোনো ইমেইল বানানো হয়নি</div>`;
       } else {
         activeItems.forEach(item => {
           const row = document.createElement("div");
@@ -960,8 +321,8 @@
               <div class="alias-date"></div>
             </div>
             <div class="row-actions">
-              <button type="button" class="icon-btn copy-btn" title="Copy">${COPY_SVG}</button>
-              <button type="button" class="icon-btn del trash-btn" title="Move to Trash">${TRASH_SVG}</button>
+              <button type="button" class="icon-btn copy-btn" aria-label="কপি করো">${COPY_SVG}</button>
+              <button type="button" class="icon-btn del trash-btn" aria-label="মুছে ফেলো">${TRASH_SVG}</button>
             </div>
           `;
           row.querySelector(".alias-email").textContent = item.email;
@@ -980,7 +341,7 @@
       const trashList = $("trashList");
       trashList.innerHTML = "";
       if (!trashItems.length) {
-        trashList.innerHTML = `<div class="empty-msg">Trash খালি আছে</div>`;
+        trashList.innerHTML = `<div class="empty-msg">এখানে কিছু নেই</div>`;
       } else {
         trashItems.forEach(item => {
           const row = document.createElement("div");
@@ -991,15 +352,15 @@
               <div class="alias-date"></div>
             </div>
             <div class="trash-btns">
-              <button type="button" class="btn btn-success restore-btn" style="padding:8px; font-size:12.5px;">↺ Restore</button>
-              <button type="button" class="btn btn-red perm-del-btn" style="padding:8px; font-size:12.5px;">✕ Delete</button>
+              <button type="button" class="btn btn-sm restore-btn">ফেরত আনো</button>
+              <button type="button" class="btn btn-sm btn-soft perm-del-btn">একেবারে মোছো</button>
             </div>
           `;
           row.querySelector(".alias-email").textContent = item.email;
           row.querySelector(".alias-date").textContent = formatDate(item.createdAt);
           row.querySelector(".restore-btn").addEventListener("click", async () => {
             await updateDoc(doc(db, "aliases", item.id), { deleted: false });
-            showSnackbar("Restored");
+            showSnackbar("ফেরত আনা হলো");
           });
           row.querySelector(".perm-del-btn").addEventListener("click", () => {
             currentId = item.id;

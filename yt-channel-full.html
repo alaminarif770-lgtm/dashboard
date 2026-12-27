@@ -3,38 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>চ্যানেলের সব তথ্য • Studio Dashboard</title>
-  <link rel="stylesheet" href="yt-tools.css">
-  <link rel="stylesheet" href="theme.css">
+  <title>চ্যানেলের সব তথ্য</title>
+  <link rel="preload" href="fonts/noto-sans-bengali.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="look.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
-  <div class="backbar"><a href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ড্যাশবোর্ড</a></div>
+  <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="studio-header">
-      <div class="header-content"><h1 class="header-title"><span class="highlight">চ্যানেলের</span> সব তথ্য</h1></div>
-    </header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>চ্যানেলের সব তথ্য</h1></header>
+    <p class="lead">টাইটেল, ডেসক্রিপশন, ট্যাগ আর থাম্বনেইল, সব ভিডিওর একসাথে।</p>
 
     <section class="card">
-      <div class="card-top-bar"><div class="step-pill"><span class="step-num">1</span><span>চ্যানেল লিংক</span></div></div>
       <div id="keyBanner" class="key-banner hidden"></div>
       <div class="form-grid">
-        <div class="field wide"><label class="field-label" for="channelInput">চ্যানেলের লিংক, @Handle বা Channel ID</label><input type="text" id="channelInput" placeholder="youtube.com/@..." autocomplete="off"></div>
-        <div class="field"><label class="field-label" for="typeSelect">ভিডিওর ধরন</label><select id="typeSelect"><option value="all">সব ভিডিও (Shorts সহ)</option><option value="long_uulf">শুধু লং ভিডিও</option></select></div>
-        <div class="field"><label class="field-label" for="limitSelect">কতগুলো ভিডিও?</label><select id="limitSelect"><option value="20">নতুন ২০টি</option><option value="50">নতুন ৫০টি</option><option value="200">নতুন ২০০টি</option><option value="all" selected>সবগুলো</option></select></div>
+        <div class="field wide"><label class="field-label" for="channelInput">চ্যানেলের লিংক বা @নাম</label><input type="text" id="channelInput" placeholder="যেমন: @MONER_BHOY_1" autocomplete="off"></div>
+        <div class="field"><label class="field-label" for="typeSelect">ভিডিওর ধরন</label><select id="typeSelect"><option value="all">সব ভিডিও (Shorts সহ)</option><option value="long_uulf">শুধু বড় ভিডিও</option></select></div>
+        <div class="field"><label class="field-label" for="limitSelect">কয়টা ভিডিও</label><select id="limitSelect"><option value="20">নতুন ২০টি</option><option value="50">নতুন ৫০টি</option><option value="200">নতুন ২০০টি</option><option value="all" selected>সবগুলো</option></select></div>
       </div>
-      <button type="button" class="btn btn-primary block" id="goBtn">সব তথ্য বের করুন</button>
+      <button type="button" class="btn btn-primary block" id="goBtn">সব তথ্য বের করো</button>
       <div id="statusBox" class="status"></div>
     </section>
 
     <section id="channelCard" class="card result-card">
-      <div class="card-top-bar"><div class="step-pill"><span class="step-num">2</span><span>চ্যানেল</span></div></div>
+      <div class="card-top-bar"><h2 class="card-title">চ্যানেল</h2></div>
       <div id="channelInfo" class="vi-list"></div>
     </section>
 
     <section id="toolbar" class="card result-card">
-      <div class="card-top-bar"><div class="step-pill"><span class="step-num">3</span><span>ভিডিওগুলো</span></div></div>
-      <button type="button" class="btn btn-primary block" id="allBtn" style="margin-bottom:10px">⬇ সব একসাথে ডাউনলোড (ZIP)</button>
+      <div class="card-top-bar"><h2 class="card-title">ভিডিওগুলো</h2></div>
+      <button type="button" class="btn btn-primary block" id="allBtn" style="margin-bottom:10px">সব একসাথে নামাও (ZIP)</button>
       <div class="btn-row" style="margin-bottom:12px">
         <button class="btn btn-ok btn-sm" id="csvBtn">CSV</button>
         <button class="btn btn-sm" id="txtBtn">TXT</button>
@@ -42,12 +40,12 @@
         <button class="btn btn-sm" id="zipBtn">থাম্বনেল ZIP</button>
         <button class="btn btn-sm" id="tagsBtn">সব কিওয়ার্ড কপি</button>
         <button class="btn btn-sm" id="hashBtn">সব হ্যাশট্যাগ কপি</button>
-        <button class="btn btn-primary btn-sm" id="deepAllBtn">সব ভিডিও ডিপ অ্যানালাইসিসে পাঠান</button>
+        <button class="btn btn-soft btn-sm" id="deepAllBtn">সব ভিডিওর এআই বিশ্লেষণ</button>
       </div>
       <div class="result-title" id="heading"></div>
       <div id="topTags"></div>
       <div id="results" class="vi-list"></div>
-      <button type="button" class="btn block" id="moreBtn" hidden>আরও দেখুন</button>
+      <button type="button" class="btn block" id="moreBtn" hidden>আরও দেখো</button>
     </section>
   </main>
   <script type="module" src="yt-key.js"></script>

@@ -2,1346 +2,66 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Voice Glitch Fixer • Audio-Only Studio</title>
-
-  <!-- LameJS MP3 Encoder (Primary + Fallback CDN) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ভয়েসের শেষ ঠিক করা</title>
+  <link rel="preload" href="fonts/noto-sans-bengali.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="look.css">
   <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.0/lame.min.js"
           onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.0/lame.min.js';"></script>
-
-  <style>
-    :root {
-      --primary: #DC2626;
-      --secondary: #B91C1C;
-      --bg: #F8F9FC;
-      --card: #FFFFFF;
-      --soft-accent: #FFF1F2;
-      --soft-accent-border: #FECDD3;
-      --border: #E5E7EB;
-      --text: #111827;
-      --text-secondary: #6B7280;
-      --success: #16A34A;
-      --success-bg: #F0FDF4;
-      --success-border: #BBF7D0;
-      --shadow-card: 0 8px 28px rgba(17, 24, 39, 0.05), 0 1px 4px rgba(17, 24, 39, 0.03);
-      --shadow-red: 0 8px 20px rgba(220, 38, 38, 0.24);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
-    }
-
-    html, body {
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    body {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 18px 12px 44px;
-    }
-
-    /* Subtle Studio Wave Decorative Accents */
-    .bg-wave-top {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 220px;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    .bg-wave-bottom {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 110px;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    /* Main Responsive App Container */
-    .studio-wrapper {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 780px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    /* ================= HEADER ================= */
-    .studio-header {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(254, 205, 211, 0.8);
-      border-radius: 22px;
-      padding: 18px 22px;
-      box-shadow: var(--shadow-card);
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .mic-visual-box {
-      position: relative;
-      width: 116px;
-      height: 100px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .mic-visual-box svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .header-content {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .studio-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--soft-accent);
-      border: 1px solid var(--soft-accent-border);
-      color: var(--secondary);
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-      letter-spacing: 0.2px;
-    }
-
-    .header-title {
-      font-size: 28px;
-      font-weight: 800;
-      line-height: 1.18;
-      letter-spacing: -0.5px;
-      color: var(--text);
-      margin-bottom: 5px;
-    }
-
-    .header-title .ai-highlight {
-      color: var(--primary);
-    }
-
-    .header-subtitle {
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      line-height: 1.45;
-      font-weight: 500;
-    }
-
-    /* ================= CARDS & STEP BADGES ================= */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .card-top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .step-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--primary);
-      color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 5px 14px 5px 6px;
-      border-radius: 999px;
-      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
-    }
-
-    .step-num {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      color: var(--primary);
-      font-size: 12px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .quality-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--soft-accent);
-      border: 1px solid var(--soft-accent-border);
-      color: var(--text);
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 999px;
-    }
-
-    /* ================= STEP 1: UPLOAD & SETTINGS ================= */
-    .step1-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.08fr;
-      gap: 16px;
-      align-items: stretch;
-    }
-
-    .upload-zone {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      border: 2px dashed #FCA5A5;
-      background: linear-gradient(180deg, #FFFFFF 0%, #FFF8F8 100%);
-      border-radius: 18px;
-      padding: 24px 16px;
-      cursor: pointer;
-      touch-action: manipulation;
-      user-select: none;
-      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
-    }
-
-    .upload-zone.dragover {
-      border-color: var(--primary);
-      background: var(--soft-accent);
-      transform: scale(0.99);
-    }
-
-    .upload-zone input[type="file"] {
-      display: none;
-    }
-
-    .upload-icon-circle {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: var(--soft-accent);
-      border: 1px solid var(--soft-accent-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--primary);
-      margin-bottom: 14px;
-      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.1);
-    }
-
-    .choose-file-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background: var(--primary);
-      color: #FFFFFF;
-      font-size: 13.5px;
-      font-weight: 700;
-      padding: 10px 20px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-      box-shadow: 0 5px 14px rgba(220, 38, 38, 0.24);
-      transition: background-color 0.15s ease;
-    }
-
-    .file-info {
-      font-size: 12px;
-      color: var(--text-secondary);
-      line-height: 1.5;
-      word-break: break-word;
-      max-width: 280px;
-    }
-
-    .file-info strong {
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    .step1-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      justify-content: space-between;
-    }
-
-    .toggle-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 11px 13px;
-      background: #FFFBFB;
-      border: 1px solid var(--soft-accent-border);
-      border-radius: 14px;
-      cursor: pointer;
-      touch-action: manipulation;
-      user-select: none;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .toggle-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    .toggle-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--soft-accent);
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .toggle-text strong {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.3;
-    }
-
-    .toggle-text small {
-      display: block;
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      margin-top: 1px;
-    }
-
-    /* Switch */
-    .switch {
-      position: relative;
-      width: 44px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .slider {
-      position: absolute;
-      inset: 0;
-      background: #D1D5DB;
-      border-radius: 999px;
-      transition: background-color 0.2s ease;
-    }
-
-    .slider::before {
-      content: "";
-      position: absolute;
-      width: 18px;
-      height: 18px;
-      left: 3px;
-      top: 3px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
-      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .switch input:checked + .slider {
-      background: var(--primary);
-    }
-
-    .switch input:checked + .slider::before {
-      transform: translateX(20px);
-    }
-
-    /* Buttons */
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 14px;
-      padding: 13px 18px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      touch-action: manipulation;
-      user-select: none;
-      transition: background-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .btn:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    .btn-primary-red {
-      background: linear-gradient(135deg, #EF4444 0%, var(--primary) 55%, var(--secondary) 100%);
-      color: #FFFFFF;
-      box-shadow: var(--shadow-red);
-    }
-
-    @media (hover: hover) {
-      .upload-zone:hover {
-        border-color: var(--primary);
-        background: var(--soft-accent);
-      }
-      .upload-zone:hover .choose-file-pill {
-        background: var(--secondary);
-      }
-      .toggle-card:hover {
-        border-color: #FCA5A5;
-        background: var(--soft-accent);
-      }
-      .btn-primary-red:hover:not(:disabled) {
-        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-        box-shadow: 0 10px 24px rgba(185, 28, 28, 0.3);
-      }
-    }
-
-    /* Status Messages */
-    .status-box {
-      display: none;
-      align-items: center;
-      gap: 9px;
-      padding: 10px 13px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      line-height: 1.45;
-      font-weight: 500;
-    }
-
-    .status-box svg {
-      flex-shrink: 0;
-    }
-
-    .status-box.info {
-      display: flex;
-      background: var(--soft-accent);
-      border: 1px solid var(--soft-accent-border);
-      color: var(--secondary);
-    }
-
-    .status-box.success {
-      display: flex;
-      background: var(--success-bg);
-      border: 1px solid var(--success-border);
-      color: #166534;
-    }
-
-    .status-box.error {
-      display: flex;
-      background: #FEF2F2;
-      border: 1px solid #FCA5A5;
-      color: var(--secondary);
-      font-weight: 600;
-    }
-
-    /* ================= STEP 2: AUDIO PREVIEW ================= */
-    .preview-card {
-      display: none;
-    }
-
-    .preview-card.active {
-      display: block;
-      animation: cardFadeIn 0.25s ease-out;
-    }
-
-    @keyframes cardFadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .stats-inline {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .stat-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 10px;
-      background: #FAFAFA;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    .stat-chip-icon {
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-    }
-
-    .stat-chip-icon.verified {
-      color: var(--success);
-    }
-
-    .stat-chip-text span {
-      display: block;
-      font-size: 10px;
-      color: var(--text-secondary);
-      line-height: 1.2;
-    }
-
-    .stat-chip-text strong {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.25;
-    }
-
-    .player-shell {
-      background: linear-gradient(180deg, #FFF5F6 0%, var(--soft-accent) 100%);
-      border: 1px solid var(--soft-accent-border);
-      border-radius: 18px;
-      padding: 16px;
-    }
-
-    .player-main-row {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .play-circle-btn {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      border: 4px solid #FFFFFF;
-      background: linear-gradient(145deg, #EF4444, var(--secondary));
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      touch-action: manipulation;
-      user-select: none;
-      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.28);
-      transition: transform 0.14s ease, box-shadow 0.16s ease;
-    }
-
-    .play-circle-btn:active {
-      transform: scale(0.94);
-    }
-
-    .player-track-area {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .player-meta-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .playing-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .player-hint {
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    /* Animated Equalizer Bars */
-    .eq-bars {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 2.5px;
-      height: 14px;
-    }
-
-    .eq-bars span {
-      width: 3px;
-      height: 5px;
-      background: var(--primary);
-      border-radius: 2px;
-      transition: height 0.15s ease;
-    }
-
-    .player-shell.is-playing .eq-bars span:nth-child(1) {
-      animation: eqDance 0.55s ease-in-out infinite alternate;
-    }
-    .player-shell.is-playing .eq-bars span:nth-child(2) {
-      animation: eqDance 0.42s ease-in-out 0.12s infinite alternate;
-    }
-    .player-shell.is-playing .eq-bars span:nth-child(3) {
-      animation: eqDance 0.58s ease-in-out 0.25s infinite alternate;
-    }
-    .player-shell.is-playing .eq-bars span:nth-child(4) {
-      animation: eqDance 0.46s ease-in-out 0.08s infinite alternate;
-    }
-
-    @keyframes eqDance {
-      0% { height: 4px; }
-      100% { height: 14px; }
-    }
-
-    .time-readout {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      padding-top: 2px;
-    }
-
-    canvas#waveformCanvas {
-      width: 100%;
-      height: 68px;
-      background: rgba(255, 255, 255, 0.7);
-      border: 1px solid rgba(254, 205, 211, 0.9);
-      border-radius: 12px;
-      display: block;
-      cursor: pointer;
-      touch-action: pan-y;
-    }
-
-    .player-controls-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-
-    .skip-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .mini-pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 7px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      touch-action: manipulation;
-      user-select: none;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .mini-pill-btn:active {
-      transform: scale(0.95);
-    }
-
-    .jump-end-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: #FFE4E6;
-      border: 1px solid #FECDD3;
-      color: var(--secondary);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      touch-action: manipulation;
-      user-select: none;
-      transition: transform 0.12s ease, background-color 0.15s ease;
-    }
-
-    .jump-end-btn:active {
-      transform: scale(0.96);
-    }
-
-    @media (hover: hover) {
-      .mini-pill-btn:hover {
-        border-color: #FCA5A5;
-        background: #FFFBFB;
-      }
-      .jump-end-btn:hover {
-        background: #FECDD3;
-      }
-    }
-
-    /* ================= STEP 3: MP3 EXPORT ================= */
-    .export-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      align-items: end;
-    }
-
-    .field-label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 7px;
-    }
-
-    .field-label svg {
-      color: var(--primary);
-      flex-shrink: 0;
-    }
-
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-wrap input {
-      width: 100%;
-      padding: 11px 38px 11px 13px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .input-wrap input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
-    }
-
-    .input-trailing-icon {
-      position: absolute;
-      right: 12px;
-      color: var(--text-secondary);
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-    }
-
-    .select-wrap select {
-      width: 100%;
-      padding: 11px 13px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      outline: none;
-      cursor: pointer;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .select-wrap select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
-    }
-
-    .format-indicator-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 13px;
-      background: #FAFAFA;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      min-height: 46px;
-    }
-
-    .format-indicator-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .format-indicator-left svg {
-      color: var(--primary);
-      flex-shrink: 0;
-    }
-
-    .format-pill {
-      background: var(--soft-accent);
-      border: 1px solid var(--soft-accent-border);
-      color: var(--secondary);
-      font-size: 12px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    /* Progress Bar Box */
-    .progress-wrap {
-      display: none;
-      margin-top: 14px;
-      background: var(--soft-accent);
-      border: 1px solid var(--soft-accent-border);
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-
-    .progress-wrap.active {
-      display: block;
-    }
-
-    .progress-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .progress-spinner {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-      color: var(--primary);
-      animation: spinSmooth 0.9s linear infinite;
-    }
-
-    @keyframes spinSmooth {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .progress-bar-col {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: #FFE4E6;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #EF4444, var(--secondary));
-      border-radius: 999px;
-      transition: width 0.14s linear;
-    }
-
-    .progress-info {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text);
-      margin-top: 6px;
-    }
-
-    .progress-info span:first-child {
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-
-    /* ================= MOBILE RESPONSIVE (Android & Small Screens) ================= */
-    @media (max-width: 640px) {
-      body {
-        padding: 12px 10px 28px;
-      }
-
-      .studio-wrapper {
-        gap: 12px;
-      }
-
-      .studio-header {
-        flex-direction: column;
-        text-align: center;
-        padding: 18px 16px;
-        gap: 12px;
-        border-radius: 20px;
-      }
-
-      .mic-visual-box {
-        width: 96px;
-        height: 82px;
-      }
-
-      .header-title {
-        font-size: 22px;
-      }
-
-      .header-subtitle {
-        font-size: 12.5px;
-      }
-
-      .card {
-        padding: 15px 14px;
-        border-radius: 18px;
-      }
-
-      .step1-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-
-      .upload-zone {
-        padding: 18px 14px;
-      }
-
-      .player-main-row {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 12px;
-      }
-
-      .play-circle-btn {
-        width: 54px;
-        height: 54px;
-        align-self: center;
-      }
-
-      .player-controls-row {
-        justify-content: space-between;
-      }
-
-      .export-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-
-      /* Prevent iOS/Android auto-zoom on input focus */
-      .input-wrap input,
-      .select-wrap select {
-        font-size: 16px;
-      }
-    }
-  </style>
-  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-  <div class="backbar"><a href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ড্যাশবোর্ড</a></div>
-  <!-- Decorative Studio Curves -->
-  <svg class="bg-wave-top" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="#DC2626" fill-opacity="0.06" d="M0,0 L1440,0 L1440,120 C1220,195 960,40 620,115 C320,180 140,95 0,145 Z"></path>
-    <path fill="#DC2626" fill-opacity="0.04" d="M0,0 L1440,0 L1440,85 C1150,155 820,25 480,95 C230,145 90,65 0,105 Z"></path>
-  </svg>
-  <svg class="bg-wave-bottom" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="#DC2626" fill-opacity="0.07" d="M0,110 L1440,110 L1440,35 C1140,95 820,10 470,65 C220,105 90,50 0,75 Z"></path>
-  </svg>
-
+  <script src="look.js"></script>
   <main class="studio-wrapper">
-    <!-- HEADER -->
-    <header class="studio-header">
-      <div class="mic-visual-box" aria-hidden="true">
-        <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="micGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#EF4444" stop-opacity="0.32"/>
-              <stop offset="70%" stop-color="#DC2626" stop-opacity="0.1"/>
-              <stop offset="100%" stop-color="#DC2626" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="micBodyGrad" x1="50" y1="14" x2="90" y2="74" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#4B5563"/>
-              <stop offset="45%" stop-color="#1F2937"/>
-              <stop offset="100%" stop-color="#111827"/>
-            </linearGradient>
-            <linearGradient id="micAccent" x1="48" y1="45" x2="92" y2="55" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#EF4444"/>
-              <stop offset="100%" stop-color="#B91C1C"/>
-            </linearGradient>
-          </defs>
-          <circle cx="70" cy="54" r="52" fill="url(#micGlow)"/>
-          <!-- Flanking Red Equalizer Bars -->
-          <rect x="12" y="48" width="4" height="16" rx="2" fill="#FCA5A5"/>
-          <rect x="20" y="38" width="4" height="36" rx="2" fill="#EF4444"/>
-          <rect x="28" y="44" width="4" height="24" rx="2" fill="#DC2626"/>
-          <rect x="36" y="34" width="4" height="44" rx="2" fill="#B91C1C"/>
-
-          <rect x="100" y="34" width="4" height="44" rx="2" fill="#B91C1C"/>
-          <rect x="108" y="44" width="4" height="24" rx="2" fill="#DC2626"/>
-          <rect x="116" y="38" width="4" height="36" rx="2" fill="#EF4444"/>
-          <rect x="124" y="48" width="4" height="16" rx="2" fill="#FCA5A5"/>
-
-          <!-- Mic Stand & Cradle -->
-          <path d="M48 52C48 64.1503 57.8497 74 70 74C82.1503 74 92 64.1503 92 52" stroke="#374151" stroke-width="4" stroke-linecap="round"/>
-          <rect x="67.5" y="74" width="5" height="20" fill="#1F2937"/>
-          <rect x="50" y="94" width="40" height="6" rx="3" fill="#111827"/>
-
-          <!-- Mic Capsule -->
-          <rect x="54" y="16" width="32" height="50" rx="16" fill="url(#micBodyGrad)" stroke="#6B7280" stroke-width="1.5"/>
-          <!-- Grille Lines -->
-          <line x1="60" y1="26" x2="80" y2="26" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.55"/>
-          <line x1="58" y1="32" x2="82" y2="32" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.55"/>
-          <line x1="58" y1="38" x2="82" y2="38" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.55"/>
-          <!-- Red Studio Ring -->
-          <rect x="53" y="44" width="34" height="6" rx="3" fill="url(#micAccent)"/>
-        </svg>
-      </div>
-
-      <div class="header-content">
-        <div class="studio-badge">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-            <path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/>
-          </svg>
-          <span>Audio-Only Studio • MP3 Output</span>
-        </div>
-        <h1 class="header-title"><span class="ai-highlight">AI</span> Voice Glitch Fixer</h1>
-        <p class="header-subtitle">লম্বা AI ভয়েসের শেষের গ্লিচ ফিক্স করে ফ্রেশ MP3 এক্সপোর্ট করুন</p>
-      </div>
-    </header>
-
-    <!-- STEP 1: UPLOAD & FIX -->
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>ভয়েস ঠিক করা</h1></header>
+    <p class="lead">লম্বা এআই ভয়েসের শেষে যে খসখস শব্দ হয়, সেটা ঠিক করে MP3 বানায়।</p>
     <section class="card">
-      <div class="card-top-bar">
-        <div class="step-pill">
-          <span class="step-num">1</span>
-          <span>ধাপ ১ • অডিও নির্বাচন</span>
-        </div>
-        <div class="quality-pill">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
-            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
-          </svg>
-          <span>সেরা মানের অডিও, কোনো গ্লিচ নয়</span>
-        </div>
-      </div>
-
-      <div class="step1-grid">
-        <label class="upload-zone" id="uploadZone">
-          <input type="file"
-                 id="audioFileInput"
-                 accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.aiff,.aif,.alac,.amr,.caf,.m4b,.weba,.3ga" />
-          <div class="upload-icon-circle">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18V5l12-2v13"/>
-              <circle cx="6" cy="18" r="3"/>
-              <circle cx="18" cy="16" r="3"/>
-            </svg>
-          </div>
-          <div class="choose-file-pill">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-            </svg>
-            <span>Choose Audio File</span>
-          </div>
-          <div class="file-info" id="fileInfo">
-            শুধুমাত্র অডিও ফাইল সাপোর্টেড<br>(WAV, MP3, M4A, AAC, OGG, FLAC ইত্যাদি)
-          </div>
-        </label>
-
-        <div class="step1-controls">
-          <label class="toggle-card">
-            <div class="toggle-left">
-              <div class="toggle-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
-                  <path d="M4 19v-5M9 19V9M14 19V5M19 19v-8"/>
-                </svg>
-              </div>
-              <div class="toggle-text">
-                <strong>Normalize Audio (-1 dB)</strong>
-                <small>ভয়েস সমান ও পরিষ্কার রাখবে</small>
-              </div>
-            </div>
-            <div class="switch">
-              <input type="checkbox" id="normalizeCheck" checked />
-              <span class="slider"></span>
-            </div>
-          </label>
-
-          <label class="toggle-card">
-            <div class="toggle-left">
-              <div class="toggle-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
-                  <path d="M3 12h2M7 7v10M11 4v16M15 8v8M19 10v4M21 12h1"/>
-                </svg>
-              </div>
-              <div class="toggle-text">
-                <strong>Mono Voice Optimization</strong>
-                <small>ভয়েসওভারের জন্য দ্রুত ও কম সাইজ</small>
-              </div>
-            </div>
-            <div class="switch">
-              <input type="checkbox" id="monoCheck" checked />
-              <span class="slider"></span>
-            </div>
-          </label>
-
-          <button class="btn btn-primary-red" id="fixBtn" type="button" disabled>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-            </svg>
-            <span>Fix Glitch &amp; Normalize</span>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12"/>
-              <polyline points="12 5 19 12 12 19"/>
-            </svg>
-          </button>
-
-          <div class="status-box info" id="fixStatus">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="16" x2="12" y2="12"/>
-              <line x1="12" y1="8" x2="12.01" y2="8"/>
-            </svg>
-            <span>অডিও সিলেক্ট করে উপরের বাটনে ক্লিক করুন</span>
-          </div>
-        </div>
-      </div>
+      <label class="upload-zone" id="uploadZone">
+        <input type="file" id="audioFileInput" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.aiff,.aif,.alac,.amr,.caf,.m4b,.weba,.3ga" />
+        <svg class="ic"><use href="#i-upload"/></svg>
+        <span><strong class="pick">অডিও বেছে নাও</strong><span class="file-info" id="fileInfo">WAV, MP3, M4A সহ যেকোনো অডিও</span></span>
+      </label>
+      <label class="toggle-card"><span class="toggle-text"><strong>আওয়াজ সমান রাখো</strong><small>কম আওয়াজ একটু বাড়িয়ে পরিষ্কার করে</small></span><span class="switch"><input type="checkbox" id="normalizeCheck" checked /><span class="slider"></span></span></label>
+      <label class="toggle-card"><span class="toggle-text"><strong>শুধু ভয়েস (Mono)</strong><small>ফাইল ছোট হয়, ভয়েসের জন্য এটাই ভালো</small></span><span class="switch"><input type="checkbox" id="monoCheck" checked /><span class="slider"></span></span></label>
+      <button class="btn btn-primary block" id="fixBtn" type="button" disabled style="margin-top:14px"><span>ঠিক করো</span></button>
+      <div class="status-box info" id="fixStatus">আগে একটা অডিও বেছে নাও।</div>
     </section>
 
-    <!-- STEP 2: AUDIO PREVIEW -->
     <section class="card preview-card" id="previewSection">
-      <div class="card-top-bar">
-        <div class="step-pill">
-          <span class="step-num">2</span>
-          <span>ধাপ ২ • অডিও প্রিভিউ</span>
-        </div>
-
-        <div class="stats-inline">
-          <div class="stat-chip">
-            <span class="stat-chip-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <polyline points="12 6 12 12 16 14"/>
-              </svg>
-            </span>
-            <div class="stat-chip-text">
-              <span>মোট সময়</span>
-              <strong id="statDuration">00:00</strong>
-            </div>
-          </div>
-
-          <div class="stat-chip">
-            <span class="stat-chip-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                <path d="M4 12h2M8 7v10M12 4v16M16 7v10M20 12h-2"/>
-              </svg>
-            </span>
-            <div class="stat-chip-text">
-              <span>ফরম্যাট রেট</span>
-              <strong id="statRate">44.1 kHz</strong>
-            </div>
-          </div>
-
-          <div class="stat-chip">
-            <span class="stat-chip-icon verified">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                <polyline points="9 12 11 14 15 10"/>
-              </svg>
-            </span>
-            <div class="stat-chip-text">
-              <span>অবস্থা</span>
-              <strong id="statRepair" style="color: var(--success);">Clean</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
+      <div class="card-top-bar"><h2 class="card-title"><svg class="ic"><use href="#i-wave"/></svg>শুনে দেখো</h2></div>
       <div class="player-shell" id="playerShell">
-        <audio id="audioPreview" preload="metadata" style="display:none;"></audio>
-
+        <audio id="audioPreview" preload="metadata" style="display:none"></audio>
         <div class="player-main-row">
-          <button class="play-circle-btn" id="playPauseBtn" type="button" aria-label="Play or Pause">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="7 4 20 12 7 20 7 4"/>
-            </svg>
-          </button>
-
+          <button class="play-circle-btn" id="playPauseBtn" type="button" aria-label="চালাও বা থামাও"><svg class="ic solid"><use href="#i-play"/></svg></button>
           <div class="player-track-area">
-            <div class="player-meta-row">
-              <div>
-                <div class="playing-label" id="playerStateText">
-                  <div class="eq-bars" aria-hidden="true">
-                    <span></span><span></span><span></span><span></span>
-                  </div>
-                  <span class="state-label">প্রিভিউ রেডি</span>
-                </div>
-                <div class="player-hint">ওয়েভফর্মে ট্যাপ করে যেকোনো জায়গায় যান</div>
-              </div>
-              <div class="time-readout" id="timeReadout">00:00 / 00:00</div>
-            </div>
-
+            <div class="player-meta-row"><span id="playerStateText"><span class="state-label">তৈরি</span></span><span class="time-readout" id="timeReadout">00:00 / 00:00</span></div>
             <canvas id="waveformCanvas"></canvas>
           </div>
         </div>
-
         <div class="player-controls-row">
-          <div class="skip-group">
-            <button class="mini-pill-btn" id="back10Btn" type="button">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                <path d="M3 3v5h5"/>
-              </svg>
-              <span>-10s</span>
-            </button>
-            <button class="mini-pill-btn" id="fwd10Btn" type="button">
-              <span>+10s</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
-                <path d="M21 3v5h-5"/>
-              </svg>
-            </button>
-          </div>
-
-          <button class="jump-end-btn" id="jumpEndBtn" type="button">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="4 5 13 12 4 19 4 5"/>
-              <polygon points="13 5 22 12 13 19 13 5"/>
-            </svg>
-            <span>শেষের ৩০ সেকেন্ড</span>
-          </button>
+          <button class="btn btn-sm" id="back10Btn" type="button">১০ সে. পেছনে</button>
+          <button class="btn btn-sm" id="fwd10Btn" type="button">১০ সে. সামনে</button>
+          <button class="btn btn-sm btn-soft" id="jumpEndBtn" type="button">শেষের ৩০ সে.</button>
         </div>
       </div>
+      <p class="hint">দৈর্ঘ্য <b id="statDuration">00:00</b>, <span id="statRate">44.1 kHz</span>। শেষের অংশ: <b id="statRepair">ঠিক আছে</b>। ঢেউয়ের ওপর চাপলে সেখান থেকে বাজে।</p>
     </section>
 
-    <!-- STEP 3: MP3 EXPORT -->
     <section class="card">
-      <div class="card-top-bar">
-        <div class="step-pill">
-          <span class="step-num">3</span>
-          <span>ধাপ ৩ • MP3 এক্সপোর্ট</span>
-        </div>
+      <div class="card-top-bar"><h2 class="card-title"><svg class="ic"><use href="#i-down"/></svg>MP3 নামাও</h2></div>
+      <div class="form-grid">
+        <div class="field solo"><label class="field-label" for="voiceNameInput">ফাইলের নাম</label><input type="text" id="voiceNameInput" placeholder="যেমন: golpo_1" autocomplete="off" /></div>
+        <div class="field solo"><label class="field-label" for="bitrateSelect">মান</label><select id="bitrateSelect"><option value="128">ছোট ফাইল (128)</option><option value="192" selected>ভালো (192)</option><option value="320">সবচেয়ে ভালো (320)</option></select></div>
       </div>
-
-      <div class="export-grid">
-        <div>
-          <label class="field-label" for="voiceNameInput">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>
-            </svg>
-            <span>Voice Name (ভয়েস নেম)</span>
-          </label>
-          <div class="input-wrap">
-            <input type="text" id="voiceNameInput" placeholder="যেমন: story_part_1" />
-            <span class="input-trailing-icon" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 20h9"/>
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-              </svg>
-            </span>
-          </div>
-        </div>
-
-        <div>
-          <label class="field-label" for="bitrateSelect">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="6 3 18 3 22 9 12 21 2 9 6 3"/>
-              <line x1="2" y1="9" x2="22" y2="9"/>
-            </svg>
-            <span>অডিও কোয়ালিটি (Bitrate)</span>
-          </label>
-          <div class="select-wrap">
-            <select id="bitrateSelect">
-              <option value="128">128 kbps (Standard Voice - কম সাইজ)</option>
-              <option value="192" selected>192 kbps (Recommended - সেরা)</option>
-              <option value="320">320 kbps (Studio Max Quality)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="format-indicator-box">
-          <div class="format-indicator-left">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18V5l12-2v13"/>
-              <circle cx="6" cy="18" r="3"/>
-              <circle cx="18" cy="16" r="3"/>
-            </svg>
-            <span>Voice Format (ভয়েস ফরমেট)</span>
-          </div>
-          <span class="format-pill">MP3 • 44.1 kHz</span>
-        </div>
-
-        <button class="btn btn-primary-red" id="exportBtn" type="button" disabled>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-          <span>Export MP3</span>
-        </button>
-      </div>
-
+      <button class="btn btn-primary block" id="exportBtn" type="button" disabled><svg class="ic"><use href="#i-down"/></svg><span>MP3 নামাও</span></button>
       <div class="progress-wrap" id="exportProgressWrap">
-        <div class="progress-row">
-          <svg class="progress-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
-            <circle cx="12" cy="12" r="9" stroke="#FECDD3"/>
-            <path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor"/>
-          </svg>
-          <div class="progress-bar-col">
-            <div class="progress-track">
-              <div class="progress-fill" id="exportProgressFill"></div>
-            </div>
-            <div class="progress-info">
-              <span id="exportProgressLabel">MP3 এনকোডিং চলছে...</span>
-              <span id="exportProgressPercent">0%</span>
-            </div>
-          </div>
-        </div>
+        <div class="progress-info"><span id="exportProgressLabel">MP3 তৈরি হচ্ছে…</span><span id="exportProgressPercent">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="exportProgressFill"></div></div>
       </div>
-
-      <div class="status-box" id="exportStatus" style="margin-top: 12px;"></div>
+      <div class="status-box" id="exportStatus"></div>
     </section>
   </main>
-
   <script>
+    const safe = (t) => String(t).replace(/[&<>"']/g, (m) => '&#' + m.charCodeAt(0) + ';');
     const TARGET_SAMPLE_RATE = 44100;
     const VALID_AUDIO_EXTS = new Set([
       'wav', 'mp3', 'm4a', 'aac', 'ogg', 'oga', 'opus', 'flac',
@@ -1450,7 +170,7 @@
       audioPreview.pause();
       playerShell.classList.remove('is-playing');
       playPauseBtn.innerHTML = ICON_PLAY_SVG;
-      setPlayerStateLabel('প্রিভিউ রেডি');
+      setPlayerStateLabel('তৈরি');
     }
 
     function handleFileSelected(file) {
@@ -1461,8 +181,8 @@
         fixBtn.disabled = true;
         exportBtn.disabled = true;
         audioFileInput.value = '';
-        fileInfo.innerHTML = 'শুধুমাত্র অডিও ফাইল সাপোর্টেড<br>(WAV, MP3, M4A, AAC, OGG, FLAC ইত্যাদি)';
-        setStatus(fixStatus, 'দুঃখিত! এখানে শুধুমাত্র অডিও ফাইল সাপোর্ট করে। ভিডিও বা অন্য কোনো ফাইল দেওয়া যাবে না।', 'error');
+        fileInfo.innerHTML = 'WAV, MP3, M4A সহ যেকোনো অডিও';
+        setStatus(fixStatus, 'এটা অডিও ফাইল না। একটা অডিও ফাইল বেছে নাও।', 'error');
         return;
       }
 
@@ -1475,8 +195,8 @@
       exportProgressWrap.classList.remove('active');
 
       const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-      fileInfo.innerHTML = `সিলেক্টেড অডিও: <strong>${file.name}</strong> (${sizeMB} MB)`;
-      setStatus(fixStatus, 'ফাইল প্রস্তুত। এখন "Fix Glitch & Normalize" বাটনে ক্লিক করুন।', 'info');
+      fileInfo.innerHTML = `<strong>${safe(file.name)}</strong> (${sizeMB} MB)`;
+      setStatus(fixStatus, 'এখন "ঠিক করো" বোতামে চাপো।', 'info');
 
       const baseName = file.name.replace(/\.[^/.]+$/, '');
       if (!voiceNameInput.value.trim() || voiceNameInput.dataset.auto === 'true') {
@@ -1594,11 +314,11 @@
     function decodeWavPcmFallback(arrayBuffer, wavMeta) {
       const { fmtInfo, dataStart, actualDataBytes } = wavMeta;
       if (!fmtInfo || dataStart == null) {
-        throw new Error('অডিও ফাইলটি ডিকোড করা যায়নি।');
+        throw new Error('ফাইলটা খোলা যায়নি।');
       }
       const { audioFormat, numChannels, sampleRate, bitsPerSample } = fmtInfo;
       if (audioFormat !== 1 && audioFormat !== 3) {
-        throw new Error('অসমর্থিত WAV কোডেক।');
+        throw new Error('এই ধরনের WAV খোলা যায় না।');
       }
 
       const bytesPerSample = bitsPerSample / 8;
@@ -1820,13 +540,13 @@
         const x = paddingX + i * slotW + (slotW - barW) / 2;
         const y = midY - h / 2;
 
-        ctx.fillStyle = barRatio <= progressRatio ? '#DC2626' : '#E5E7EB';
+        ctx.fillStyle = barRatio <= progressRatio ? '#C8102E' : '#E3D6D8';
         ctx.fillRect(x, y, barW, h);
       }
 
       if (progressRatio > 0 && progressRatio < 1) {
         const headX = paddingX + progressRatio * usableW;
-        ctx.fillStyle = '#B91C1C';
+        ctx.fillStyle = '#1C1517';
         ctx.fillRect(headX - 1, 4, 2, cssH - 8);
       }
 
@@ -1860,7 +580,7 @@
     audioPreview.addEventListener('play', () => {
       playerShell.classList.add('is-playing');
       playPauseBtn.innerHTML = ICON_PAUSE_SVG;
-      setPlayerStateLabel('চলছে...');
+      setPlayerStateLabel('চলছে');
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(updatePlaybackLoop);
     });
@@ -1868,7 +588,7 @@
     audioPreview.addEventListener('pause', () => {
       playerShell.classList.remove('is-playing');
       playPauseBtn.innerHTML = ICON_PLAY_SVG;
-      setPlayerStateLabel('বিরতি');
+      setPlayerStateLabel('থেমে আছে');
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
@@ -1879,7 +599,7 @@
     audioPreview.addEventListener('ended', () => {
       playerShell.classList.remove('is-playing');
       playPauseBtn.innerHTML = ICON_PLAY_SVG;
-      setPlayerStateLabel('সম্পন্ন');
+      setPlayerStateLabel('শেষ');
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
@@ -1927,7 +647,7 @@
       stopPlaybackUI();
       fixBtn.disabled = true;
       exportBtn.disabled = true;
-      setStatus(fixStatus, 'অডিও ফাইল বিশ্লেষণ ও ডিকোড করা হচ্ছে... অনুগ্রহ করে অপেক্ষা করুন।', 'info');
+      setStatus(fixStatus, 'ফাইলটা খোলা হচ্ছে, একটু অপেক্ষা করো…', 'info');
 
       try {
         const rawBuffer = await selectedFile.arrayBuffer();
@@ -1960,7 +680,7 @@
           }
         }
 
-        setStatus(fixStatus, '৪৪.১ kHz স্ট্যান্ডার্ডে রিস্যাম্পল ও গ্লিচ পরিষ্কার করা হচ্ছে...', 'info');
+        setStatus(fixStatus, 'ঠিক করা হচ্ছে…', 'info');
         await new Promise((r) => setTimeout(r, 20));
 
         const resampled = await resampleChannels(decodedChannels, sourceSampleRate, TARGET_SAMPLE_RATE);
@@ -1985,7 +705,7 @@
         waveformPeaks = computeWaveformPeaks(finalChannels[0], 110);
         statDuration.textContent = formatTime(duration);
         statRate.textContent = `44.1 kHz ${finalChannels.length === 1 ? 'Mono' : 'Stereo'}`;
-        statRepair.textContent = wavCheck.repaired ? 'Fixed' : 'Clean';
+        statRepair.textContent = wavCheck.repaired ? 'ঠিক করা হয়েছে' : 'কোনো সমস্যা ছিল না';
         timeReadout.textContent = `00:00 / ${formatTime(duration)}`;
 
         previewSection.classList.add('active');
@@ -1994,14 +714,14 @@
 
         setStatus(
           fixStatus,
-          `সফল! ${formatTime(duration)} দৈর্ঘ্যের পুরো অডিও ঠিক করা হয়েছে। নিচে প্লে করে শেষের ৩০ সেকেন্ড যাচাই করুন।`,
+          `হয়ে গেছে, ${formatTime(duration)} মিনিটের পুরো অডিও। নিচে শেষের ৩০ সেকেন্ড শুনে দেখো।`,
           'success'
         );
       } catch (err) {
         console.error(err);
         setStatus(
           fixStatus,
-          `সমস্যা হয়েছে: ${err.message || 'অডিওটি ডিকোড করা যায়নি।'}`,
+          `হলো না: ${err.message || 'ফাইলটা খোলা যায়নি।'}`,
           'error'
         );
       } finally {
@@ -2023,7 +743,7 @@
       if (!processedAudio) return;
 
       if (typeof window.lamejs === 'undefined') {
-        setStatus(exportStatus, 'MP3 এনকোডার লোড হয়নি। ইন্টারনেট চেক করে পেজ রিলোড দিন।', 'error');
+        setStatus(exportStatus, 'MP3 বানানোর অংশটা আসেনি। ইন্টারনেট দেখে পেজটা আবার খোলো।', 'error');
         return;
       }
 
@@ -2033,7 +753,7 @@
       exportProgressWrap.classList.add('active');
       exportProgressFill.style.width = '0%';
       exportProgressPercent.textContent = '0%';
-      exportProgressLabel.textContent = 'MP3 এনকোডিং চলছে...';
+      exportProgressLabel.textContent = 'MP3 তৈরি হচ্ছে…';
 
       try {
         const { channels, sampleRate } = processedAudio;
@@ -2075,7 +795,7 @@
 
         exportProgressFill.style.width = '100%';
         exportProgressPercent.textContent = '100%';
-        exportProgressLabel.textContent = 'সম্পন্ন! ডাউনলোড হচ্ছে...';
+        exportProgressLabel.textContent = 'হয়ে গেছে, নামছে…';
 
         const mp3Blob = new Blob(mp3Chunks, { type: 'audio/mp3' });
         const downloadUrl = URL.createObjectURL(mp3Blob);
@@ -2093,12 +813,12 @@
         const finalMB = (mp3Blob.size / (1024 * 1024)).toFixed(2);
         setStatus(
           exportStatus,
-          `ডাউনলোড সম্পন্ন! <strong>${fileName}</strong> (${finalMB} MB) — এখন যেকোনো ভিডিও এডিটরে গ্লিচ ছাড়াই ব্যবহার করুন।`,
+          `নামানো হয়ে গেছে। <strong>${safe(fileName)}</strong> (${finalMB} MB)`,
           'success'
         );
       } catch (err) {
         console.error(err);
-        setStatus(exportStatus, `MP3 এক্সপোর্টে সমস্যা হয়েছে: ${err.message}`, 'error');
+        setStatus(exportStatus, `MP3 বানানো যায়নি: ${err.message}`, 'error');
       } finally {
         exportBtn.disabled = false;
         fixBtn.disabled = false;

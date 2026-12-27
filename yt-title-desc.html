@@ -3,31 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>টাইটেল, ডেসক্রিপশন ও ট্যাগ • Studio Dashboard</title>
-  <link rel="stylesheet" href="yt-tools.css">
-  <link rel="stylesheet" href="theme.css">
+  <title>টাইটেল ও ডেসক্রিপশন</title>
+  <link rel="preload" href="fonts/noto-sans-bengali.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="look.css">
 </head>
 <body>
-  <div class="backbar"><a href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ড্যাশবোর্ড</a></div>
+  <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="studio-header">
-      <div class="header-content"><h1 class="header-title"><span class="highlight">টাইটেল</span> ও ডেসক্রিপশন</h1></div>
-    </header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>টাইটেল ও ডেসক্রিপশন</h1></header>
+    <p class="lead">ভিডিওর লিংক দাও, টাইটেল, ডেসক্রিপশন আর ট্যাগ কপি করো।</p>
 
     <section class="card">
-      <div class="card-top-bar"><div class="step-pill"><span class="step-num">1</span><span>ধাপ ১ • ভিডিও লিংক</span></div></div>
       <div id="keyBanner" class="key-banner hidden"></div>
-      <label class="field-label" for="linksInput"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>ভিডিও লিংক বা ID (প্রতি লাইনে একটি)</label>
+      <label class="field-label" for="linksInput">ভিডিওর লিংক (এক লাইনে একটা)</label>
       <textarea id="linksInput" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/..."></textarea>
       <p class="hint" style="margin-bottom:14px">টাইটেল, পুরো ডেসক্রিপশন, ট্যাগ ও ভিউ-লাইক বের হবে।</p>
-      <button type="button" class="btn btn-primary block" id="goBtn">তথ্য বের করুন</button>
+      <button type="button" class="btn btn-primary block" id="goBtn">তথ্য বের করো</button>
       <div id="statusBox" class="status"></div>
       <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
     </section>
 
     <section id="toolbar" class="card result-card">
       <div class="card-top-bar">
-        <div class="step-pill"><span class="step-num">2</span><span>ধাপ ২ • ফলাফল</span></div>
+        <h2 class="card-title">ফলাফল</h2>
         <div class="btn-row">
           <button class="btn btn-sm" id="copyTitlesBtn">সব টাইটেল কপি</button>
           <button class="btn btn-sm" id="dlTxtBtn">TXT</button>
@@ -65,7 +63,7 @@
               <strong>${i + 1}. ${T.escapeHtml(v.title)}</strong>
               ${T.escapeHtml(v.channelTitle)} • ${T.fmtDate(v.publishedAt)} • ${T.formatDuration(v.durationSec)}<br>
               ভিউ ${T.fmtNum(v.views)} • লাইক ${T.fmtNum(v.likes)} • কমেন্ট ${T.fmtNum(v.comments)}<br>
-              <a href="${T.escapeHtml(v.url)}" target="_blank" rel="noopener">ভিডিও খুলুন ↗</a>
+              <a href="${T.escapeHtml(v.url)}" target="_blank" rel="noopener">ভিডিও খোলো ↗</a>
             </div>
           </div>
           ${block("টাইটেল", v.title, "t")}
@@ -92,7 +90,7 @@
       const { ids, invalid } = T.parseVideoIds($("linksInput").value);
       if (!key) return;
       if (!ids.length) return T.showStatus("কোনো সঠিক ভিডিও লিংক পাওয়া যায়নি।", "error");
-      if (ids.length > 200) return T.showStatus("একবারে সর্বোচ্চ ২০০টি লিংক দিন।", "error");
+      if (ids.length > 200) return T.showStatus("একবারে ২০০টা লিংক দাও।", "error");
       $("goBtn").disabled = true;
       $("toolbar").classList.remove("show");
       $("results").innerHTML = "";
@@ -112,7 +110,7 @@
         if (invalid.length) notes.push(`${invalid.length}টি লিংক সঠিক ছিল না`);
         T.showStatus(`${vids.length}টি ভিডিওর তথ্য পাওয়া গেছে।` + (notes.length ? "\n" + notes.join(", ") + "।" : ""), "success");
       } catch (e) {
-        T.showStatus("ত্রুটি: " + e.message, "error");
+        T.showStatus("হয়নি: " + e.message, "error");
       } finally {
         T.setProgress(null);
         $("goBtn").disabled = false;

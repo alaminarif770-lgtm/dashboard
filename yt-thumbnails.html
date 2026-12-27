@@ -3,35 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>চ্যানেল থাম্বনেইল ডাউনলোডার • Studio Dashboard</title>
-  <link rel="stylesheet" href="yt-tools.css">
-  <link rel="stylesheet" href="theme.css">
+  <title>চ্যানেলের থাম্বনেইল</title>
+  <link rel="preload" href="fonts/noto-sans-bengali.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="look.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
-  <div class="backbar"><a href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ড্যাশবোর্ড</a></div>
+  <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="studio-header">
-      <div class="header-content"><h1 class="header-title"><span class="highlight">চ্যানেল</span> থাম্বনেইল ডাউনলোডার</h1></div>
-    </header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>চ্যানেলের থাম্বনেইল</h1></header>
+    <p class="lead">একটা চ্যানেলের সব থাম্বনেইল একসাথে নামাও।</p>
 
     <section class="card">
-      <div class="card-top-bar"><div class="step-pill"><span class="step-num">1</span><span>ধাপ ১ • চ্যানেল ও ফিল্টার</span></div></div>
       <div id="keyBanner" class="key-banner hidden"></div>
       <div class="form-grid">
-        <div class="field wide"><label class="field-label" for="channelInput"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>চ্যানেলের লিংক, @Handle বা Channel ID</label><input type="text" id="channelInput" placeholder="যেমন: @MonerBhoot বা youtube.com/@MonerBhoot" autocomplete="off" /></div>
-        <div class="field"><label class="field-label" for="videoTypeSelect"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>ভিডিওর ধরন</label><select id="videoTypeSelect"><option value="long_uulf" selected>শুধুমাত্র লং ভিডিও (Shorts বাদ)</option><option value="long_3min">৩ মিনিটের বড় ভিডিও</option><option value="all">সব ভিডিও (Shorts সহ)</option></select></div>
-        <div class="field"><label class="field-label" for="limitSelect"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>কতগুলো থাম্বনেইল?</label><select id="limitSelect"><option value="50" selected>সর্বোচ্চ ৫০টি (নতুন থেকে)</option><option value="100">সর্বোচ্চ ১০০টি</option><option value="all">চ্যানেলের সবগুলো</option></select></div>
+        <div class="field wide"><label class="field-label" for="channelInput">চ্যানেলের লিংক বা @নাম</label><input type="text" id="channelInput" placeholder="যেমন: @MONER_BHOY_1" autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="videoTypeSelect">ভিডিওর ধরন</label><select id="videoTypeSelect"><option value="long_uulf" selected>শুধু বড় ভিডিও</option><option value="long_3min">৩ মিনিটের বড় ভিডিও</option><option value="all">সব ভিডিও (Shorts সহ)</option></select></div>
+        <div class="field"><label class="field-label" for="limitSelect">কয়টা</label><select id="limitSelect"><option value="50" selected>নতুন ৫০টা</option><option value="100">১০০টা</option><option value="all">চ্যানেলের সবগুলো</option></select></div>
       </div>
-      <button type="button" class="btn btn-primary block" id="fetchBtn">থাম্বনেইল লোড করুন</button>
+      <button type="button" class="btn btn-primary block" id="fetchBtn">থাম্বনেইল আনো</button>
       <div id="statusBox" class="status"></div>
       <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
     </section>
 
     <section id="toolbar" class="card result-card">
       <div class="card-top-bar">
-        <div class="step-pill"><span class="step-num">2</span><span>ধাপ ২ • ডাউনলোড</span></div>
-        <button class="btn btn-ok btn-sm" id="downloadZipBtn">সবগুলো ZIP ডাউনলোড</button>
+        <h2 class="card-title">নামাও</h2>
+        <button class="btn btn-ok btn-sm" id="downloadZipBtn">সব একসাথে নামাও (ZIP)</button>
       </div>
       <div class="result-title" id="channelHeading"></div>
       <div id="grid" class="grid"></div>
@@ -64,7 +62,7 @@
           </div>
           <div class="thumb-body">
             <div class="thumb-title">${T.escapeHtml(v.title)}</div>
-            <div class="thumb-actions"><button class="btn btn-sm dl">ডাউনলোড (.jpg)</button></div>
+            <div class="thumb-actions"><button class="btn btn-sm dl">নামাও</button></div>
           </div>`;
         card.querySelector(".dl").addEventListener("click", async () => {
           try { T.downloadBlob(await T.fetchImageBlob(urlsOf(v)), fname(i, v)); }
@@ -78,7 +76,7 @@
       const key = await T.readKey();
       const parsed = T.parseChannelInput($("channelInput").value);
       if (!key) return;
-      if (!parsed) return T.showStatus("অনুগ্রহ করে চ্যানেলের সঠিক লিংক বা @Handle দিন।", "error");
+      if (!parsed) return T.showStatus("চ্যানেলের সঠিক লিংক বা @নাম দাও।", "error");
       const lv = $("limitSelect").value;
 
       $("fetchBtn").disabled = true;
@@ -97,20 +95,20 @@
           onProgress: (n) => T.showStatus(`ভিডিও খোঁজা হচ্ছে... (${n}টি পাওয়া গেছে)`, "info"),
         });
         videos = videos.filter((v) => v.thumbOptions.length);
-        if (!videos.length) throw new Error("নির্বাচিত ফিল্টার অনুযায়ী কোনো ভিডিও পাওয়া যায়নি।");
+        if (!videos.length) throw new Error("কোনো ভিডিও পাওয়া যায়নি।");
         render();
         $("channelHeading").textContent = `${ch.snippet.title} — ${videos.length}টি থাম্বনেইল`;
         $("toolbar").classList.add("show");
         T.showStatus(`${videos.length}টি থাম্বনেইল লোড হয়েছে!`, "success");
       } catch (e) {
-        T.showStatus("ত্রুটি: " + e.message, "error");
+        T.showStatus("হয়নি: " + e.message, "error");
       } finally {
         $("fetchBtn").disabled = false;
       }
     });
 
     $("downloadZipBtn").addEventListener("click", async () => {
-      if (typeof JSZip === "undefined") return T.showStatus("JSZip লাইব্রেরি লোড হয়নি। ইন্টারনেট চেক করে পেজ রিলোড দিন।", "error");
+      if (typeof JSZip === "undefined") return T.showStatus("JSZip লাইব্রেরি লোড হয়নি। ইন্টারনেট চেক করে পেজ আবার খোলো।", "error");
       if (!videos.length) return;
       $("downloadZipBtn").disabled = $("fetchBtn").disabled = true;
       const zip = new JSZip();
@@ -128,7 +126,7 @@
       }
       try {
         if (failed === total) {
-          T.showStatus("ব্রাউজার নিরাপত্তার (CORS) কারণে ZIP করা যায়নি। প্রতিটি কার্ডের বাটন থেকে আলাদা নামান।", "error");
+          T.showStatus("ব্রাউজার নিরাপত্তার (CORS) কারণে ZIP করা যায়নি। প্রতিটি কার্ডের বাটন থেকে আলাদা নামাও।", "error");
         } else {
           T.showStatus("ZIP ফাইল তৈরি হচ্ছে...", "info");
           T.downloadBlob(await zip.generateAsync({ type: "blob" }), `${channelName}_thumbnails.zip`);

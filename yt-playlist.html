@@ -3,32 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>প্লেলিস্ট এক্সপোর্ট • Studio Dashboard</title>
-  <link rel="stylesheet" href="yt-tools.css">
-  <link rel="stylesheet" href="theme.css">
+  <title>প্লেলিস্টের তালিকা</title>
+  <link rel="preload" href="fonts/noto-sans-bengali.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="look.css">
 </head>
 <body>
-  <div class="backbar"><a href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>ড্যাশবোর্ড</a></div>
+  <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="studio-header">
-      <div class="header-content"><h1 class="header-title"><span class="highlight">প্লেলিস্ট</span> এক্সপোর্ট</h1></div>
-    </header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>প্লেলিস্টের তালিকা</h1></header>
+    <p class="lead">প্লেলিস্টের সব ভিডিওর নাম আর লিংক এক ফাইলে নামাও।</p>
 
     <section class="card">
-      <div class="card-top-bar"><div class="step-pill"><span class="step-num">1</span><span>ধাপ ১ • প্লেলিস্ট লিংক</span></div></div>
       <div id="keyBanner" class="key-banner hidden"></div>
       <div class="form-grid">
-        <div class="field wide"><label class="field-label" for="plInput"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>প্লেলিস্টের লিংক বা ID</label><input type="text" id="plInput" placeholder="https://www.youtube.com/playlist?list=PL..." autocomplete="off" /></div>
-        <div class="field"><label class="field-label" for="limitSelect"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>কতগুলো ভিডিও?</label><select id="limitSelect"><option value="50" selected>সর্বোচ্চ ৫০টি</option><option value="200">সর্বোচ্চ ২০০টি</option><option value="all">প্লেলিস্টের সবগুলো</option></select></div>
+        <div class="field wide"><label class="field-label" for="plInput">প্লেলিস্টের লিংক বা ID</label><input type="text" id="plInput" placeholder="https://www.youtube.com/playlist?list=PL..." autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="limitSelect">কয়টা ভিডিও</label><select id="limitSelect"><option value="50" selected>প্রথম ৫০টা</option><option value="200">২০০টা</option><option value="all">প্লেলিস্টের সবগুলো</option></select></div>
       </div>
-      <button type="button" class="btn btn-primary block" id="fetchBtn">প্লেলিস্ট আনুন</button>
+      <button type="button" class="btn btn-primary block" id="fetchBtn">প্লেলিস্ট আনো</button>
       <div id="statusBox" class="status"></div>
       <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
     </section>
 
     <section id="toolbar" class="card result-card">
       <div class="card-top-bar">
-        <div class="step-pill"><span class="step-num">2</span><span>ধাপ ২ • এক্সপোর্ট</span></div>
+        <h2 class="card-title">ফলাফল</h2>
         <div class="btn-row">
           <button class="btn btn-sm" id="copyTitlesBtn">টাইটেল কপি</button>
           <button class="btn btn-sm" id="copyLinksBtn">লিংক কপি</button>
@@ -51,7 +49,7 @@
       const key = await T.readKey();
       if (!key) return;
       const id = T.parsePlaylistId($("plInput").value);
-      if (!id) return T.showStatus("সঠিক প্লেলিস্ট লিংক দিন (list= সহ)।", "error");
+      if (!id) return T.showStatus("সঠিক প্লেলিস্ট লিংক দাও (তাতে list= থাকে)।", "error");
       const lv = $("limitSelect").value;
       $("fetchBtn").disabled = true;
       $("toolbar").classList.remove("show");
@@ -70,7 +68,7 @@
         $("toolbar").classList.add("show");
         T.showStatus(`${videos.length}টি ভিডিও পাওয়া গেছে!`, "success");
       } catch (e) {
-        T.showStatus("ত্রুটি: " + e.message, "error");
+        T.showStatus("হয়নি: " + e.message, "error");
       } finally {
         $("fetchBtn").disabled = false;
       }

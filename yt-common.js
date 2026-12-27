@@ -97,7 +97,7 @@
     if (btn) {
       const old = btn.dataset.label || btn.textContent;
       btn.dataset.label = old;
-      btn.textContent = ok ? "কপি হয়েছে ✓" : "কপি ব্যর্থ";
+      btn.textContent = ok ? "কপি হয়েছে" : "কপি ব্যর্থ";
       setTimeout(() => { btn.textContent = old; }, 1400);
     }
     return ok;
@@ -120,9 +120,8 @@
       if (k) { mount.className = "key-banner hidden"; mount.innerHTML = ""; return; }
       mount.className = "key-banner";
       mount.innerHTML =
-        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M16 7l3 3"/></svg>' +
-        '<div class="kb-text">YouTube API Key এখনো সেট করা হয়নি। ড্যাশবোর্ডের ⚙ সেটিংসে একবার দিলেই সব টুলে ও সব ডিভাইসে কাজ করবে।</div>' +
-        '<a href="index.html?settings=key">Key দিন</a>';
+        '<div class="kb-text">আগে একবার YouTube Key বসাতে হবে। তারপর সব টুলে চলবে।</div>' +
+        '<a href="index.html?settings=key">Key বসাও</a>';
     };
     const refresh = async () => { const k = localKey(); draw(k); if (!k) draw(await getKey()); };
     refresh();
@@ -134,7 +133,7 @@
   T.readKey = async () => {
     const k = await getKey();
     if (!k) {
-      T.showStatus("আগে ড্যাশবোর্ডের ⚙ সেটিংসে YouTube API Key দিন (একবার দিলেই সব টুলে চলবে)।", "error");
+      T.showStatus("আগে ড্যাশবোর্ডের সেটিংসে YouTube API Key দাও (একবার দিলেই সব টুলে চলবে)।", "error");
       const b = $("keyBanner");
       if (b && b.scrollIntoView) b.scrollIntoView({ behavior: "smooth", block: "center" });
     }
@@ -146,13 +145,13 @@
     const reason = e && e.errors && e.errors[0] && e.errors[0].reason;
     const msg = (e && e.message) || "";
     if (reason === "quotaExceeded" || reason === "rateLimitExceeded" || reason === "dailyLimitExceeded")
-      return "আজকের YouTube API কোটা শেষ। কাল আবার চেষ্টা করুন (কোটা প্যাসিফিক সময় মধ্যরাতে রিসেট হয়) অথবা অন্য API Key দিন।";
+      return "আজকের YouTube API কোটা শেষ। কাল আবার চেষ্টা করো (কোটা প্যাসিফিক সময় মধ্যরাতে রিসেট হয়) অথবা অন্য API Key দাও।";
     if (reason === "keyInvalid" || /API key not valid/i.test(msg))
-      return "API Key সঠিক নয়। Key টি আবার কপি করে দিন।";
+      return "API Key সঠিক নয়। Key টি আবার কপি করে দাও।";
     if (reason === "accessNotConfigured" || /has not been used|is disabled/i.test(msg))
-      return "এই API Key-র প্রজেক্টে YouTube Data API v3 চালু করা নেই। Google Cloud Console থেকে চালু করুন।";
+      return "এই API Key-র প্রজেক্টে YouTube Data API v3 চালু করা নেই। Google Cloud Console থেকে চালু করো।";
     if (reason === "ipRefererBlocked" || /referer/i.test(msg))
-      return "API Key-তে ওয়েবসাইট/রেফারার রিস্ট্রিকশন আছে। এই সাইটের ডোমেইন অনুমোদন করুন বা রিস্ট্রিকশন খুলুন।";
+      return "API Key-তে ওয়েবসাইট/রেফারার রিস্ট্রিকশন আছে। এই সাইটের ডোমেইন অনুমোদন করো বা রিস্ট্রিকশন খোলো।";
     return msg || "অজানা ত্রুটি";
   };
 
@@ -166,7 +165,7 @@
     try {
       res = await fetch(`https://www.googleapis.com/youtube/v3/${endpoint}?${q}`);
     } catch (e) {
-      throw new Error("ইন্টারনেট সংযোগে সমস্যা হয়েছে। সংযোগ দেখে আবার চেষ্টা করুন।");
+      throw new Error("ইন্টারনেট সংযোগে সমস্যা হয়েছে। সংযোগ দেখে আবার চেষ্টা করো।");
     }
     const data = await res.json().catch(() => ({}));
     if (data.error) {
@@ -254,7 +253,7 @@
     else if (parsed.type === "username") params.forUsername = parsed.value;
     else params.forHandle = parsed.value;
     const d = await T.api("channels", params, key);
-    if (!d.items || !d.items.length) throw new Error("চ্যানেল পাওয়া যায়নি! লিংক বা @Handle ঠিক আছে কিনা দেখুন।");
+    if (!d.items || !d.items.length) throw new Error("চ্যানেল পাওয়া যায়নি! লিংক বা @নাম ঠিক আছে কিনা দেখো।");
     return d.items[0];
   };
 
@@ -350,7 +349,7 @@
         if (r.ok) return await r.blob();
       } catch (e) {}
     }
-    throw new Error("ছবি ডাউনলোড করা যায়নি");
+    throw new Error("ছবি নামানো যায়নি");
   };
 
   /* ---------- tables / CSV ---------- */

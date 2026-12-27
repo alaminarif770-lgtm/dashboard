@@ -168,7 +168,7 @@
     const open = [...card.querySelectorAll("details[open]")].map((d) => d.dataset.k);
     card.innerHTML =
       `<div class="vi-head"><img src="https://i.ytimg.com/vi/${esc(rec.id)}/mqdefault.jpg" alt=""><div class="vi-meta"><strong>${esc(rec.title)}</strong>` +
-      `<a href="https://www.youtube.com/watch?v=${esc(rec.id)}" target="_blank" rel="noopener">ভিডিও খুলুন ↗</a> • <a href="https://i.ytimg.com/vi/${esc(rec.id)}/maxresdefault.jpg" target="_blank" rel="noopener">থাম্বনেল ↗</a></div></div>` +
+      `<a href="https://www.youtube.com/watch?v=${esc(rec.id)}" target="_blank" rel="noopener">ভিডিও খোলো ↗</a> • <a href="https://i.ytimg.com/vi/${esc(rec.id)}/maxresdefault.jpg" target="_blank" rel="noopener">থাম্বনেল ↗</a></div></div>` +
       (rec.error ? `<p class="status error">${esc(rec.error)}</p>` : "") +
       Object.keys(LABEL).filter((k) => rec.parts[k]).map((k) =>
         `<details data-k="${k}"${open.includes(k) ? " open" : ""}><summary><b>${LABEL[k]}</b></summary><div class="btn-row" style="margin:8px 0"><button class="btn btn-sm" data-act="copy" data-k="${k}">কপি</button>` +
@@ -188,9 +188,9 @@
   $("goBtn").addEventListener("click", async () => {
     const { ids, invalid } = T.parseVideoIds($("linksInput").value);
     const opts = [...document.querySelectorAll(".opt:checked")].map((c) => c.value);
-    if (!gemKey()) return T.showStatus("আগে ড্যাশবোর্ডের ⚙ সেটিংসে Gemini API Key সেভ করুন।", "error");
+    if (!gemKey()) return T.showStatus("আগে ড্যাশবোর্ডের সেটিংসে Gemini API Key সেভ করো।", "error");
     if (!ids.length) return T.showStatus("কোনো সঠিক ভিডিও লিংক পাওয়া যায়নি।", "error");
-    if (!opts.length) return T.showStatus("অন্তত একটা অপশন বাছুন।", "error");
+    if (!opts.length) return T.showStatus("অন্তত একটা জিনিস বেছে নাও।", "error");
     $("goBtn").disabled = true; $("stopBtn").disabled = false;
     $("results").innerHTML = ""; results.clear();
     abort = new AbortController();
@@ -222,7 +222,7 @@
   $("stopBtn").addEventListener("click", () => abort && abort.abort());
 
   $("zipBtn").addEventListener("click", async () => {
-    if (typeof JSZip === "undefined") return T.showStatus("JSZip লোড হয়নি। পেজ রিলোড দিন।", "error");
+    if (typeof JSZip === "undefined") return T.showStatus("JSZip লোড হয়নি। পেজ আবার খোলো।", "error");
     $("zipBtn").disabled = true;
     const zip = new JSZip();
     for (const rec of results.values()) {
