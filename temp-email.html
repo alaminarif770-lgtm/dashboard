@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,43 +26,43 @@
 <body>
   <script src="look.js"></script>
   <main class="studio-wrapper" id="homeScreen">
-    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>Temp Mail</h1></header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="Back to dashboard"><svg class="ic"><use href="#i-back"/></svg></a><h1>Temp Mail</h1></header>
     <section class="card">
-      <div class="mail-now"><span id="currentEmail">আসছে…</span><span class="spinner-wrap show" id="loadingSpinner"><i></i></span></div>
-      <button type="button" class="btn btn-primary block" id="copyBtn"><svg class="ic"><use href="#i-copy"/></svg><span id="copyBtnText">কপি করো</span></button>
+      <div class="mail-now"><span id="currentEmail">Loading…</span><span class="spinner-wrap show" id="loadingSpinner"><i></i></span></div>
+      <button type="button" class="btn btn-primary block" id="copyBtn"><svg class="ic"><use href="#i-copy"/></svg><span id="copyBtnText">Copy</span></button>
       <div class="grid-2" style="margin-top:9px">
-        <button type="button" class="btn" id="changeMailBtn" disabled><svg class="ic"><use href="#i-refresh"/></svg><span id="changeBtnText">নতুন ইমেইল</span></button>
-        <button type="button" class="btn" id="qrCodeBtn"><svg class="ic"><use href="#i-qr"/></svg>কিউআর</button>
+        <button type="button" class="btn" id="changeMailBtn" disabled><svg class="ic"><use href="#i-refresh"/></svg><span id="changeBtnText">New email</span></button>
+        <button type="button" class="btn" id="qrCodeBtn"><svg class="ic"><use href="#i-qr"/></svg>QR code</button>
       </div>
-      <div class="timer-bar"><span id="timerWrap">আর <strong id="timerEl">১০:০০</strong> মিনিট চলবে</span><button type="button" class="btn btn-sm" id="extendBtn">৫ মিনিট বাড়াও</button></div>
+      <div class="timer-bar"><span id="timerWrap"> <strong id="timerEl">10:00</strong> min left</span><button type="button" class="btn btn-sm" id="extendBtn">+5 min</button></div>
       <div class="error-diag" id="errorDiag"></div>
     </section>
 
     <section class="card">
-      <div class="card-top-bar"><h2 class="card-title"><svg class="ic"><use href="#i-mail"/></svg><span>যে মেইল এসেছে (<span id="inboxCount">০</span>)</span></h2><button type="button" class="btn btn-sm refresh" id="refreshBtn"><svg class="ic"><use href="#i-refresh"/></svg>দেখো</button></div>
-      <div id="inbox"><div class="empty-inbox" id="emptyInboxState"><svg class="ic"><use href="#i-mail"/></svg><p>এখনো কিছু আসেনি। এলে নিজেই দেখাবে।</p></div></div>
-      <p class="hint" id="autoSyncBadge">নিজে নিজে দেখছে</p>
+      <div class="card-top-bar"><h2 class="card-title"><svg class="ic"><use href="#i-mail"/></svg><span>Inbox (<span id="inboxCount">0</span>)</span></h2><button type="button" class="btn btn-sm refresh" id="refreshBtn"><svg class="ic"><use href="#i-refresh"/></svg>Refresh</button></div>
+      <div id="inbox"><div class="empty-inbox" id="emptyInboxState"><svg class="ic"><use href="#i-mail"/></svg><p>Nothing yet. New mail shows up by itself.</p></div></div>
+      <p class="hint" id="autoSyncBadge">Checking automatically</p>
     </section>
 
-    <details class="card"><summary class="card-title">অন্য সার্ভার বা মুছে ফেলা<svg class="ic"><use href="#i-next"/></svg></summary>
-      <label class="field-label" for="serverSelect" style="margin-top:13px">কোন সার্ভার (এখন: <span id="serverBadge">খুঁজছে…</span>)</label>
-      <select id="serverSelect"><option value="auto">নিজে বেছে নেবে</option><option value="tempmail.lol">TempMail.lol</option><option value="guerrilla">Guerrilla</option><option value="mail.tm">Mail.tm</option><option value="mail.gw">Mail.gw</option></select>
-      <button type="button" class="btn btn-soft block" id="deleteMailBtn" style="margin-top:11px"><svg class="ic"><use href="#i-trash"/></svg>এই ইমেইল মুছে নতুন নাও</button>
+    <details class="card"><summary class="card-title">Server and delete<svg class="ic"><use href="#i-next"/></svg></summary>
+      <label class="field-label" for="serverSelect" style="margin-top:13px">Server (now: <span id="serverBadge">finding…</span>)</label>
+      <select id="serverSelect"><option value="auto">Automatic</option><option value="tempmail.lol">TempMail.lol</option><option value="guerrilla">Guerrilla</option><option value="mail.tm">Mail.tm</option><option value="mail.gw">Mail.gw</option></select>
+      <button type="button" class="btn btn-soft block" id="deleteMailBtn" style="margin-top:11px"><svg class="ic"><use href="#i-trash"/></svg>Delete this email and get a new one</button>
     </details>
   </main>
 
   <section class="details-screen" id="emailDetails"><div class="details-inner">
-    <div class="topbar" style="padding-bottom:14px"><button type="button" class="square-btn" id="backBtn" aria-label="ফেরো"><svg class="ic"><use href="#i-back"/></svg></button><h1>মেইল</h1><button type="button" class="square-btn" id="deleteMessageBtn" aria-label="মেইলটা মোছো"><svg class="ic"><use href="#i-trash"/></svg></button></div>
+    <div class="topbar" style="padding-bottom:14px"><button type="button" class="square-btn" id="backBtn" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button><h1>Mail</h1><button type="button" class="square-btn" id="deleteMessageBtn" aria-label="Delete mail"><svg class="ic"><use href="#i-trash"/></svg></button></div>
     <div class="card">
       <div class="details-sender-row"><div class="avatar-circle" id="senderAvatar">U</div><div style="flex:1;min-width:0"><div class="details-subject" id="emailSubject"></div><div class="details-from" id="emailFrom"></div><div class="details-date" id="emailDate"></div></div></div>
-      <div class="otp-banner" id="otpBanner"><div><small>কোড</small><div class="otp-code" id="otpCodeText">------</div></div><button type="button" class="btn btn-ok" id="copyOtpBtn">কোড কপি করো</button></div>
-      <iframe id="emailFrame" class="email-iframe" sandbox="allow-popups allow-popups-to-escape-sandbox" title="মেইলের লেখা"></iframe>
+      <div class="otp-banner" id="otpBanner"><div><small>Code</small><div class="otp-code" id="otpCodeText">------</div></div><button type="button" class="btn btn-ok" id="copyOtpBtn">Copy code</button></div>
+      <iframe id="emailFrame" class="email-iframe" sandbox="allow-popups allow-popups-to-escape-sandbox" title="Mail text"></iframe>
     </div>
   </div></section>
 
-  <div class="modal-backdrop" id="qrCodeModal"><div class="modal-card"><strong>অন্য ফোন দিয়ে স্ক্যান করো</strong>
+  <div class="modal-backdrop" id="qrCodeModal"><div class="modal-card"><strong>Scan with another phone</strong>
     <div class="qr-box" id="qrCode"></div><p id="qrEmailDisplay"></p><p id="qrExpireTimeDisplay"></p>
-    <div class="modal-actions"><button type="button" class="btn" id="closeQrModalBtn">বন্ধ করো</button></div></div></div>
+    <div class="modal-actions"><button type="button" class="btn" id="closeQrModalBtn">Close</button></div></div></div>
 
   <div class="toast-container" id="toastContainer"></div>
 
@@ -211,18 +211,18 @@
       const proto = window.location.protocol;
       let reason = "";
       if (proto === "file:" || proto === "content:") {
-        reason = "তুমি ফাইলটা সরাসরি ফোন (<code>" + escapeHtml(proto) + "</code>) থেকে খুলেছ। ড্যাশবোর্ডের লিংক থেকে খোলো।";
+        reason = "This file was opened straight from the phone (<code>" + escapeHtml(proto) + "</code>). Open it from the dashboard link.";
       } else if (!navigator.onLine) {
-        reason = "ফোনে ইন্টারনেট নেই।";
+        reason = "The phone has no internet.";
       } else {
-        reason = "ফোনের নেটওয়ার্ক, অ্যাডব্লকার বা Private DNS এই সার্ভারগুলো আটকে দিচ্ছে। ওগুলো বন্ধ করে ‘নতুন ইমেইল’ চাপো।";
+        reason = "Your network, ad blocker or Private DNS is blocking the mail servers. Turn those off and tap New email.";
       }
-      errorDiag.innerHTML = `<strong>ইমেইল আনা যায়নি।</strong> ${reason}<br><small style="opacity:0.8;">(${escapeHtml(errors.join(" | "))})</small>`;
+      errorDiag.innerHTML = `<strong>Could not get an email.</strong> ${reason}<br><small style="opacity:0.8;">(${escapeHtml(errors.join(" | "))})</small>`;
       errorDiag.classList.add("show");
     }
 
     async function createAccount() {
-      currentEmailEl.textContent = "আসছে…"; currentEmailEl.dataset.ready = "";
+      currentEmailEl.textContent = "Loading…"; currentEmailEl.dataset.ready = "";
       loadingSpinner.classList.add("show");
       changeMailBtn.disabled = true;
       errorDiag.classList.remove("show");
@@ -244,7 +244,7 @@
 
           if (changeCooldown <= 0) {
             changeMailBtn.disabled = false;
-            changeBtnText.textContent = "নতুন ইমেইল";
+            changeBtnText.textContent = "New email";
           }
 
           displayEmails();
@@ -256,11 +256,11 @@
       }
 
       session = null;
-      $("serverBadge").textContent = "সংযোগ নেই";
-      currentEmailEl.textContent = "পাওয়া গেল না";
+      $("serverBadge").textContent = "Not connected";
+      currentEmailEl.textContent = "Not available";
       loadingSpinner.classList.remove("show");
       changeMailBtn.disabled = false;
-      changeBtnText.textContent = "নতুন ইমেইল";
+      changeBtnText.textContent = "New email";
       showDiagnosticError(errors);
       throw new Error("All servers failed");
     }
@@ -280,9 +280,9 @@
             const ts = m.date ? (Number(m.date) < 1e12 ? Number(m.date) * 1000 : Number(m.date)) : Date.now();
             return {
               id: m._id || m.id || `lol_${idx}_${ts}`,
-              from: m.from || "অজানা",
-              subject: m.subject || "(বিষয় লেখা নেই)",
-              intro: m.body ? String(m.body).slice(0, 90) : "পড়তে চাপো",
+              from: m.from || "Unknown",
+              subject: m.subject || "(No subject)",
+              intro: m.body ? String(m.body).slice(0, 90) : "Tap to read",
               createdAt: new Date(ts).toISOString(),
               fullBodyText: m.body || "",
               fullBodyHtml: m.html || ""
@@ -301,9 +301,9 @@
             .filter(m => !isDefaultGuerrillaWelcome(m.mail_from, m.mail_subject))
             .map(m => ({
               id: String(m.mail_id),
-              from: m.mail_from || "অজানা",
-              subject: m.mail_subject || "(বিষয় লেখা নেই)",
-              intro: m.mail_excerpt || "পড়তে চাপো",
+              from: m.mail_from || "Unknown",
+              subject: m.mail_subject || "(No subject)",
+              intro: m.mail_excerpt || "Tap to read",
               createdAt: m.mail_timestamp ? new Date(Number(m.mail_timestamp) * 1000).toISOString() : ""
             }));
           displayEmails();
@@ -318,9 +318,9 @@
         const list = data["hydra:member"] || data.member || (Array.isArray(data) ? data : []);
         emails = list.map(m => ({
           id: m.id,
-          from: m.from?.address || "অজানা",
-          subject: m.subject || "(বিষয় লেখা নেই)",
-          intro: m.intro || m.text || "পড়তে চাপো",
+          from: m.from?.address || "Unknown",
+          subject: m.subject || "(No subject)",
+          intro: m.intro || m.text || "Tap to read",
           createdAt: m.createdAt || ""
         }));
         displayEmails();
@@ -435,8 +435,8 @@
           const res = await fetch(`https://api.guerrillamail.com/ajax.php?f=fetch_email&email_id=${encodeURIComponent(emailId)}&sid_token=${encodeURIComponent(session.sid)}`);
           if (!res.ok) throw new Error("Failed to fetch");
           const msg = await res.json();
-          subject = msg.mail_subject || "(বিষয় লেখা নেই)";
-          fromAddr = msg.mail_from || "অজানা";
+          subject = msg.mail_subject || "(No subject)";
+          fromAddr = msg.mail_from || "Unknown";
           createdAt = msg.mail_timestamp ? new Date(Number(msg.mail_timestamp) * 1000).toISOString() : "";
           rawHtml = msg.mail_body || "";
           plainText = rawHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -446,8 +446,8 @@
           });
           if (!res.ok) throw new Error("Failed to fetch");
           const msg = await res.json();
-          subject = msg.subject || "(বিষয় লেখা নেই)";
-          fromAddr = msg.from?.address || "অজানা";
+          subject = msg.subject || "(No subject)";
+          fromAddr = msg.from?.address || "Unknown";
           createdAt = msg.createdAt || "";
           rawHtml = Array.isArray(msg.html) ? msg.html.join("\n") : (msg.html || "");
           plainText = msg.text || rawHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -467,13 +467,13 @@
           $("otpBanner").classList.remove("show");
         }
 
-        const safeDoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><base target="_blank"><style>body{font-family:sans-serif;padding:12px;color:#111827;word-break:break-word;line-height:1.55;}img{max-width:100%;height:auto;}a{color:#C8102E;}</style></head><body>${rawHtml || `<pre style="white-space:pre-wrap;font-family:inherit;">${escapeHtml(plainText || "লেখা নেই")}</pre>`}</body></html>`;
+        const safeDoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><base target="_blank"><style>body{font-family:sans-serif;padding:12px;color:#111827;word-break:break-word;line-height:1.55;}img{max-width:100%;height:auto;}a{color:#C8102E;}</style></head><body>${rawHtml || `<pre style="white-space:pre-wrap;font-family:inherit;">${escapeHtml(plainText || "No text")}</pre>`}</body></html>`;
         $("emailFrame").srcdoc = safeDoc;
 
         history.pushState({ view: "email", id: emailId }, "", "#inbox-mail");
         openEmailDetailsDom();
       } catch {
-        showToast("মেইলটা খোলা গেল না", "warning");
+        showToast("Could not open this mail", "warning");
       }
     }
 
@@ -482,11 +482,11 @@
       const date = new Date(dateString);
       if (isNaN(date.getTime())) return "";
       const diffMins = Math.floor((Date.now() - date.getTime()) / 60000);
-      if (diffMins < 1) return "এইমাত্র";
-      if (diffMins < 60) return `${bn(diffMins)} মিনিট আগে`;
+      if (diffMins < 1) return "Just now";
+      if (diffMins < 60) return `${bn(diffMins)} min ago`;
       const diffHours = Math.floor(diffMins / 60);
-      if (diffHours < 24) return `${bn(diffHours)} ঘণ্টা আগে`;
-      return date.toLocaleDateString("bn-BD");
+      if (diffHours < 24) return `${bn(diffHours)} h ago`;
+      return date.toLocaleDateString("en-US");
     }
 
     async function copyToClipboard(text) {
@@ -507,21 +507,21 @@
     async function copyEmail() {
       const email = currentEmailEl.textContent;
       if (!currentEmailEl.dataset.ready) {
-        showToast("একটু দাঁড়াও, ইমেইল এখনো আসেনি।", "warning");
+        showToast("Please wait, the email is not ready yet.", "warning");
         return;
       }
       await copyToClipboard(email);
       copyBtn.disabled = true;
-      copyBtnText.textContent = "কপি হয়েছে";
+      copyBtnText.textContent = "Copied";
       setTimeout(() => {
-        copyBtnText.textContent = "কপি করো";
+        copyBtnText.textContent = "Copy";
         copyBtn.disabled = false;
       }, 1800);
     }
 
     function handleChangeClick() {
       if (changeCooldown > 0) {
-        showToast(`আর ${bn(changeCooldown)} সেকেন্ড দাঁড়াও`, "warning");
+        showToast(` ${bn(changeCooldown)} s left`, "warning");
         return;
       }
       startChangeCooldown(5);
@@ -544,22 +544,22 @@
       clearInterval(changeCooldownInterval);
       changeCooldown = seconds;
       changeMailBtn.disabled = true;
-      changeBtnText.textContent = `${bn(changeCooldown)} সেকেন্ড`;
+      changeBtnText.textContent = `${bn(changeCooldown)} s`;
       changeCooldownInterval = setInterval(() => {
         changeCooldown--;
         if (changeCooldown > 0) {
-          changeBtnText.textContent = `${bn(changeCooldown)} সেকেন্ড`;
+          changeBtnText.textContent = `${bn(changeCooldown)} s`;
         } else {
           clearInterval(changeCooldownInterval);
           changeMailBtn.disabled = false;
-          changeBtnText.textContent = "নতুন ইমেইল";
+          changeBtnText.textContent = "New email";
         }
       }, 1000);
     }
 
     async function deleteAccount() {
       if (session && session.accountId && session.token && session.base) {
-        currentEmailEl.textContent = "বদলানো হচ্ছে…"; currentEmailEl.dataset.ready = "";
+        currentEmailEl.textContent = "Changing…"; currentEmailEl.dataset.ready = "";
         loadingSpinner.classList.add("show");
         try {
           await fetch(`${session.base}/accounts/${session.accountId}`, {
@@ -570,14 +570,14 @@
       }
       clearInterval(changeCooldownInterval);
       changeCooldown = 0;
-      showToast("নতুন ইমেইল আসছে…", "success");
+      showToast("Getting a new email…", "success");
       await resetAndCreateNew();
     }
 
     function showQrCode() {
       const email = currentEmailEl.textContent;
       if (!currentEmailEl.dataset.ready) {
-        showToast("একটু দাঁড়াও, ইমেইল এখনো আসেনি।", "warning");
+        showToast("Please wait, the email is not ready yet.", "warning");
         return;
       }
       const qrBox = $("qrCode");
@@ -592,7 +592,7 @@
           correctLevel: QRCode.CorrectLevel.H
         });
       } else {
-        qrBox.textContent = "কিউআর আসেনি, ইন্টারনেট দেখো";
+        qrBox.textContent = "QR did not load, check the internet";
       }
       qrEmailDisplay.textContent = email;
       isQrModalOpen = true;
@@ -610,10 +610,10 @@
         if (timerSeconds <= 0) {
           clearInterval(timerInterval);
           clearInterval(inboxRefreshInterval);
-          timerEl.textContent = "সময় শেষ";
-          autoSyncBadge.textContent = "সময় শেষ";
-          if (isQrModalOpen) qrExpireTimeDisplay.textContent = "সময় শেষ";
-          showToast("সময় শেষ। নতুন ইমেইল নাও।", "warning");
+          timerEl.textContent = "Expired";
+          autoSyncBadge.textContent = "Expired";
+          if (isQrModalOpen) qrExpireTimeDisplay.textContent = "Expired";
+          showToast("Time is up. Get a new email.", "warning");
         }
       }, 1000);
     }
@@ -625,7 +625,7 @@
       timerEl.textContent = str;
       timerWrap.classList.toggle("low", timerSeconds <= 60 && timerSeconds > 0);
       if (isQrModalOpen) {
-        qrExpireTimeDisplay.textContent = timerSeconds > 0 ? `আর ${str} মিনিট চলবে` : "সময় শেষ";
+        qrExpireTimeDisplay.textContent = timerSeconds > 0 ? ` ${str} min left` : "Expired";
       }
     }
 
@@ -633,24 +633,24 @@
       if (timerSeconds > 0) {
         timerSeconds += 300;
         updateTimerDisplay();
-        showToast("৫ মিনিট বাড়ানো হলো", "success");
+        showToast("5 minutes added", "success");
       }
     }
 
     function startInboxRefresh() {
       if (inboxRefreshInterval) clearInterval(inboxRefreshInterval);
       autoRefreshCountdown = AUTO_REFRESH_SEC;
-      autoSyncBadge.textContent = "নিজে নিজে দেখছে";
+      autoSyncBadge.textContent = "Checking automatically";
 
       inboxRefreshInterval = setInterval(async () => {
         if (!session || timerSeconds <= 0) return;
         autoRefreshCountdown--;
         if (autoRefreshCountdown <= 0) {
           autoRefreshCountdown = AUTO_REFRESH_SEC;
-          autoSyncBadge.textContent = "দেখছে…";
+          autoSyncBadge.textContent = "Checking…";
           await fetchEmails();
         }
-        autoSyncBadge.textContent = "নিজে নিজে দেখছে";
+        autoSyncBadge.textContent = "Checking automatically";
       }, 1000);
     }
 
@@ -680,8 +680,8 @@
 
     $("copyOtpBtn").addEventListener("click", async () => {
       await copyToClipboard($("otpCodeText").textContent.trim());
-      $("copyOtpBtn").textContent = "কপি হয়েছে";
-      setTimeout(() => { $("copyOtpBtn").textContent = "কোড কপি করো"; }, 1500);
+      $("copyOtpBtn").textContent = "Copied";
+      setTimeout(() => { $("copyOtpBtn").textContent = "Copy code"; }, 1500);
     });
 
     deleteMessageBtn.addEventListener("click", async () => {
@@ -698,9 +698,9 @@
         }
         emails = emails.filter(e => e.id !== delId);
         displayEmails();
-        showToast("মুছে ফেলা হলো", "success");
+        showToast("Deleted", "success");
       } catch {
-        showToast("তালিকা থেকে সরানো হলো", "info");
+        showToast("Removed from the list", "info");
       }
       closeEmailDetails();
     });

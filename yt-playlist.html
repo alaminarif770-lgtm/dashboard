@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,26 +10,26 @@
 <body>
   <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>Playlist</h1></header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="Back to dashboard"><svg class="ic"><use href="#i-back"/></svg></a><h1>Playlist</h1></header>
 
     <section class="card">
       <div id="keyBanner" class="key-banner hidden"></div>
       <div class="form-grid">
-        <div class="field wide"><label class="field-label" for="plInput">প্লেলিস্টের লিংক বা ID</label><input type="text" id="plInput" placeholder="https://www.youtube.com/playlist?list=PL..." autocomplete="off" /></div>
-        <div class="field"><label class="field-label" for="limitSelect">কয়টা ভিডিও</label><select id="limitSelect"><option value="50" selected>প্রথম ৫০টা</option><option value="200">২০০টা</option><option value="all">প্লেলিস্টের সবগুলো</option></select></div>
+        <div class="field wide"><label class="field-label" for="plInput">Playlist link or ID</label><input type="text" id="plInput" placeholder="https://www.youtube.com/playlist?list=PL..." autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="limitSelect">How many</label><select id="limitSelect"><option value="50" selected>First 50</option><option value="200">200</option><option value="all">Whole playlist</option></select></div>
       </div>
-      <button type="button" class="btn btn-primary block" id="fetchBtn">প্লেলিস্ট আনো</button>
+      <button type="button" class="btn btn-primary block" id="fetchBtn">Get playlist</button>
       <div id="statusBox" class="status"></div>
       <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
     </section>
 
     <section id="toolbar" class="card result-card">
       <div class="card-top-bar">
-        <h2 class="card-title">ফলাফল</h2>
+        <h2 class="card-title">Result</h2>
         <div class="btn-row">
-          <button class="btn btn-sm" id="copyTitlesBtn">টাইটেল কপি</button>
-          <button class="btn btn-sm" id="copyLinksBtn">লিংক কপি</button>
-          <button class="btn btn-ok btn-sm" id="dlCsvBtn">পুরো CSV</button>
+          <button class="btn btn-sm" id="copyTitlesBtn">Copy titles</button>
+          <button class="btn btn-sm" id="copyLinksBtn">Copy links</button>
+          <button class="btn btn-ok btn-sm" id="dlCsvBtn">Full CSV</button>
         </div>
       </div>
       <div class="result-title" id="heading"></div>
@@ -48,26 +48,26 @@
       const key = await T.readKey();
       if (!key) return;
       const id = T.parsePlaylistId($("plInput").value);
-      if (!id) return T.showStatus("সঠিক প্লেলিস্ট লিংক দাও (তাতে list= থাকে)।", "error");
+      if (!id) return T.showStatus("Enter a correct playlist link (it has list= in it).", "error");
       const lv = $("limitSelect").value;
       $("fetchBtn").disabled = true;
       $("toolbar").classList.remove("show");
-      T.showStatus("প্লেলিস্ট খোঁজা হচ্ছে...", "info");
+      T.showStatus("Finding the playlist...", "info");
       try {
         const info = await T.api("playlists", { part: "snippet", id }, key);
-        if (!info.items || !info.items.length) throw new Error("প্লেলিস্ট পাওয়া যায়নি (প্রাইভেট বা ভুল লিংক হতে পারে)।");
+        if (!info.items || !info.items.length) throw new Error("Playlist not found (private or wrong link).");
         plName = T.sanitizeFilename(info.items[0].snippet.title || "playlist");
         videos = await T.collectVideos(id, {
           key, limit: lv === "all" ? Infinity : parseInt(lv, 10), minSeconds: 0,
-          onProgress: (n) => T.showStatus(`ভিডিও আনা হচ্ছে... (${n}টি)`, "info"),
+          onProgress: (n) => T.showStatus(`Getting videos... (${n})`, "info"),
         });
-        if (!videos.length) throw new Error("প্লেলিস্টে কোনো দেখার মতো ভিডিও নেই।");
+        if (!videos.length) throw new Error("No watchable videos in this playlist.");
         T.renderVideoTable(videos, $("table"));
-        $("heading").textContent = `${info.items[0].snippet.title} — ${videos.length}টি ভিডিও`;
+        $("heading").textContent = `${info.items[0].snippet.title} — ${videos.length} videos`;
         $("toolbar").classList.add("show");
-        T.showStatus(`${videos.length}টি ভিডিও পাওয়া গেছে!`, "success");
+        T.showStatus(`${videos.length} videos found`, "success");
       } catch (e) {
-        T.showStatus("হয়নি: " + e.message, "error");
+        T.showStatus("Failed: " + e.message, "error");
       } finally {
         $("fetchBtn").disabled = false;
       }

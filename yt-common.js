@@ -97,7 +97,7 @@
     if (btn) {
       const old = btn.dataset.label || btn.textContent;
       btn.dataset.label = old;
-      btn.textContent = ok ? "কপি হয়েছে" : "কপি ব্যর্থ";
+      btn.textContent = ok ? "Copied" : "Copy failed";
       setTimeout(() => { btn.textContent = old; }, 1400);
     }
     return ok;
@@ -120,8 +120,8 @@
       if (k) { mount.className = "key-banner hidden"; mount.innerHTML = ""; return; }
       mount.className = "key-banner";
       mount.innerHTML =
-        '<div class="kb-text">আগে একবার YouTube Key বসাতে হবে। তারপর সব টুলে চলবে।</div>' +
-        '<a href="index.html?settings=key">Key বসাও</a>';
+        '<div class="kb-text">Set the YouTube key once. Then every tool works.</div>' +
+        '<a href="index.html?settings=key">Set key</a>';
     };
     const refresh = async () => { const k = localKey(); draw(k); if (!k) draw(await getKey()); };
     refresh();
@@ -133,7 +133,7 @@
   T.readKey = async () => {
     const k = await getKey();
     if (!k) {
-      T.showStatus("আগে ড্যাশবোর্ডের সেটিংসে YouTube API Key দাও (একবার দিলেই সব টুলে চলবে)।", "error");
+      T.showStatus("Set the YouTube API key in the dashboard settings first (once for all tools).", "error");
       const b = $("keyBanner");
       if (b && b.scrollIntoView) b.scrollIntoView({ behavior: "smooth", block: "center" });
     }
@@ -145,14 +145,14 @@
     const reason = e && e.errors && e.errors[0] && e.errors[0].reason;
     const msg = (e && e.message) || "";
     if (reason === "quotaExceeded" || reason === "rateLimitExceeded" || reason === "dailyLimitExceeded")
-      return "আজকের YouTube API কোটা শেষ। কাল আবার চেষ্টা করো (কোটা প্যাসিফিক সময় মধ্যরাতে রিসেট হয়) অথবা অন্য API Key দাও।";
+      return "YouTube API quota is finished for today. Try again tomorrow or use another API key.";
     if (reason === "keyInvalid" || /API key not valid/i.test(msg))
-      return "API Key সঠিক নয়। Key টি আবার কপি করে দাও।";
+      return "This API key is not correct. Copy it again.";
     if (reason === "accessNotConfigured" || /has not been used|is disabled/i.test(msg))
-      return "এই API Key-র প্রজেক্টে YouTube Data API v3 চালু করা নেই। Google Cloud Console থেকে চালু করো।";
+      return "YouTube Data API v3 is not turned on for this key. Turn it on in Google Cloud Console.";
     if (reason === "ipRefererBlocked" || /referer/i.test(msg))
-      return "API Key-তে ওয়েবসাইট/রেফারার রিস্ট্রিকশন আছে। এই সাইটের ডোমেইন অনুমোদন করো বা রিস্ট্রিকশন খোলো।";
-    return msg || "অজানা ত্রুটি";
+      return "This API key only allows certain websites. Allow this site or remove the restriction.";
+    return msg || "Unknown error";
   };
 
   T.api = async (endpoint, params, key) => {
@@ -165,7 +165,7 @@
     try {
       res = await fetch(`https://www.googleapis.com/youtube/v3/${endpoint}?${q}`);
     } catch (e) {
-      throw new Error("ইন্টারনেট সংযোগে সমস্যা হয়েছে। সংযোগ দেখে আবার চেষ্টা করো।");
+      throw new Error("Internet problem. Check the connection and try again.");
     }
     const data = await res.json().catch(() => ({}));
     if (data.error) {
@@ -253,7 +253,7 @@
     else if (parsed.type === "username") params.forUsername = parsed.value;
     else params.forHandle = parsed.value;
     const d = await T.api("channels", params, key);
-    if (!d.items || !d.items.length) throw new Error("চ্যানেল পাওয়া যায়নি! লিংক বা @নাম ঠিক আছে কিনা দেখো।");
+    if (!d.items || !d.items.length) throw new Error("Channel not found. Check the link or @name.");
     return d.items[0];
   };
 
@@ -349,7 +349,7 @@
         if (r.ok) return await r.blob();
       } catch (e) {}
     }
-    throw new Error("ছবি নামানো যায়নি");
+    throw new Error("Could not download the image");
   };
 
   /* ---------- tables / CSV ---------- */
@@ -360,9 +360,9 @@
       `<td>${T.fmtDate(v.publishedAt)}</td><td class="num">${T.formatDuration(v.durationSec)}</td>` +
       `<td class="num">${T.fmtNum(v.views)}</td><td class="num">${T.fmtNum(v.likes)}</td></tr>`).join("");
     mount.innerHTML =
-      `<div class="tbl-wrap"><table><thead><tr><th class="num">#</th><th>টাইটেল</th><th>তারিখ</th>` +
-      `<th class="num">সময়</th><th class="num">ভিউ</th><th class="num">লাইক</th></tr></thead><tbody>${rows}</tbody></table></div>` +
-      (videos.length > max ? `<p class="hint">প্রথম ${max}টি দেখানো হচ্ছে। CSV/TXT-তে সবগুলো (${videos.length}টি) থাকবে।</p>` : "");
+      `<div class="tbl-wrap"><table><thead><tr><th class="num">#</th><th>Title</th><th>Date</th>` +
+      `<th class="num">Length</th><th class="num">views</th><th class="num">Likes</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      (videos.length > max ? `<p class="hint">Showing the first ${max}. The CSV/TXT has all (${videos.length}).</p>` : "");
   };
 
   // stop spreadsheet apps from running a title like "=HYPERLINK(...)" as a formula
@@ -405,7 +405,7 @@
 
   T.fmtHours = (sec) => {
     const h = sec / 3600;
-    return h >= 100 ? Math.round(h) + " ঘণ্টা" : h.toFixed(1) + " ঘণ্টা";
+    return h >= 100 ? Math.round(h) + " hours" : h.toFixed(1) + " hours";
   };
 
   /* horizontal bars: rows = [{label, value, text, sub}] */
@@ -422,7 +422,7 @@
     const max = Math.max(1, ...items.map((i) => i.value || 0), avg || 0);
     const cols = items.map((i) =>
       `<div class="vc" title="${T.escapeHtml(i.title || "")}"><i class="${avg && i.value >= avg ? "hi" : ""}" style="height:${Math.max(i.value ? 2 : 0, (i.value / max) * 100).toFixed(1)}%"></i></div>`).join("");
-    const line = avg ? `<div class="vc-avg" style="bottom:${((avg / max) * 100).toFixed(1)}%"><span>গড় ${T.fmtCompact(avg)}</span></div>` : "";
+    const line = avg ? `<div class="vc-avg" style="bottom:${((avg / max) * 100).toFixed(1)}%"><span>Avg ${T.fmtCompact(avg)}</span></div>` : "";
     return `<div class="vcols">${line}${cols}</div>` +
       (firstLabel || lastLabel ? `<div class="vc-axis"><span>${T.escapeHtml(firstLabel || "")}</span><span>${T.escapeHtml(lastLabel || "")}</span></div>` : "");
   };

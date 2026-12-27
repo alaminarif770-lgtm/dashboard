@@ -10,7 +10,7 @@
     .top { display: flex; align-items: center; gap: 10px; padding-top: 14px; } .tabs { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #EFE8E9; border-radius: 13px; padding: 4px; } .tab-pill { border: 0; background: none; min-height: 38px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--text-secondary); } .tab-pill.active { background: #FFF; color: var(--text); box-shadow: 0 1px 3px rgba(40, 10, 16, 0.08); }
     .panel { display: none; } .panel.active { display: block; }
     .main-tool { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, #D3122F, #8F0A1F); color: #FFF; border-radius: 20px; padding: 16px; text-decoration: none; font-size: 17px; font-weight: 700; letter-spacing: 0.01em; box-shadow: 0 10px 24px -14px rgba(143, 10, 31, 0.9); } .main-tool > span:nth-child(2) { flex: 1; } .main-tool .round { width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, 0.16); display: grid; place-items: center; }
-    .group { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin: 22px 2px 11px; } .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px; } @media (min-width: 620px) { .tools { grid-template-columns: repeat(auto-fill, 104px); } }
+    .tools { margin-top: 22px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 8px; } @media (min-width: 620px) { .tools { grid-template-columns: repeat(auto-fill, 104px); } }
     .tool { display: flex; flex-direction: column; align-items: center; gap: 7px; text-decoration: none; color: var(--text); min-width: 0; } .tool-name { font-size: 12px; font-weight: 500; line-height: 1.3; text-align: center; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .tool-icon { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; overflow: hidden; background: #FFF; color: var(--primary); border: 1px solid var(--border); box-shadow: 0 3px 8px -4px rgba(40, 10, 16, 0.18); transition: transform 0.1s; } .tool:active .tool-icon { transform: scale(0.94); } .tool-icon svg { width: 27px; height: 27px; } .tool-icon img { width: 100%; height: 100%; object-fit: cover; }
     .logo-preview-box { width: 38px; height: 38px; border-radius: 11px; background: var(--soft-accent); color: var(--primary); display: grid; place-items: center; overflow: hidden; flex-shrink: 0; } .logo-preview-box img { width: 100%; height: 100%; object-fit: cover; }
@@ -32,7 +32,7 @@
 
     <section class="panel active" id="toolsPanel">
       <a class="main-tool" id="mainTool" href="https://alaminarif770-lgtm.github.io/bhoot-studio/"><span class="round"><svg class="ic solid"><use href="#i-play"/></svg></span><span>Bhoot Studio</span><svg class="ic"><use href="#i-next"/></svg></a>
-      <div id="toolsGrid"></div>
+      <div class="tools" id="toolsGrid"></div>
     </section>
 
     <section class="panel" id="notesPanel"><div class="card">
@@ -93,24 +93,22 @@
 
     const DEFAULT_LINK_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
 
-    const GROUPS = [["video", "Video"], ["yt", "YouTube"], ["mail", "Email"], ["mine", "My links"]];
-
     const BUILTIN_TOOLS = [
-      { group: "video", title: "CapCut", href: "https://www.capcut.com/editor?enter_from=create_new&from_page=work_space&start_tab=video&__action_from=my_draft&position=my_draft&scenario=youtube_ads&scale=16%3A9", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.800"/><circle cx="6" cy="18" r="2.800"/><path d="M20 4.500 8.300 16.200M14.500 14.500 20 19.500M8.300 7.800 12 11.500"/></svg>` },
-      { group: "video", title: "Voice Studio", href: "voice-studio.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.500" width="6" height="11.500" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.500"/></svg>` },
-      { group: "video", title: "Voice Fixer", href: "ai-voice-glitch%20fixer.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2l2.500-7 4 14 3-10 1.800 3H21"/></svg>` },
-      { group: "video", title: "Video to MP3", href: "video-to-mp3.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5.500l11-2V16"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></svg>` },
-      { group: "yt", title: "Analytics", href: "yt-channel-stats.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M8.500 16v-4M13 16V8M17.500 16v-6"/></svg>` },
-      { group: "yt", title: "Compare", href: "yt-compare.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8.500 20h7M5 7h14M5 7l-2.500 6.500a2.700 2.700 0 0 0 5 0zM19 7l-2.500 6.500a2.700 2.700 0 0 0 5 0z"/></svg>` },
-      { group: "yt", title: "AI Analysis", href: "yt-video-deep.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4l1.900 5.100L18 11l-5.100 1.900L11 18l-1.900-5.100L4 11l5.100-1.900zM18.500 3v4M16.500 5h4M18.500 17v4M16.500 19h4"/></svg>` },
-      { group: "yt", title: "Channel Data", href: "yt-channel-full.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.500" rx="7.500" ry="2.800"/><path d="M4.500 5.500v13c0 1.500 3.300 2.800 7.500 2.800s7.500-1.300 7.500-2.800v-13M4.500 12c0 1.500 3.300 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg>` },
-      { group: "yt", title: "Title & Tags", href: "yt-title-desc.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.600 3H20a1 1 0 0 1 1 1v7.400a2 2 0 0 1-.6 1.400l-7.600 7.600a2 2 0 0 1-2.800 0L3.600 14a2 2 0 0 1 0-2.800l7.600-7.600a2 2 0 0 1 1.400-.6z"/><circle cx="16.500" cy="7.500" r="1.200"/></svg>` },
-      { group: "yt", title: "Thumbnail", href: "yt-hd-thumbnail.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="m21 15-4.500-4.500L7.500 19.500"/></svg>` },
-      { group: "yt", title: "All Thumbs", href: "yt-thumbnails.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="3.500" width="7" height="7" rx="1.800"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.800"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.800"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.800"/></svg>` },
-      { group: "yt", title: "Video List", href: "yt-channel-export.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>` },
-      { group: "yt", title: "Playlist", href: "yt-playlist.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13M3 11.500h13M3 17h7"/><path d="m15 14.500 6 3.500-6 3.500z"/></svg>` },
-      { group: "mail", title: "Gmail Alias", href: "balk-emails.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.700"/><path d="M15.700 8.300v5a2.700 2.700 0 0 0 5.300-.8V12a9 9 0 1 0-3.600 7.200"/></svg>` },
-      { group: "mail", title: "Temp Mail", href: "temp-email.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.500" y="4.500" width="19" height="15" rx="2.500"/><path d="m3.500 7 8.500 6 8.500-6"/></svg>` },
+      { title: "CapCut", href: "https://www.capcut.com/editor?enter_from=create_new&from_page=work_space&start_tab=video&__action_from=my_draft&position=my_draft&scenario=youtube_ads&scale=16%3A9", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.800"/><circle cx="6" cy="18" r="2.800"/><path d="M20 4.500 8.300 16.200M14.500 14.500 20 19.500M8.300 7.800 12 11.500"/></svg>` },
+      { title: "Voice Studio", href: "voice-studio.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.500" width="6" height="11.500" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.500"/></svg>` },
+      { title: "Voice Fixer", href: "ai-voice-glitch%20fixer.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2l2.500-7 4 14 3-10 1.800 3H21"/></svg>` },
+      { title: "Video to MP3", href: "video-to-mp3.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5.500l11-2V16"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></svg>` },
+      { title: "Gmail Alias", href: "balk-emails.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.700"/><path d="M15.700 8.300v5a2.700 2.700 0 0 0 5.300-.8V12a9 9 0 1 0-3.600 7.200"/></svg>` },
+      { title: "Temp Mail", href: "temp-email.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.500" y="4.500" width="19" height="15" rx="2.500"/><path d="m3.500 7 8.500 6 8.500-6"/></svg>` },
+      { title: "All Thumbs", href: "yt-thumbnails.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="3.500" width="7" height="7" rx="1.800"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.800"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.800"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.800"/></svg>` },
+      { title: "Thumbnail", href: "yt-hd-thumbnail.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="m21 15-4.500-4.500L7.500 19.500"/></svg>` },
+      { title: "Title & Tags", href: "yt-title-desc.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.600 3H20a1 1 0 0 1 1 1v7.400a2 2 0 0 1-.6 1.400l-7.600 7.600a2 2 0 0 1-2.800 0L3.600 14a2 2 0 0 1 0-2.800l7.600-7.600a2 2 0 0 1 1.400-.6z"/><circle cx="16.500" cy="7.500" r="1.200"/></svg>` },
+      { title: "Video List", href: "yt-channel-export.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>` },
+      { title: "Analytics", href: "yt-channel-stats.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M8.500 16v-4M13 16V8M17.500 16v-6"/></svg>` },
+      { title: "Compare", href: "yt-compare.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8.500 20h7M5 7h14M5 7l-2.500 6.500a2.700 2.700 0 0 0 5 0zM19 7l-2.500 6.500a2.700 2.700 0 0 0 5 0z"/></svg>` },
+      { title: "Playlist", href: "yt-playlist.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13M3 11.500h13M3 17h7"/><path d="m15 14.500 6 3.500-6 3.500z"/></svg>` },
+      { title: "Channel Data", href: "yt-channel-full.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.500" rx="7.500" ry="2.800"/><path d="M4.500 5.500v13c0 1.500 3.300 2.800 7.500 2.800s7.500-1.300 7.500-2.800v-13M4.500 12c0 1.500 3.300 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg>` },
+      { title: "AI Analysis", href: "yt-video-deep.html", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4l1.900 5.100L18 11l-5.100 1.900L11 18l-1.900-5.100L4 11l5.100-1.900zM18.500 3v4M16.500 5h4M18.500 17v4M16.500 19h4"/></svg>` },
     ];
 
     const DEFAULT_QUICK_LINKS = [
@@ -213,15 +211,12 @@
     function renderAllTools() {
       const target = newTabToggle.checked ? 'target="_blank" rel="noopener"' : "";
       if (newTabToggle.checked) { $("mainTool").target = "_blank"; $("mainTool").rel = "noopener"; } else { $("mainTool").removeAttribute("target"); $("mainTool").removeAttribute("rel"); }
-      const all = [...BUILTIN_TOOLS, ...customTools.map(ct => ({ group: "mine", title: ct.name, href: sanitizeHref(ct.url), icon: buildLogoHtml(ct.logo) }))];
-      $("toolsGrid").innerHTML = GROUPS.map(([id, name]) => {
-        const list = all.filter(t => t.group === id);
-        return !list.length ? "" : `<h2 class="group">${name}</h2><div class="tools ${id}">` + list.map(t => `
-          <a class="tool" href="${escapeHtml(t.href)}" ${target}>
-            <span class="tool-icon">${t.icon}</span>
-            <span class="tool-name">${escapeHtml(t.title)}</span>
-          </a>`).join("") + "</div>";
-      }).join("");
+      const all = [...BUILTIN_TOOLS, ...customTools.map(ct => ({ title: ct.name, href: sanitizeHref(ct.url), icon: buildLogoHtml(ct.logo) }))];
+      $("toolsGrid").innerHTML = all.map(t => `
+        <a class="tool" href="${escapeHtml(t.href)}" ${target}>
+          <span class="tool-icon">${t.icon}</span>
+          <span class="tool-name">${escapeHtml(t.title)}</span>
+        </a>`).join("");
     }
 
     // ================= SETTINGS MODAL (ADD MORE LINK) =================

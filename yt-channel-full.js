@@ -48,7 +48,7 @@
     for (let i = 0; i < ids.length; i += 50) {
       const d = await T.api("videos", { part: "snippet,contentDetails,statistics,status,topicDetails,recordingDetails", id: ids.slice(i, i + 50).join(",") }, key);
       items.push(...(d.items || []));
-      T.showStatus(`ভিডিওর বিস্তারিত আনা হচ্ছে... (${items.length}/${ids.length})`);
+      T.showStatus(`Getting video details... (${items.length}/${ids.length})`);
     }
     const cats = {};
     const catIds = uniq(items.map((i) => i.snippet.categoryId).filter(Boolean));
@@ -63,23 +63,23 @@
   function block(label, text) {
     if (!text) return "";
     const i = copies.push(text) - 1;
-    return `<div><div class="vi-block-head"><span>${esc(label)}</span><button class="btn btn-sm" data-copy="${i}">কপি</button></div><pre class="box">${esc(text)}</pre></div>`;
+    return `<div><div class="vi-block-head"><span>${esc(label)}</span><button class="btn btn-sm" data-copy="${i}">Copy</button></div><pre class="box">${esc(text)}</pre></div>`;
   }
   function chips(label, list) {
-    if (!list.length) return `<div><div class="vi-block-head"><span>${esc(label)}</span></div><p class="empty">নেই</p></div>`;
+    if (!list.length) return `<div><div class="vi-block-head"><span>${esc(label)}</span></div><p class="empty">None</p></div>`;
     const i = copies.push(list.join(", ")) - 1;
-    return `<div><div class="vi-block-head"><span>${esc(label)} (${list.length})</span><button class="btn btn-sm" data-copy="${i}">কপি</button></div><div class="chips">${list.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div></div>`;
+    return `<div><div class="vi-block-head"><span>${esc(label)} (${list.length})</span><button class="btn btn-sm" data-copy="${i}">Copy</button></div><div class="chips">${list.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div></div>`;
   }
 
   function renderChannel() {
     const c = channel;
     $("channelInfo").innerHTML =
       `<div class="ch-head"><img src="${esc(c.avatar)}" alt=""><div><h2>${esc(c.title)}</h2><p>${esc(c.handle)} • ${esc(c.id)}</p></div></div>` +
-      `<div class="stats">${T.statTile(T.fmtNum(c.subscribers), "সাবস্ক্রাইবার")}${T.statTile(T.fmtNum(c.totalViews), "মোট ভিউ")}${T.statTile(T.fmtNum(c.videoCount), "ভিডিও")}${T.statTile(T.fmtDate(c.createdAt), "চ্যানেল খোলা")}${T.statTile(c.country || "—", "দেশ")}</div>` +
-      block("টাইটেল", c.title) + block("ডেসক্রিপশন", c.description) + chips("চ্যানেল কিওয়ার্ড", c.keywords) +
-      chips("হ্যাশট্যাগ", c.hashtags) + chips("লিংক", c.links) + chips("টপিক", c.topics) +
-      `<div class="btn-row"><a class="btn btn-sm" href="${esc(c.avatar)}" target="_blank" rel="noopener">প্রোফাইল ছবি ↗</a>` +
-      (c.banner ? `<a class="btn btn-sm" href="${esc(c.banner)}=w2560" target="_blank" rel="noopener">ব্যানার ↗</a>` : "") + "</div>";
+      `<div class="stats">${T.statTile(T.fmtNum(c.subscribers), "Subscribers")}${T.statTile(T.fmtNum(c.totalViews), "Total views")}${T.statTile(T.fmtNum(c.videoCount), "Videos")}${T.statTile(T.fmtDate(c.createdAt), "Created")}${T.statTile(c.country || "—", "Country")}</div>` +
+      block("Title", c.title) + block("Description", c.description) + chips("Channel keywords", c.keywords) +
+      chips("Hashtags", c.hashtags) + chips("Links", c.links) + chips("Topics", c.topics) +
+      `<div class="btn-row"><a class="btn btn-sm" href="${esc(c.avatar)}" target="_blank" rel="noopener">Profile picture ↗</a>` +
+      (c.banner ? `<a class="btn btn-sm" href="${esc(c.banner)}=w2560" target="_blank" rel="noopener">Banner ↗</a>` : "") + "</div>";
     $("channelCard").classList.add("show");
   }
 
@@ -90,13 +90,13 @@
       card.innerHTML =
         `<div class="vi-head">${v.thumbnail ? `<img src="${esc(v.thumbnail)}" alt="" loading="lazy">` : ""}<div class="vi-meta"><strong>${shown + n + 1}. ${esc(v.title)}</strong>` +
         `${T.fmtDate(v.publishedAt)} • ${T.formatDuration(v.durationSec)} • ${esc(v.category)}${v.language ? " • " + esc(v.language) : ""}<br>` +
-        `ভিউ ${T.fmtNum(v.views)} • লাইক ${T.fmtNum(v.likes)} • কমেন্ট ${T.fmtNum(v.comments)}<br>` +
-        `${esc(v.definition.toUpperCase())} • ক্যাপশন ${v.hasCaptions ? "আছে" : "আপলোড করা নেই"} • বাচ্চাদের জন্য: ${v.madeForKids ? "হ্যাঁ" : "না"}</div></div>` +
-        `<div class="btn-row"><a class="btn btn-sm" href="${esc(v.url)}" target="_blank" rel="noopener">ভিডিও খোলো ↗</a>` +
-        v.thumbOptions.map((t) => `<a class="btn btn-sm" href="${esc(t.url)}" target="_blank" rel="noopener">থাম্বনেল ${esc(t.quality)}</a>`).join("") +
-        `<a class="btn btn-primary btn-sm" href="yt-video-deep.html?v=${encodeURIComponent(v.id)}">ডিপ অ্যানালাইসিস</a></div>` +
-        block("টাইটেল", v.title) + block("ডেসক্রিপশন", v.description) + chips("কিওয়ার্ড / ট্যাগ", v.tags) +
-        chips("হ্যাশট্যাগ", v.hashtags) + block("চ্যাপ্টার", v.chapters.join("\n")) + chips("লিংক", v.links) + chips("টপিক", v.topics);
+        `Views ${T.fmtNum(v.views)} • Likes ${T.fmtNum(v.likes)} • Comments ${T.fmtNum(v.comments)}<br>` +
+        `${esc(v.definition.toUpperCase())} • Captions: ${v.hasCaptions ? "yes" : "not uploaded"} • For kids: ${v.madeForKids ? "yes" : "no"}</div></div>` +
+        `<div class="btn-row"><a class="btn btn-sm" href="${esc(v.url)}" target="_blank" rel="noopener">Open video ↗</a>` +
+        v.thumbOptions.map((t) => `<a class="btn btn-sm" href="${esc(t.url)}" target="_blank" rel="noopener">Thumbnail ${esc(t.quality)}</a>`).join("") +
+        `<a class="btn btn-primary btn-sm" href="yt-video-deep.html?v=${encodeURIComponent(v.id)}">AI analysis</a></div>` +
+        block("Title", v.title) + block("Description", v.description) + chips("Keywords / tags", v.tags) +
+        chips("Hashtags", v.hashtags) + block("Chapters", v.chapters.join("\n")) + chips("Links", v.links) + chips("Topics", v.topics);
       $("results").appendChild(card);
     });
     shown = Math.min(shown + PAGE, videos.length);
@@ -118,12 +118,12 @@
     const key = await T.readKey();
     if (!key) return;
     const parsed = T.parseChannelInput($("channelInput").value);
-    if (!parsed) return T.showStatus("চ্যানেলের সঠিক লিংক বা @নাম দাও।", "error");
+    if (!parsed) return T.showStatus("Enter a correct channel link or @name.", "error");
     $("goBtn").disabled = true;
     $("channelCard").classList.remove("show");
     $("toolbar").classList.remove("show");
     $("results").innerHTML = ""; videos = []; shown = 0; copies.length = 0;
-    T.showStatus("চ্যানেল খোঁজা হচ্ছে...");
+    T.showStatus("Finding the channel...");
     try {
       const c = await T.resolveChannel(parsed, key, "snippet,contentDetails,statistics,brandingSettings,topicDetails,status");
       channel = channelData(c);
@@ -132,18 +132,18 @@
       const lv = $("limitSelect").value;
       const list = await T.listChannelVideos(c, {
         key, videoType: $("typeSelect").value, limit: lv === "all" ? Infinity : +lv,
-        onProgress: (n) => T.showStatus(`ভিডিওর লিস্ট আনা হচ্ছে... (${n}টি)`),
+        onProgress: (n) => T.showStatus(`Getting the video list... (${n})`),
       });
-      if (!list.length) throw new Error("কোনো ভিডিও পাওয়া যায়নি।");
+      if (!list.length) throw new Error("No videos found.");
       videos = await fullVideos(list.map((v) => v.id), key);
-      $("heading").textContent = `${videos.length}টি ভিডিও`;
-      $("topTags").innerHTML = chips("সবচেয়ে বেশি ব্যবহৃত কিওয়ার্ড", frequency("tags").slice(0, 40).map(([t, n]) => `${t} (${n})`)) +
-        chips("সবচেয়ে বেশি ব্যবহৃত হ্যাশট্যাগ", frequency("hashtags").slice(0, 40).map(([t, n]) => `${t} (${n})`));
+      $("heading").textContent = `${videos.length} videos`;
+      $("topTags").innerHTML = chips("Most used keywords", frequency("tags").slice(0, 40).map(([t, n]) => `${t} (${n})`)) +
+        chips("Most used hashtags", frequency("hashtags").slice(0, 40).map(([t, n]) => `${t} (${n})`));
       renderMore();
       $("toolbar").classList.add("show");
-      T.showStatus(`${videos.length}টি ভিডিওর সব তথ্য পাওয়া গেছে।`, "success");
+      T.showStatus(`${videos.length} videos, all data ready.`, "success");
     } catch (e) {
-      T.showStatus("হয়নি: " + e.message, "error");
+      T.showStatus("Failed: " + e.message, "error");
     } finally {
       $("goBtn").disabled = false;
     }
@@ -185,7 +185,7 @@
   }
 
   $("allBtn").addEventListener("click", async () => {
-    if (typeof JSZip === "undefined") return T.showStatus("JSZip লোড হয়নি। পেজ আবার খোলো।", "error");
+    if (typeof JSZip === "undefined") return T.showStatus("ZIP tool did not load. Open the page again.", "error");
     $("allBtn").disabled = true;
     try {
       const zip = new JSZip(), bom = "\uFEFF";
@@ -207,32 +207,32 @@
         const parts = Object.entries((rec && rec.parts) || {}).filter(([k]) => k !== "details");
         if (parts.length) deep++;
         parts.forEach(([k, text]) => zip.file(`analysis/${base}/${k}.txt`, bom + text));
-        T.showStatus(`ZIP তৈরি হচ্ছে... ${i + 1}/${videos.length}`);
+        T.showStatus(`Making the ZIP... ${i + 1}/${videos.length}`);
       }
       T.downloadBlob(await zip.generateAsync({ type: "blob" }), `${name}_complete.zip`);
-      T.showStatus(`নামা শুরু হয়েছে: ${videos.length}টি ভিডিওর তথ্য।\nস্ক্রিপ্ট/অ্যানালাইসিস আছে ${deep}টি ভিডিওর।` + (failed ? `\n${failed}টি থাম্বনেল আনা যায়নি।` : ""), "success");
+      T.showStatus(`Download started: ${videos.length} videos.\nWith script or analysis: ${deep}.` + (failed ? `\n${failed} thumbnails could not be loaded.` : ""), "success");
     } catch (e) {
-      T.showStatus("ZIP বানানো যায়নি: " + e.message, "error");
+      T.showStatus("ZIP failed: " + e.message, "error");
     } finally {
       $("allBtn").disabled = false;
     }
   });
   $("zipBtn").addEventListener("click", async () => {
-    if (typeof JSZip === "undefined") return T.showStatus("JSZip লোড হয়নি। পেজ আবার খোলো।", "error");
+    if (typeof JSZip === "undefined") return T.showStatus("ZIP tool did not load. Open the page again.", "error");
     $("zipBtn").disabled = true;
     const zip = new JSZip();
     let done = 0, failed = 0;
     for (const [i, v] of videos.entries()) {
       try { zip.file(`${i + 1}_${T.sanitizeFilename(v.title)}.jpg`, await T.fetchImageBlob(v.thumbOptions.map((t) => t.url))); } catch (e) { failed++; }
-      T.showStatus(`থাম্বনেল আনা হচ্ছে... ${++done}/${videos.length}`);
+      T.showStatus(`Getting thumbnails... ${++done}/${videos.length}`);
     }
     T.downloadBlob(await zip.generateAsync({ type: "blob" }), `${name}_thumbnails.zip`);
-    T.showStatus(`ZIP তৈরি হয়েছে।` + (failed ? ` ${failed}টি আনা যায়নি।` : ""), "success");
+    T.showStatus(`ZIP is ready.` + (failed ? ` ${failed} could not be loaded.` : ""), "success");
     $("zipBtn").disabled = false;
   });
   $("deepAllBtn").addEventListener("click", () => {
     try { localStorage.setItem("yt_deep_queue", JSON.stringify(videos.map((v) => v.url))); }
-    catch (e) { return T.showStatus("লিস্ট পাঠানো যায়নি।", "error"); }
+    catch (e) { return T.showStatus("Could not send the list.", "error"); }
     location.href = "yt-video-deep.html?queue=1";
   });
 })();

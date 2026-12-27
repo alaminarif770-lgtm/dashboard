@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,21 +11,21 @@
 <body>
   <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>Thumbnail</h1></header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="Back to dashboard"><svg class="ic"><use href="#i-back"/></svg></a><h1>Thumbnail</h1></header>
 
     <section class="card">
-      <label class="field-label" for="linksInput">ভিডিওর লিংক (এক লাইনে একটা)</label>
+      <label class="field-label" for="linksInput">Video links (one per line)</label>
       <textarea id="linksInput" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/...&#10;https://www.youtube.com/shorts/..."></textarea>
-      <p class="hint" style="margin-bottom:14px">সবচেয়ে বড় সাইজ ১২৮০×৭২০।</p>
-      <button type="button" class="btn btn-primary block" id="goBtn">থাম্বনেইল বের করো</button>
+      <p class="hint" style="margin-bottom:14px">Largest size 1280×720.</p>
+      <button type="button" class="btn btn-primary block" id="goBtn">Get thumbnails</button>
       <div id="statusBox" class="status"></div>
       <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
     </section>
 
     <section id="toolbar" class="card result-card">
       <div class="card-top-bar">
-        <h2 class="card-title">নামাও</h2>
-        <button class="btn btn-ok btn-sm" id="zipBtn">সব একসাথে নামাও (ZIP)</button>
+        <h2 class="card-title">Download</h2>
+        <button class="btn btn-ok btn-sm" id="zipBtn">Download all (ZIP)</button>
       </div>
       <div class="result-title" id="countHeading"></div>
       <div id="grid" class="grid"></div>
@@ -77,7 +77,7 @@
         const card = document.createElement("div");
         card.className = "thumb-card";
         if (!it.sizes.length) {
-          card.innerHTML = `<div class="thumb-body"><div class="thumb-title mono">${T.escapeHtml(it.id)}</div><p class="empty">এই ভিডিওর থাম্বনেইল পাওয়া যায়নি (ভিডিওটি প্রাইভেট বা মুছে ফেলা হতে পারে)।</p></div>`;
+          card.innerHTML = `<div class="thumb-body"><div class="thumb-title mono">${T.escapeHtml(it.id)}</div><p class="empty">No thumbnail found (the video may be private or deleted).</p></div>`;
           grid.appendChild(card);
           return;
         }
@@ -102,50 +102,50 @@
 
     $("goBtn").addEventListener("click", async () => {
       const { ids, invalid } = T.parseVideoIds($("linksInput").value);
-      if (!ids.length) return T.showStatus("কোনো সঠিক ভিডিও লিংক পাওয়া যায়নি।", "error");
-      if (ids.length > 100) return T.showStatus("একবারে ১০০টা লিংক দাও।", "error");
+      if (!ids.length) return T.showStatus("No correct video link found.", "error");
+      if (ids.length > 100) return T.showStatus("At most 100 links at a time.", "error");
       $("goBtn").disabled = true;
       $("toolbar").classList.remove("show");
       $("grid").innerHTML = "";
       items = [];
       T.setProgress(0);
       let done = 0;
-      T.showStatus(`থাম্বনেইল খোঁজা হচ্ছে... (0/${ids.length})`, "info");
+      T.showStatus(`Finding thumbnails... (0/${ids.length})`, "info");
       for (let i = 0; i < ids.length; i += 5) {
         const part = await Promise.all(ids.slice(i, i + 5).map(build));
         items.push(...part);
         done += part.length;
         T.setProgress(Math.round((done / ids.length) * 100));
-        T.showStatus(`থাম্বনেইল খোঁজা হচ্ছে... (${done}/${ids.length})`, "info");
+        T.showStatus(`Finding thumbnails... (${done}/${ids.length})`, "info");
       }
       T.setProgress(null);
       render();
       const ok = items.filter((x) => x.sizes.length).length;
-      $("countHeading").textContent = `${ok}টি ভিডিওর থাম্বনেইল`;
+      $("countHeading").textContent = `${ok} video thumbnails`;
       $("toolbar").classList.toggle("show", ok > 0);
       T.showStatus(
-        `${ok}টি ভিডিওর থাম্বনেইল পাওয়া গেছে।` + (invalid.length ? `\n${invalid.length}টি লিংক সঠিক ছিল না, বাদ দেওয়া হয়েছে।` : ""),
+        `${ok} video thumbnails found.` + (invalid.length ? `\n${invalid.length} links were wrong and left out.` : ""),
         ok ? "success" : "error"
       );
       $("goBtn").disabled = false;
     });
 
     $("zipBtn").addEventListener("click", async () => {
-      if (typeof JSZip === "undefined") return T.showStatus("JSZip লাইব্রেরি লোড হয়নি। ইন্টারনেট চেক করে পেজ আবার খোলো।", "error");
+      if (typeof JSZip === "undefined") return T.showStatus("ZIP tool did not load. Check the internet and open the page again.", "error");
       const list = items.filter((x) => x.sizes.length);
       if (!list.length) return;
       $("zipBtn").disabled = true;
       const zip = new JSZip();
       let failed = 0;
       for (let i = 0; i < list.length; i++) {
-        T.showStatus(`ZIP-এ যুক্ত হচ্ছে... (${i + 1}/${list.length})`, "info");
+        T.showStatus(`Adding to ZIP... (${i + 1}/${list.length})`, "info");
         try { zip.file(`${list[i].id}.jpg`, await T.fetchImageBlob(list[i].sizes.map((s) => s.url))); }
         catch (e) { failed++; }
       }
-      if (failed === list.length) T.showStatus("ব্রাউজার নিরাপত্তার (CORS) কারণে ZIP করা যায়নি। প্রতিটি কার্ডের বাটন থেকে আলাদা নামাও।", "error");
+      if (failed === list.length) T.showStatus("The browser blocked the ZIP. Download them one by one with the buttons.", "error");
       else {
         T.downloadBlob(await zip.generateAsync({ type: "blob" }), "hd_thumbnails.zip");
-        T.showStatus(failed ? `ZIP নেমেছে (${failed}টি ব্যর্থ)` : "ZIP নামানো শুরু হয়েছে!", "success");
+        T.showStatus(failed ? `ZIP downloaded (${failed} failed)` : "ZIP download started", "success");
       }
       $("zipBtn").disabled = false;
     });

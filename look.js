@@ -12,7 +12,7 @@
   document.body.insertAdjacentHTML("afterbegin", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
     Object.entries(icons).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join("") + "</defs></svg>");
   window.ic = (name, cls = "") => `<svg class="ic ${cls}"><use href="#i-${name}"/></svg>`;
-  window.bn = (v) => String(v).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+  window.bn = (v) => document.documentElement.lang === "en" ? String(v) : String(v).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
 
   // প্রশ্ন: buttons = [[মান, লেখা, ধরন]]; বাইরে চাপলে null
   window.ask = (title, text, buttons) => new Promise((resolve) => {

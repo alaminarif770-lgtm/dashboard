@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,51 +21,51 @@
 <body>
   <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>Gmail Alias</h1></header>
-    <section class="card main-mail"><span><small class="muted">তোমার জিমেইল</small><b id="mainEmailDisplay">আসছে…</b></span><button type="button" class="icon-btn" id="openSettingsBtn" aria-label="জিমেইল বদলাও"><svg class="ic"><use href="#i-edit"/></svg></button></section>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="Back to dashboard"><svg class="ic"><use href="#i-back"/></svg></a><h1>Gmail Alias</h1></header>
+    <section class="card main-mail"><span><small class="muted">Your Gmail</small><b id="mainEmailDisplay">Loading…</b></span><button type="button" class="icon-btn" id="openSettingsBtn" aria-label="Change Gmail"><svg class="ic"><use href="#i-edit"/></svg></button></section>
 
     <nav class="nav-bar">
-      <button type="button" class="nav-tab active" data-view="home">নতুন</button>
-      <button type="button" class="nav-tab" data-view="active">তালিকা <span id="activeCountBadge">০</span></button>
-      <button type="button" class="nav-tab" data-view="trash">মুছে ফেলা <span id="trashCountBadge">০</span></button>
+      <button type="button" class="nav-tab active" data-view="home">New</button>
+      <button type="button" class="nav-tab" data-view="active">List <span id="activeCountBadge">0</span></button>
+      <button type="button" class="nav-tab" data-view="trash">Deleted <span id="trashCountBadge">0</span></button>
     </nav>
 
     <section class="view-panel active" id="homeView">
       <div class="card">
-        <label class="field-label" for="labelInput">কী নামে চাও? খালি রাখলে নিজে একটা বানাবে।</label>
-        <input type="text" id="labelInput" placeholder="যেমন: ytchannel1" autocomplete="off" autocapitalize="off" style="margin-bottom:12px" />
-        <button type="button" class="btn btn-primary block" id="generateBtn">নতুন ঠিকানা বানাও</button>
+        <label class="field-label" for="labelInput">Name (leave empty for a random one)</label>
+        <input type="text" id="labelInput" placeholder="ytchannel1" autocomplete="off" autocapitalize="off" style="margin-bottom:12px" />
+        <button type="button" class="btn btn-primary block" id="generateBtn">Create address</button>
         <div class="result-box" id="resultSection">
-          <small class="muted">এটা এখনই ব্যবহার করতে পারো</small>
+          <small class="muted">Ready to use</small>
           <div class="generated-address" id="emailDisplay">...</div>
-          <button type="button" class="btn block" id="copyResultBtn"><svg class="ic"><use href="#i-copy"/></svg>কপি করো</button>
+          <button type="button" class="btn block" id="copyResultBtn"><svg class="ic"><use href="#i-copy"/></svg>Copy</button>
         </div>
       </div>
       <div class="card" id="homeRecentContainer" style="display:none">
-        <div class="card-top-bar" style="margin-bottom:4px"><h2 class="card-title">শেষ যেগুলো বানিয়েছ</h2><button type="button" class="btn btn-sm" id="seeAllActiveBtn">সব দেখো</button></div>
+        <div class="card-top-bar" style="margin-bottom:4px"><h2 class="card-title">Recent</h2><button type="button" class="btn btn-sm" id="seeAllActiveBtn">See all</button></div>
         <div id="homeRecentList"></div>
       </div>
     </section>
 
     <section class="view-panel" id="activeView"><div class="card">
-      <div class="card-top-bar" style="margin-bottom:4px"><h2 class="card-title"><svg class="ic"><use href="#i-mail"/></svg>সব ঠিকানা</h2><span class="muted" id="activeListSummary">০টা</span></div>
-      <div id="activeList"><div class="empty-msg">আসছে…</div></div>
+      <div class="card-top-bar" style="margin-bottom:4px"><h2 class="card-title"><svg class="ic"><use href="#i-mail"/></svg>All addresses</h2><span class="muted" id="activeListSummary">0</span></div>
+      <div id="activeList"><div class="empty-msg">Loading…</div></div>
     </div></section>
 
     <section class="view-panel" id="trashView"><div class="card">
-      <div class="card-top-bar" style="margin-bottom:4px"><h2 class="card-title"><svg class="ic"><use href="#i-trash"/></svg>মুছে ফেলা</h2><button type="button" class="btn btn-sm" id="deleteAllBtn">সব একেবারে মোছো</button></div>
-      <div id="trashList"><div class="empty-msg">এখানে কিছু নেই</div></div>
+      <div class="card-top-bar" style="margin-bottom:4px"><h2 class="card-title"><svg class="ic"><use href="#i-trash"/></svg>Deleted</h2><button type="button" class="btn btn-sm" id="deleteAllBtn">Delete all</button></div>
+      <div id="trashList"><div class="empty-msg">Nothing here</div></div>
     </div></section>
   </main>
 
-  <div class="modal-backdrop" id="settingsModal"><div class="modal-card"><strong>কোন জিমেইল ব্যবহার করবে?</strong><input type="email" id="newMainEmailInput" placeholder="example@gmail.com" style="margin-top:12px" />
-    <div class="modal-actions"><button type="button" class="btn btn-primary" id="saveMainEmailBtn">সেভ করো</button><button type="button" class="btn" data-close-modal="settingsModal">থাক</button></div></div></div>
-  <div class="modal-backdrop" id="deleteModal"><div class="modal-card"><strong>এটা মুছে ফেলব?</strong><p id="deleteTargetEmail">--</p>
-    <div class="modal-actions"><button type="button" class="btn btn-primary" id="confirmSoftDeleteBtn">হ্যাঁ, মোছো</button><button type="button" class="btn" data-close-modal="deleteModal">থাক</button></div></div></div>
-  <div class="modal-backdrop" id="permDeleteModal"><div class="modal-card"><strong>একেবারে মুছে ফেলব?</strong><p>আর ফেরত আনা যাবে না।</p>
-    <div class="modal-actions"><button type="button" class="btn btn-primary" id="confirmPermDeleteBtn">একেবারে মোছো</button><button type="button" class="btn" data-close-modal="permDeleteModal">থাক</button></div></div></div>
-  <div class="modal-backdrop" id="deleteAllModal"><div class="modal-card"><strong>সবগুলো একেবারে মুছে ফেলব?</strong><p>মুছে ফেলার ঘরে যা আছে সব যাবে। আর ফেরত আনা যাবে না।</p>
-    <div class="modal-actions"><button type="button" class="btn btn-primary" id="confirmDeleteAllBtn">সব মোছো</button><button type="button" class="btn" data-close-modal="deleteAllModal">থাক</button></div></div></div>
+  <div class="modal-backdrop" id="settingsModal"><div class="modal-card"><strong>Your main Gmail</strong><input type="email" id="newMainEmailInput" placeholder="example@gmail.com" style="margin-top:12px" />
+    <div class="modal-actions"><button type="button" class="btn btn-primary" id="saveMainEmailBtn">Save</button><button type="button" class="btn" data-close-modal="settingsModal">Cancel</button></div></div></div>
+  <div class="modal-backdrop" id="deleteModal"><div class="modal-card"><strong>Delete this address?</strong><p id="deleteTargetEmail">--</p>
+    <div class="modal-actions"><button type="button" class="btn btn-primary" id="confirmSoftDeleteBtn">Delete</button><button type="button" class="btn" data-close-modal="deleteModal">Cancel</button></div></div></div>
+  <div class="modal-backdrop" id="permDeleteModal"><div class="modal-card"><strong>Delete forever?</strong><p>This cannot be undone.</p>
+    <div class="modal-actions"><button type="button" class="btn btn-primary" id="confirmPermDeleteBtn">Delete forever</button><button type="button" class="btn" data-close-modal="permDeleteModal">Cancel</button></div></div></div>
+  <div class="modal-backdrop" id="deleteAllModal"><div class="modal-card"><strong>Delete all forever?</strong><p>Everything in Deleted will be removed. This cannot be undone.</p>
+    <div class="modal-actions"><button type="button" class="btn btn-primary" id="confirmDeleteAllBtn">Delete all</button><button type="button" class="btn" data-close-modal="deleteAllModal">Cancel</button></div></div></div>
   <div class="snackbar" id="snackbar"><span id="snackbarText"></span></div>
 
   <script type="module">
@@ -121,14 +121,14 @@
         document.execCommand("copy");
         ta.remove();
       }
-      showSnackbar("কপি হয়েছে");
+      showSnackbar("Copied");
     }
 
     function formatDate(timestamp) {
-      if (!timestamp) return "এইমাত্র";
+      if (!timestamp) return "Just now";
       const d = new Date(timestamp.seconds * 1000);
-      return d.toLocaleDateString("bn-BD", { month: "short", day: "numeric" }) + ", " +
-             d.toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" });
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ", " +
+             d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
     }
 
     // ================= NAVIGATION & BACK BUTTON =================
@@ -184,9 +184,9 @@
         localStorage.setItem("infinityMainEmail", mainEmail);
         $("mainEmailDisplay").textContent = mainEmail;
         closeModal("settingsModal");
-        showSnackbar("বদলানো হয়েছে");
+        showSnackbar("Updated");
       } else {
-        tell("ঠিক করে জিমেইল লেখো।");
+        tell("Enter a correct Gmail address.");
       }
     });
 
@@ -197,7 +197,7 @@
       if (!cleanLabel) cleanLabel = Math.random().toString(36).substring(2, 8);
 
       const parts = mainEmail.split("@");
-      if (parts.length < 2) return tell("আগে নিজের জিমেইল ঠিক করে দাও।");
+      if (parts.length < 2) return tell("Set your main Gmail first.");
 
       const newEmail = `${parts[0]}+${cleanLabel}@${parts[1]}`;
       $("emailDisplay").textContent = newEmail;
@@ -211,10 +211,10 @@
           createdAt: serverTimestamp()
         });
         $("labelInput").value = "";
-        showSnackbar("তৈরি হয়েছে, তালিকায় সেভ আছে");
+        showSnackbar("Created and saved");
       } catch (e) {
         console.error(e);
-        showSnackbar("তালিকায় সেভ হয়নি, ইমেইলটা কপি করে রাখো");
+        showSnackbar("Not saved to the list, copy the address now");
       }
     });
 
@@ -227,14 +227,14 @@
       if (!currentId) return;
       await updateDoc(doc(db, "aliases", currentId), { deleted: true });
       closeModal("deleteModal");
-      showSnackbar("মুছে ফেলাতে রাখা হলো");
+      showSnackbar("Moved to Deleted");
     });
 
     $("confirmPermDeleteBtn").addEventListener("click", async () => {
       if (!currentId) return;
       await deleteDoc(doc(db, "aliases", currentId));
       closeModal("permDeleteModal");
-      showSnackbar("একেবারে মোছা হলো");
+      showSnackbar("Deleted forever");
     });
 
     $("deleteAllBtn").addEventListener("click", () => openModal("deleteAllModal"));
@@ -245,14 +245,14 @@
         const snap = await getDocs(q);
         if (snap.empty) {
           closeModal("deleteAllModal");
-          showSnackbar("এখানে কিছু নেই");
+          showSnackbar("Nothing here");
           return;
         }
         const batch = writeBatch(db);
         snap.forEach(d => batch.delete(d.ref));
         await batch.commit();
         closeModal("deleteAllModal");
-        showSnackbar("সব মোছা হলো");
+        showSnackbar("All deleted");
       } catch (e) {
         console.error(e);
       }
@@ -278,7 +278,7 @@
 
       $("activeCountBadge").textContent = bn(activeItems.length);
       $("trashCountBadge").textContent = bn(trashItems.length);
-      $("activeListSummary").textContent = `${bn(activeItems.length)}টা`;
+      $("activeListSummary").textContent = `${bn(activeItems.length)}`;
 
       // 1. Recent (Last 3) on Home
       const recent = activeItems.slice(0, 3);
@@ -294,7 +294,7 @@
               <div class="alias-email"></div>
               <div class="alias-date"></div>
             </div>
-            <button type="button" class="icon-btn" aria-label="কপি করো">${COPY_SVG}</button>
+            <button type="button" class="icon-btn" aria-label="Copy">${COPY_SVG}</button>
           `;
           row.querySelector(".alias-email").textContent = item.email;
           row.querySelector(".alias-date").textContent = formatDate(item.createdAt);
@@ -309,7 +309,7 @@
       const activeList = $("activeList");
       activeList.innerHTML = "";
       if (!activeItems.length) {
-        activeList.innerHTML = `<div class="empty-msg">এখনো কোনো ইমেইল বানানো হয়নি</div>`;
+        activeList.innerHTML = `<div class="empty-msg">No addresses yet</div>`;
       } else {
         activeItems.forEach(item => {
           const row = document.createElement("div");
@@ -320,8 +320,8 @@
               <div class="alias-date"></div>
             </div>
             <div class="row-actions">
-              <button type="button" class="icon-btn copy-btn" aria-label="কপি করো">${COPY_SVG}</button>
-              <button type="button" class="icon-btn del trash-btn" aria-label="মুছে ফেলো">${TRASH_SVG}</button>
+              <button type="button" class="icon-btn copy-btn" aria-label="Copy">${COPY_SVG}</button>
+              <button type="button" class="icon-btn del trash-btn" aria-label="Delete">${TRASH_SVG}</button>
             </div>
           `;
           row.querySelector(".alias-email").textContent = item.email;
@@ -340,7 +340,7 @@
       const trashList = $("trashList");
       trashList.innerHTML = "";
       if (!trashItems.length) {
-        trashList.innerHTML = `<div class="empty-msg">এখানে কিছু নেই</div>`;
+        trashList.innerHTML = `<div class="empty-msg">Nothing here</div>`;
       } else {
         trashItems.forEach(item => {
           const row = document.createElement("div");
@@ -351,15 +351,15 @@
               <div class="alias-date"></div>
             </div>
             <div class="trash-btns">
-              <button type="button" class="btn btn-sm restore-btn">ফেরত আনো</button>
-              <button type="button" class="btn btn-sm btn-soft perm-del-btn">একেবারে মোছো</button>
+              <button type="button" class="btn btn-sm restore-btn">Restore</button>
+              <button type="button" class="btn btn-sm btn-soft perm-del-btn">Delete forever</button>
             </div>
           `;
           row.querySelector(".alias-email").textContent = item.email;
           row.querySelector(".alias-date").textContent = formatDate(item.createdAt);
           row.querySelector(".restore-btn").addEventListener("click", async () => {
             await updateDoc(doc(db, "aliases", item.id), { deleted: false });
-            showSnackbar("ফেরত আনা হলো");
+            showSnackbar("Restored");
           });
           row.querySelector(".perm-del-btn").addEventListener("click", () => {
             currentId = item.id;

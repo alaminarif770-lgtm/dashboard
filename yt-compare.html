@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,26 +10,26 @@
 <body>
   <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>Compare</h1></header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="Back to dashboard"><svg class="ic"><use href="#i-back"/></svg></a><h1>Compare</h1></header>
 
     <section class="card">
       <div id="keyBanner" class="key-banner hidden"></div>
       <div class="form-grid">
-        <div class="field wide"><label class="field-label" for="ch1">তোমার চ্যানেল</label><input type="text" id="ch1" placeholder="@MONER_BHOY_1" autocomplete="off" /></div>
-        <div class="field"><label class="field-label" for="ch2">অন্য চ্যানেল</label><input type="text" id="ch2" placeholder="@নাম" autocomplete="off" /></div>
-        <div class="field"><label class="field-label" for="ch3">আরেকটা (না দিলেও চলে)</label><input type="text" id="ch3" placeholder="@নাম" autocomplete="off" /></div>
-        <div class="field"><label class="field-label" for="limitSelect">কয়টা নতুন ভিডিও দেখব</label><select id="limitSelect"><option value="30" selected>সর্বশেষ ৩০টি</option><option value="50">সর্বশেষ ৫০টি</option><option value="100">সর্বশেষ ১০০টি</option></select></div>
+        <div class="field wide"><label class="field-label" for="ch1">Your channel</label><input type="text" id="ch1" placeholder="@MONER_BHOY_1" autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="ch2">Other channel</label><input type="text" id="ch2" placeholder="@name" autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="ch3">One more (optional)</label><input type="text" id="ch3" placeholder="@name" autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="limitSelect">How many recent videos</label><select id="limitSelect"><option value="30" selected>Latest 30</option><option value="50">Latest 50</option><option value="100">Latest 100</option></select></div>
       </div>
-      <button type="button" class="btn btn-primary block" id="goBtn">তুলনা করো</button>
+      <button type="button" class="btn btn-primary block" id="goBtn">Compare</button>
       <div id="statusBox" class="status"></div>
       <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
     </section>
 
     <section id="toolbar" class="card result-card">
       <div class="card-top-bar">
-        <h2 class="card-title">ফলাফল</h2>
+        <h2 class="card-title">Result</h2>
       </div>
-      <div class="result-title">সবুজ ঘর = ওই সারিতে সবচেয়ে ভালো</div>
+      <div class="result-title">Green = best in that row</div>
       <div id="table"></div>
     </section>
   </main>
@@ -65,41 +65,41 @@
       const key = await T.readKey();
       if (!key) return;
       const inputs = ["ch1", "ch2", "ch3"].map((id) => $(id).value.trim()).filter(Boolean);
-      if (inputs.length < 2) return T.showStatus("কমপক্ষে ২টি চ্যানেল দাও।", "error");
+      if (inputs.length < 2) return T.showStatus("Enter at least 2 channels.", "error");
       $("goBtn").disabled = true;
       $("toolbar").classList.remove("show");
       try {
         const res = [];
         for (let i = 0; i < inputs.length; i++) {
-          T.showStatus(`চ্যানেল ${i + 1}/${inputs.length} বিশ্লেষণ হচ্ছে...`, "info");
+          T.showStatus(`Channel ${i + 1}/${inputs.length} ...`, "info");
           res.push(await analyze(inputs[i], key, parseInt($("limitSelect").value, 10)));
         }
         // [label, value fn, display fn, higherIsBetter]
         const rows = [
-          ["সাবস্ক্রাইবার", (r) => r.subs, (v) => T.fmtCompact(v), true],
-          ["মোট ভিউ", (r) => r.totalViews, (v) => T.fmtCompact(v), true],
-          ["মোট ভিডিও", (r) => r.totalVideos, (v) => T.fmtNum(v), true],
-          ["গড় ভিউ (সাম্প্রতিক)", (r) => r.avgViews, (v) => T.fmtCompact(v), true],
-          ["মধ্যমা ভিউ", (r) => r.medViews, (v) => T.fmtCompact(v), true],
-          ["গড় ভিউ ÷ সাবস্ক্রাইবার", (r) => r.reach, (v) => T.fmtPct(v, 1), true],
-          ["লাইক রেট", (r) => r.likeRate, (v) => T.fmtPct(v), true],
-          ["গড় দৈর্ঘ্য", (r) => r.avgDur, (v) => T.formatDuration(v), false],
-          ["আপলোড / সপ্তাহ", (r) => r.perWeek, (v) => v.toFixed(1), true],
-          ["সর্বশেষ আপলোড", (r) => r.lastDays, (v) => v + " দিন আগে", false],
+          ["Subscribers", (r) => r.subs, (v) => T.fmtCompact(v), true],
+          ["Total views", (r) => r.totalViews, (v) => T.fmtCompact(v), true],
+          ["Total videos", (r) => r.totalVideos, (v) => T.fmtNum(v), true],
+          ["Average views (recent)", (r) => r.avgViews, (v) => T.fmtCompact(v), true],
+          ["Median views", (r) => r.medViews, (v) => T.fmtCompact(v), true],
+          ["Views ÷ subscribers", (r) => r.reach, (v) => T.fmtPct(v, 1), true],
+          ["Like rate", (r) => r.likeRate, (v) => T.fmtPct(v), true],
+          ["Average length", (r) => r.avgDur, (v) => T.formatDuration(v), false],
+          ["Uploads / week", (r) => r.perWeek, (v) => v.toFixed(1), true],
+          ["Last upload", (r) => r.lastDays, (v) => v + " days ago", false],
         ];
         const head = '<tr><th></th>' + res.map((r) => `<th class="ch"><div class="av">${r.img ? `<img src="${T.escapeHtml(r.img)}" alt="">` : ""}<span>${T.escapeHtml(r.name)}</span></div></th>`).join("") + "</tr>";
         const body = rows.map(([label, get, show, hi]) => {
           const vals = res.map(get).map((v) => (v == null || isNaN(v) ? null : v));
           const valid = vals.filter((v) => v != null);
-          const best = valid.length > 1 ? (label === "গড় দৈর্ঘ্য" ? null : hi ? Math.max(...valid) : Math.min(...valid)) : null;
+          const best = valid.length > 1 ? (label === "Average length" ? null : hi ? Math.max(...valid) : Math.min(...valid)) : null;
           return `<tr><td>${label}</td>` + vals.map((v) => `<td class="num${best != null && v === best ? " best" : ""}">${v == null ? "—" : show(v)}</td>`).join("") + "</tr>";
         }).join("");
         $("table").innerHTML = `<div class="tbl-wrap"><table class="cmp"><thead>${head}</thead><tbody>${body}</tbody></table></div>` +
-          '<p class="hint">সাম্প্রতিক হিসাব শুধু বড় ভিডিওর (Shorts বাদ)। "গড় দৈর্ঘ্য"-তে ভালো-খারাপ ধরা হয়নি।</p>';
+          '<p class="hint">Recent numbers use long videos only (no Shorts). "Average length" is not rated.</p>';
         $("toolbar").classList.add("show");
-        T.showStatus("তুলনা সম্পূর্ণ!", "success");
+        T.showStatus("Done", "success");
       } catch (e) {
-        T.showStatus("হয়নি: " + e.message, "error");
+        T.showStatus("Failed: " + e.message, "error");
       } finally {
         $("goBtn").disabled = false;
       }

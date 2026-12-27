@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,23 +10,23 @@
 <body>
   <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>Title &amp; Tags</h1></header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="Back to dashboard"><svg class="ic"><use href="#i-back"/></svg></a><h1>Title &amp; Tags</h1></header>
 
     <section class="card">
       <div id="keyBanner" class="key-banner hidden"></div>
-      <label class="field-label" for="linksInput">ভিডিওর লিংক (এক লাইনে একটা)</label>
+      <label class="field-label" for="linksInput">Video links (one per line)</label>
       <textarea id="linksInput" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/..."></textarea>
-      <p class="hint" style="margin-bottom:14px">টাইটেল, পুরো ডেসক্রিপশন, ট্যাগ ও ভিউ-লাইক বের হবে।</p>
-      <button type="button" class="btn btn-primary block" id="goBtn">তথ্য বের করো</button>
+      <p class="hint" style="margin-bottom:14px">Gets title, full description, tags, views and likes.</p>
+      <button type="button" class="btn btn-primary block" id="goBtn">Get details</button>
       <div id="statusBox" class="status"></div>
       <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
     </section>
 
     <section id="toolbar" class="card result-card">
       <div class="card-top-bar">
-        <h2 class="card-title">ফলাফল</h2>
+        <h2 class="card-title">Result</h2>
         <div class="btn-row">
-          <button class="btn btn-sm" id="copyTitlesBtn">সব টাইটেল কপি</button>
+          <button class="btn btn-sm" id="copyTitlesBtn">Copy all titles</button>
           <button class="btn btn-sm" id="dlTxtBtn">TXT</button>
           <button class="btn btn-ok btn-sm" id="dlCsvBtn">CSV</button>
         </div>
@@ -44,8 +44,8 @@
     T.initKey();
 
     function block(label, text, mountClass) {
-      return `<div><div class="vi-block-head"><span>${label}</span><button class="btn btn-sm cp" data-target="${mountClass}">কপি</button></div>` +
-        (text ? `<pre class="box ${mountClass}">${T.escapeHtml(text)}</pre>` : `<p class="empty">নেই</p>`) + `</div>`;
+      return `<div><div class="vi-block-head"><span>${label}</span><button class="btn btn-sm cp" data-target="${mountClass}">Copy</button></div>` +
+        (text ? `<pre class="box ${mountClass}">${T.escapeHtml(text)}</pre>` : `<p class="empty">None</p>`) + `</div>`;
     }
 
     function render() {
@@ -61,14 +61,14 @@
             <div class="vi-meta">
               <strong>${i + 1}. ${T.escapeHtml(v.title)}</strong>
               ${T.escapeHtml(v.channelTitle)} • ${T.fmtDate(v.publishedAt)} • ${T.formatDuration(v.durationSec)}<br>
-              ভিউ ${T.fmtNum(v.views)} • লাইক ${T.fmtNum(v.likes)} • কমেন্ট ${T.fmtNum(v.comments)}<br>
-              <a href="${T.escapeHtml(v.url)}" target="_blank" rel="noopener">ভিডিও খোলো ↗</a>
+              Views ${T.fmtNum(v.views)} • Likes ${T.fmtNum(v.likes)} • Comments ${T.fmtNum(v.comments)}<br>
+              <a href="${T.escapeHtml(v.url)}" target="_blank" rel="noopener">Open video ↗</a>
             </div>
           </div>
-          ${block("টাইটেল", v.title, "t")}
-          ${block("ডেসক্রিপশন", v.description, "d")}
-          <div><div class="vi-block-head"><span>ট্যাগ (${v.tags.length}টি)</span><button class="btn btn-sm cp-tags">কপি</button></div>
-            ${v.tags.length ? `<div class="chips">${v.tags.map((t) => `<span class="chip">${T.escapeHtml(t)}</span>`).join("")}</div>` : `<p class="empty">এই ভিডিওতে ট্যাগ দেওয়া নেই</p>`}
+          ${block("Title", v.title, "t")}
+          ${block("Description", v.description, "d")}
+          <div><div class="vi-block-head"><span>Tags (${v.tags.length})</span><button class="btn btn-sm cp-tags">Copy</button></div>
+            ${v.tags.length ? `<div class="chips">${v.tags.map((t) => `<span class="chip">${T.escapeHtml(t)}</span>`).join("")}</div>` : `<p class="empty">No tags on this video</p>`}
           </div>`;
         card.querySelectorAll(".cp").forEach((b) =>
           b.addEventListener("click", () => T.copyText(card.querySelector("pre." + b.dataset.target).textContent, b)));
@@ -88,28 +88,28 @@
       const key = await T.readKey();
       const { ids, invalid } = T.parseVideoIds($("linksInput").value);
       if (!key) return;
-      if (!ids.length) return T.showStatus("কোনো সঠিক ভিডিও লিংক পাওয়া যায়নি।", "error");
-      if (ids.length > 200) return T.showStatus("একবারে ২০০টা লিংক দাও।", "error");
+      if (!ids.length) return T.showStatus("No correct video link found.", "error");
+      if (ids.length > 200) return T.showStatus("At most 200 links at a time.", "error");
       $("goBtn").disabled = true;
       $("toolbar").classList.remove("show");
       $("results").innerHTML = "";
       vids = [];
       T.setProgress(0);
-      T.showStatus("তথ্য আনা হচ্ছে...", "info");
+      T.showStatus("Getting details...", "info");
       try {
         const map = await T.fetchVideoDetails(ids, key, (d, t) => T.setProgress(Math.round((d / t) * 100)));
         vids = ids.map((id) => map.get(id)).filter(Boolean); // keep the order the user gave
         const missing = ids.length - vids.length;
-        if (!vids.length) throw new Error("কোনো ভিডিও পাওয়া যায়নি (প্রাইভেট বা মুছে ফেলা হতে পারে)।");
+        if (!vids.length) throw new Error("No video found (it may be private or deleted).");
         render();
-        $("countHeading").textContent = `${vids.length}টি ভিডিও`;
+        $("countHeading").textContent = `${vids.length} videos`;
         $("toolbar").classList.add("show");
         const notes = [];
-        if (missing) notes.push(`${missing}টি ভিডিও পাওয়া যায়নি`);
-        if (invalid.length) notes.push(`${invalid.length}টি লিংক সঠিক ছিল না`);
-        T.showStatus(`${vids.length}টি ভিডিওর তথ্য পাওয়া গেছে।` + (notes.length ? "\n" + notes.join(", ") + "।" : ""), "success");
+        if (missing) notes.push(`${missing} videos not found`);
+        if (invalid.length) notes.push(`${invalid.length} links were wrong`);
+        T.showStatus(`${vids.length} videos found.` + (notes.length ? "\n" + notes.join(", ") + "." : ""), "success");
       } catch (e) {
-        T.showStatus("হয়নি: " + e.message, "error");
+        T.showStatus("Failed: " + e.message, "error");
       } finally {
         T.setProgress(null);
         $("goBtn").disabled = false;

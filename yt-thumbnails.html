@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,24 +11,24 @@
 <body>
   <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>All Thumbs</h1></header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="Back to dashboard"><svg class="ic"><use href="#i-back"/></svg></a><h1>All Thumbs</h1></header>
 
     <section class="card">
       <div id="keyBanner" class="key-banner hidden"></div>
       <div class="form-grid">
-        <div class="field wide"><label class="field-label" for="channelInput">চ্যানেলের লিংক বা @নাম</label><input type="text" id="channelInput" placeholder="যেমন: @MONER_BHOY_1" autocomplete="off" /></div>
-        <div class="field"><label class="field-label" for="videoTypeSelect">ভিডিওর ধরন</label><select id="videoTypeSelect"><option value="long_uulf" selected>শুধু বড় ভিডিও</option><option value="long_3min">৩ মিনিটের বড় ভিডিও</option><option value="all">সব ভিডিও (Shorts সহ)</option></select></div>
-        <div class="field"><label class="field-label" for="limitSelect">কয়টা</label><select id="limitSelect"><option value="50" selected>নতুন ৫০টা</option><option value="100">১০০টা</option><option value="all">চ্যানেলের সবগুলো</option></select></div>
+        <div class="field wide"><label class="field-label" for="channelInput">Channel link or @name</label><input type="text" id="channelInput" placeholder="@MONER_BHOY_1" autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="videoTypeSelect">Video type</label><select id="videoTypeSelect"><option value="long_uulf" selected>Long only</option><option value="long_3min">Over 3 min</option><option value="all">All + Shorts</option></select></div>
+        <div class="field"><label class="field-label" for="limitSelect">How many</label><select id="limitSelect"><option value="50" selected>Latest 50</option><option value="100">100</option><option value="all">Whole channel</option></select></div>
       </div>
-      <button type="button" class="btn btn-primary block" id="fetchBtn">থাম্বনেইল আনো</button>
+      <button type="button" class="btn btn-primary block" id="fetchBtn">Get thumbnails</button>
       <div id="statusBox" class="status"></div>
       <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
     </section>
 
     <section id="toolbar" class="card result-card">
       <div class="card-top-bar">
-        <h2 class="card-title">নামাও</h2>
-        <button class="btn btn-ok btn-sm" id="downloadZipBtn">সব একসাথে নামাও (ZIP)</button>
+        <h2 class="card-title">Download</h2>
+        <button class="btn btn-ok btn-sm" id="downloadZipBtn">Download all (ZIP)</button>
       </div>
       <div class="result-title" id="channelHeading"></div>
       <div id="grid" class="grid"></div>
@@ -61,7 +61,7 @@
           </div>
           <div class="thumb-body">
             <div class="thumb-title">${T.escapeHtml(v.title)}</div>
-            <div class="thumb-actions"><button class="btn btn-sm dl">নামাও</button></div>
+            <div class="thumb-actions"><button class="btn btn-sm dl">Download</button></div>
           </div>`;
         card.querySelector(".dl").addEventListener("click", async () => {
           try { T.downloadBlob(await T.fetchImageBlob(urlsOf(v)), fname(i, v)); }
@@ -75,7 +75,7 @@
       const key = await T.readKey();
       const parsed = T.parseChannelInput($("channelInput").value);
       if (!key) return;
-      if (!parsed) return T.showStatus("চ্যানেলের সঠিক লিংক বা @নাম দাও।", "error");
+      if (!parsed) return T.showStatus("Enter a correct channel link or @name.", "error");
       const lv = $("limitSelect").value;
 
       $("fetchBtn").disabled = true;
@@ -83,7 +83,7 @@
       $("grid").innerHTML = "";
       videos = [];
       T.setProgress(null);
-      T.showStatus("চ্যানেলের তথ্য খোঁজা হচ্ছে...", "info");
+      T.showStatus("Finding the channel...", "info");
       try {
         const ch = await T.resolveChannel(parsed, key);
         channelName = T.sanitizeFilename(ch.snippet.title || "channel");
@@ -91,23 +91,23 @@
           key,
           videoType: $("videoTypeSelect").value,
           limit: lv === "all" ? Infinity : parseInt(lv, 10),
-          onProgress: (n) => T.showStatus(`ভিডিও খোঁজা হচ্ছে... (${n}টি পাওয়া গেছে)`, "info"),
+          onProgress: (n) => T.showStatus(`Finding videos... (${n} found)`, "info"),
         });
         videos = videos.filter((v) => v.thumbOptions.length);
-        if (!videos.length) throw new Error("কোনো ভিডিও পাওয়া যায়নি।");
+        if (!videos.length) throw new Error("No videos found.");
         render();
-        $("channelHeading").textContent = `${ch.snippet.title} — ${videos.length}টি থাম্বনেইল`;
+        $("channelHeading").textContent = `${ch.snippet.title} — ${videos.length} thumbnails`;
         $("toolbar").classList.add("show");
-        T.showStatus(`${videos.length}টি থাম্বনেইল লোড হয়েছে!`, "success");
+        T.showStatus(`${videos.length} thumbnails loaded`, "success");
       } catch (e) {
-        T.showStatus("হয়নি: " + e.message, "error");
+        T.showStatus("Failed: " + e.message, "error");
       } finally {
         $("fetchBtn").disabled = false;
       }
     });
 
     $("downloadZipBtn").addEventListener("click", async () => {
-      if (typeof JSZip === "undefined") return T.showStatus("JSZip লাইব্রেরি লোড হয়নি। ইন্টারনেট চেক করে পেজ আবার খোলো।", "error");
+      if (typeof JSZip === "undefined") return T.showStatus("ZIP tool did not load. Check the internet and open the page again.", "error");
       if (!videos.length) return;
       $("downloadZipBtn").disabled = $("fetchBtn").disabled = true;
       const zip = new JSZip();
@@ -120,16 +120,16 @@
           catch (e) { failed++; }
           done++;
           T.setProgress(Math.round((done / total) * 100));
-          T.showStatus(`থাম্বনেইল সংগ্রহ চলছে... (${done}/${total})`, "info");
+          T.showStatus(`Collecting thumbnails... (${done}/${total})`, "info");
         }));
       }
       try {
         if (failed === total) {
-          T.showStatus("ব্রাউজার নিরাপত্তার (CORS) কারণে ZIP করা যায়নি। প্রতিটি কার্ডের বাটন থেকে আলাদা নামাও।", "error");
+          T.showStatus("The browser blocked the ZIP. Download them one by one with the buttons.", "error");
         } else {
-          T.showStatus("ZIP ফাইল তৈরি হচ্ছে...", "info");
+          T.showStatus("Making the ZIP...", "info");
           T.downloadBlob(await zip.generateAsync({ type: "blob" }), `${channelName}_thumbnails.zip`);
-          T.showStatus(failed ? `ZIP নামানো শুরু হয়েছে (${total - failed}টি সফল, ${failed}টি ব্যর্থ)` : `সবগুলো (${total}টি) থাম্বনেইল ZIP হয়ে নেমেছে!`, "success");
+          T.showStatus(failed ? `ZIP download started (${total - failed} done, ${failed} failed)` : `All (${total}) thumbnails downloaded as ZIP`, "success");
         }
       } finally {
         $("downloadZipBtn").disabled = $("fetchBtn").disabled = false;

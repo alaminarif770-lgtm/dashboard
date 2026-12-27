@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,52 +12,52 @@
 <body>
   <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>Video to MP3</h1></header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="Back to dashboard"><svg class="ic"><use href="#i-back"/></svg></a><h1>Video to MP3</h1></header>
     <section class="card">
       <label class="upload-zone" id="uploadZone">
         <input type="file" id="videoFileInput" accept="video/*,.mp4,.mkv,.mov,.webm,.avi,.m4v,.3gp,.3g2,.flv,.ts,.mts,.m2ts,.wmv,.mpeg,.mpg,.ogv,.vob" />
         <svg class="ic"><use href="#i-upload"/></svg>
-        <span><strong class="pick">ভিডিও বেছে নাও</strong><span class="file-info" id="fileInfo">MP4, MKV, MOV সহ যেকোনো ভিডিও</span></span>
+        <span><strong class="pick">Choose video</strong><span class="file-info" id="fileInfo">MP4, MKV, MOV or any video</span></span>
       </label>
-      <label class="toggle-card"><span class="toggle-text"><strong>আওয়াজ সমান রাখো</strong><small>কম আওয়াজ একটু বাড়িয়ে পরিষ্কার করে</small></span><span class="switch"><input type="checkbox" id="normalizeCheck" checked /><span class="slider"></span></span></label>
-      <label class="toggle-card"><span class="toggle-text"><strong>দুই কানের আওয়াজ (Stereo)</strong><small>শুধু কথা হলে বন্ধ করো, ফাইল ছোট হবে</small></span><span class="switch"><input type="checkbox" id="stereoCheck" checked /><span class="slider"></span></span></label>
-      <button class="btn btn-primary block" id="extractBtn" type="button" disabled style="margin-top:14px"><span>অডিও আলাদা করো</span></button>
+      <label class="toggle-card"><span class="toggle-text"><strong>Even volume</strong><small>Lifts quiet parts and keeps it clean</small></span><span class="switch"><input type="checkbox" id="normalizeCheck" checked /><span class="slider"></span></span></label>
+      <label class="toggle-card"><span class="toggle-text"><strong>Stereo sound</strong><small>Turn off for speech, smaller file</small></span><span class="switch"><input type="checkbox" id="stereoCheck" checked /><span class="slider"></span></span></label>
+      <button class="btn btn-primary block" id="extractBtn" type="button" disabled style="margin-top:14px"><span>Extract audio</span></button>
       <div class="progress-wrap" id="extractProgressWrap">
-        <div class="progress-info"><span id="extractProgressLabel">আওয়াজ আলাদা হচ্ছে…</span><span id="extractProgressPercent">0%</span></div>
+        <div class="progress-info"><span id="extractProgressLabel">Extracting audio…</span><span id="extractProgressPercent">0%</span></div>
         <div class="progress-track"><div class="progress-fill" id="extractProgressFill"></div></div>
       </div>
-      <div class="status-box info" id="extractStatus">আগে একটা ভিডিও বেছে নাও।</div>
+      <div class="status-box info" id="extractStatus">Choose a video first.</div>
     </section>
 
     <section class="card preview-card" id="previewSection">
-      <div class="card-top-bar"><h2 class="card-title"><svg class="ic"><use href="#i-wave"/></svg>শুনে দেখো</h2></div>
+      <div class="card-top-bar"><h2 class="card-title"><svg class="ic"><use href="#i-wave"/></svg>Preview</h2></div>
       <div class="player-shell" id="playerShell">
         <audio id="audioPreview" preload="metadata" style="display:none"></audio>
         <div class="player-main-row">
-          <button class="play-circle-btn" id="playPauseBtn" type="button" aria-label="চালাও বা থামাও"><svg class="ic solid"><use href="#i-play"/></svg></button>
+          <button class="play-circle-btn" id="playPauseBtn" type="button" aria-label="Play or pause"><svg class="ic solid"><use href="#i-play"/></svg></button>
           <div class="player-track-area">
-            <div class="player-meta-row"><span id="playerStateText"><span class="state-label">তৈরি</span></span><span class="time-readout" id="timeReadout">00:00 / 00:00</span></div>
+            <div class="player-meta-row"><span id="playerStateText"><span class="state-label">Ready</span></span><span class="time-readout" id="timeReadout">00:00 / 00:00</span></div>
             <canvas id="waveformCanvas"></canvas>
           </div>
         </div>
         <div class="player-controls-row">
-          <button class="btn btn-sm" id="back10Btn" type="button">১০ সে. পেছনে</button>
-          <button class="btn btn-sm" id="fwd10Btn" type="button">১০ সে. সামনে</button>
-          <button class="btn btn-sm btn-soft" id="jumpEndBtn" type="button">শেষের ৩০ সে.</button>
+          <button class="btn btn-sm" id="back10Btn" type="button">−10 s</button>
+          <button class="btn btn-sm" id="fwd10Btn" type="button">+10 s</button>
+          <button class="btn btn-sm btn-soft" id="jumpEndBtn" type="button">Last 30 s</button>
         </div>
       </div>
-      <p class="hint">দৈর্ঘ্য <b id="statDuration">00:00</b>, <span id="statRate">48 kHz Stereo</span>, মান <b id="statQuality">ভালো</b>। ঢেউয়ের ওপর চাপলে সেখান থেকে বাজে।</p>
+      <p class="hint">Length <b id="statDuration">00:00</b>, <span id="statRate">48 kHz Stereo</span>, quality <b id="statQuality">good</b>. Tap the wave to jump.</p>
     </section>
 
     <section class="card">
-      <div class="card-top-bar"><h2 class="card-title"><svg class="ic"><use href="#i-down"/></svg>MP3 নামাও</h2></div>
+      <div class="card-top-bar"><h2 class="card-title"><svg class="ic"><use href="#i-down"/></svg>Download MP3</h2></div>
       <div class="form-grid">
-        <div class="field solo"><label class="field-label" for="audioNameInput">ফাইলের নাম</label><input type="text" id="audioNameInput" placeholder="যেমন: gaan_1" autocomplete="off" /></div>
-        <div class="field solo"><label class="field-label" for="bitrateSelect">মান</label><select id="bitrateSelect"><option value="320" selected>সবচেয়ে ভালো (320)</option><option value="256">খুব ভালো (256)</option><option value="192">ভালো (192)</option><option value="128">ছোট ফাইল (128)</option></select></div>
+        <div class="field solo"><label class="field-label" for="audioNameInput">File name</label><input type="text" id="audioNameInput" placeholder="gaan_1" autocomplete="off" /></div>
+        <div class="field solo"><label class="field-label" for="bitrateSelect">Quality</label><select id="bitrateSelect"><option value="320" selected>Best (320)</option><option value="256">Very good (256)</option><option value="192">Good (192)</option><option value="128">Small file (128)</option></select></div>
       </div>
-      <button class="btn btn-primary block" id="exportBtn" type="button" disabled><svg class="ic"><use href="#i-down"/></svg><span>MP3 নামাও</span></button>
+      <button class="btn btn-primary block" id="exportBtn" type="button" disabled><svg class="ic"><use href="#i-down"/></svg><span>Download MP3</span></button>
       <div class="progress-wrap" id="exportProgressWrap">
-        <div class="progress-info"><span id="exportProgressLabel">MP3 তৈরি হচ্ছে…</span><span id="exportProgressPercent">0%</span></div>
+        <div class="progress-info"><span id="exportProgressLabel">Making the MP3…</span><span id="exportProgressPercent">0%</span></div>
         <div class="progress-track"><div class="progress-fill" id="exportProgressFill"></div></div>
       </div>
       <div class="status-box" id="exportStatus"></div>
@@ -192,7 +192,7 @@
       audioPreview.pause();
       playerShell.classList.remove('is-playing');
       playPauseBtn.innerHTML = ICON_PLAY_SVG;
-      setPlayerStateLabel('তৈরি');
+      setPlayerStateLabel('Ready');
     }
 
     function releasePreviousAudio() {
@@ -213,8 +213,8 @@
         extractBtn.disabled = true;
         exportBtn.disabled = true;
         videoFileInput.value = '';
-        fileInfo.innerHTML = 'MP4, MKV, MOV সহ যেকোনো ভিডিও';
-        setStatus(extractStatus, 'এটা ভিডিও ফাইল না। একটা ভিডিও বেছে নাও।', 'error');
+        fileInfo.innerHTML = 'MP4, MKV, MOV or any video';
+        setStatus(extractStatus, 'This is not a video file. Choose a video.', 'error');
         return;
       }
 
@@ -229,7 +229,7 @@
 
       const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
       fileInfo.innerHTML = `<strong>${safe(file.name)}</strong> (${sizeMB} MB)`;
-      setStatus(extractStatus, 'এখন "অডিও আলাদা করো" বোতামে চাপো।', 'info');
+      setStatus(extractStatus, 'Now tap "Extract audio" ', 'info');
 
       const baseName = file.name.replace(/\.[^/.]+$/, '');
       if (!audioNameInput.value.trim() || audioNameInput.dataset.auto === 'true') {
@@ -573,7 +573,7 @@
     audioPreview.addEventListener('play', () => {
       playerShell.classList.add('is-playing');
       playPauseBtn.innerHTML = ICON_PAUSE_SVG;
-      setPlayerStateLabel('চলছে');
+      setPlayerStateLabel('Playing');
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(updatePlaybackLoop);
     });
@@ -581,7 +581,7 @@
     audioPreview.addEventListener('pause', () => {
       playerShell.classList.remove('is-playing');
       playPauseBtn.innerHTML = ICON_PLAY_SVG;
-      setPlayerStateLabel('থেমে আছে');
+      setPlayerStateLabel('Paused');
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
@@ -592,7 +592,7 @@
     audioPreview.addEventListener('ended', () => {
       playerShell.classList.remove('is-playing');
       playPauseBtn.innerHTML = ICON_PLAY_SVG;
-      setPlayerStateLabel('শেষ');
+      setPlayerStateLabel('Finished');
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
@@ -648,7 +648,7 @@
       try {
         const audioTrack = await input.getPrimaryAudioTrack();
         if (!audioTrack) {
-          const err = new Error('এই ভিডিওতে কোনো আওয়াজ নেই।');
+          const err = new Error('This video has no sound.');
           err.noAudioTrack = true;
           throw err;
         }
@@ -686,12 +686,12 @@
           if (now - lastUiUpdate > 100 && duration > 0) {
             lastUiUpdate = now;
             const pct = Math.min(92, Math.round((timestamp / duration) * 90));
-            onProgress(pct, 'আওয়াজ বের করা হচ্ছে…');
+            onProgress(pct, 'Reading the sound…');
           }
         }
 
         if (totalSamples === 0) {
-          throw new Error('এই ভিডিওতে কোনো আওয়াজ পাওয়া যায়নি।');
+          throw new Error('No sound found in this video.');
         }
 
         const merged = [];
@@ -716,10 +716,10 @@
 
     // Engine 2: Web Audio API decodeAudioData fallback
     async function extractWithWebAudioFallback(file, onProgress) {
-      onProgress(20, 'অন্যভাবে চেষ্টা করছি…');
+      onProgress(20, 'Trying another way…');
       const arrayBuffer = await file.arrayBuffer();
 
-      onProgress(55, 'আওয়াজ আলাদা করা হচ্ছে…');
+      onProgress(55, 'Extracting audio…');
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       const audioCtx = new AudioCtx();
 
@@ -752,8 +752,8 @@
       exportBtn.disabled = true;
       clearStatus(exportStatus);
       extractProgressWrap.classList.add('active');
-      updateExtractProgress(5, 'ভিডিওটা খোলা হচ্ছে…');
-      setStatus(extractStatus, 'একটু অপেক্ষা করো, বড় ভিডিও হলে সময় লাগে।', 'info');
+      updateExtractProgress(5, 'Opening the video…');
+      setStatus(extractStatus, 'Please wait, big videos take time.', 'info');
 
       try {
         let extracted;
@@ -767,7 +767,7 @@
           extracted = await extractWithWebAudioFallback(selectedFile, updateExtractProgress);
         }
 
-        updateExtractProgress(94, 'আওয়াজ ঠিক করা হচ্ছে…');
+        updateExtractProgress(94, 'Cleaning the sound…');
         await new Promise((r) => setTimeout(r, 20));
 
         // 1. Mix channels (Preserve Stereo by default, or Mono if toggle turned off)
@@ -791,7 +791,7 @@
           duration
         };
 
-        updateExtractProgress(98, 'শোনার জন্য তৈরি হচ্ছে…');
+        updateExtractProgress(98, 'Preparing the preview…');
         await new Promise((r) => setTimeout(r, 15));
 
         const previewBlob = buildPreviewWavBlobFromInt16(int16Channels, targetRate);
@@ -801,11 +801,11 @@
         waveformPeaks = computeWaveformPeaksFromInt16(int16Channels[0], 110);
         statDuration.textContent = formatTime(duration);
         statRate.textContent = `${formatRateLabel(targetRate)} ${int16Channels.length === 1 ? 'Mono' : 'Stereo'}`;
-        statQuality.textContent = targetRate === 48000 ? 'খুব ভালো' : 'ভালো';
+        statQuality.textContent = targetRate === 48000 ? 'very good' : 'good';
         timeReadout.textContent = `00:00 / ${formatTime(duration)}`;
 
         updateFormatPill();
-        updateExtractProgress(100, 'হয়ে গেছে');
+        updateExtractProgress(100, 'Done');
 
         previewSection.classList.add('active');
         requestAnimationFrame(() => renderWaveform(0));
@@ -813,7 +813,7 @@
 
         setStatus(
           extractStatus,
-          `হয়ে গেছে, ${formatTime(duration)} মিনিট। নিচে শুনে দেখো, তারপর MP3 নামাও।`,
+          `Done, ${formatTime(duration)} min. Listen below, then download the MP3.`,
           'success'
         );
       } catch (err) {
@@ -821,7 +821,7 @@
         extractProgressWrap.classList.remove('active');
         setStatus(
           extractStatus,
-          `হলো না: ${err.message || 'এই ভিডিওর আওয়াজ ফোনের ব্রাউজার খুলতে পারছে না।'}`,
+          `Failed: ${err.message || 'This browser cannot read the sound of this video.'}`,
           'error'
         );
       } finally {
@@ -834,7 +834,7 @@
       if (!processedAudio) return;
 
       if (typeof window.lamejs === 'undefined') {
-        setStatus(exportStatus, 'MP3 বানানোর অংশটা আসেনি। ইন্টারনেট দেখে পেজটা আবার খোলো।', 'error');
+        setStatus(exportStatus, 'MP3 tool did not load. Check the internet and open the page again.', 'error');
         return;
       }
 
@@ -844,7 +844,7 @@
       exportProgressWrap.classList.add('active');
       exportProgressFill.style.width = '0%';
       exportProgressPercent.textContent = '0%';
-      exportProgressLabel.textContent = 'MP3 তৈরি হচ্ছে…';
+      exportProgressLabel.textContent = 'Making the MP3…';
 
       try {
         const { channels, sampleRate } = processedAudio;
@@ -887,7 +887,7 @@
 
         exportProgressFill.style.width = '100%';
         exportProgressPercent.textContent = '100%';
-        exportProgressLabel.textContent = 'হয়ে গেছে, নামছে…';
+        exportProgressLabel.textContent = 'Done, downloading…';
 
         const mp3Blob = new Blob(mp3Chunks, { type: 'audio/mpeg' });
         const downloadUrl = URL.createObjectURL(mp3Blob);
@@ -905,12 +905,12 @@
         const finalMB = (mp3Blob.size / (1024 * 1024)).toFixed(2);
         setStatus(
           exportStatus,
-          `নামানো হয়ে গেছে। <strong>${safe(fileName)}</strong> (${finalMB} MB • ${kbps} kbps ${formatRateLabel(sampleRate)})`,
+          `Downloaded. <strong>${safe(fileName)}</strong> (${finalMB} MB • ${kbps} kbps ${formatRateLabel(sampleRate)})`,
           'success'
         );
       } catch (err) {
         console.error(err);
-        setStatus(exportStatus, `MP3 বানানো যায়নি: ${err.message}`, 'error');
+        setStatus(exportStatus, `Could not make the MP3: ${err.message}`, 'error');
       } finally {
         exportBtn.disabled = false;
         extractBtn.disabled = false;

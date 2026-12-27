@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,40 +11,40 @@
 <body>
   <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>Channel Data</h1></header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="Back to dashboard"><svg class="ic"><use href="#i-back"/></svg></a><h1>Channel Data</h1></header>
 
     <section class="card">
       <div id="keyBanner" class="key-banner hidden"></div>
       <div class="form-grid">
-        <div class="field wide"><label class="field-label" for="channelInput">চ্যানেলের লিংক বা @নাম</label><input type="text" id="channelInput" placeholder="যেমন: @MONER_BHOY_1" autocomplete="off"></div>
-        <div class="field"><label class="field-label" for="typeSelect">ভিডিওর ধরন</label><select id="typeSelect"><option value="all">সব ভিডিও (Shorts সহ)</option><option value="long_uulf">শুধু বড় ভিডিও</option></select></div>
-        <div class="field"><label class="field-label" for="limitSelect">কয়টা ভিডিও</label><select id="limitSelect"><option value="20">নতুন ২০টি</option><option value="50">নতুন ৫০টি</option><option value="200">নতুন ২০০টি</option><option value="all" selected>সবগুলো</option></select></div>
+        <div class="field wide"><label class="field-label" for="channelInput">Channel link or @name</label><input type="text" id="channelInput" placeholder="@MONER_BHOY_1" autocomplete="off"></div>
+        <div class="field"><label class="field-label" for="typeSelect">Video type</label><select id="typeSelect"><option value="all">All + Shorts</option><option value="long_uulf">Long only</option></select></div>
+        <div class="field"><label class="field-label" for="limitSelect">How many</label><select id="limitSelect"><option value="20">Latest 20</option><option value="50">Latest 50</option><option value="200">Latest 200</option><option value="all" selected>All</option></select></div>
       </div>
-      <button type="button" class="btn btn-primary block" id="goBtn">সব তথ্য বের করো</button>
+      <button type="button" class="btn btn-primary block" id="goBtn">Get all data</button>
       <div id="statusBox" class="status"></div>
     </section>
 
     <section id="channelCard" class="card result-card">
-      <div class="card-top-bar"><h2 class="card-title">চ্যানেল</h2></div>
+      <div class="card-top-bar"><h2 class="card-title">Channel</h2></div>
       <div id="channelInfo" class="vi-list"></div>
     </section>
 
     <section id="toolbar" class="card result-card">
-      <div class="card-top-bar"><h2 class="card-title">ভিডিওগুলো</h2></div>
-      <button type="button" class="btn btn-primary block" id="allBtn" style="margin-bottom:10px">সব একসাথে নামাও (ZIP)</button>
+      <div class="card-top-bar"><h2 class="card-title">Videos</h2></div>
+      <button type="button" class="btn btn-primary block" id="allBtn" style="margin-bottom:10px">Download all (ZIP)</button>
       <div class="btn-row" style="margin-bottom:12px">
         <button class="btn btn-ok btn-sm" id="csvBtn">CSV</button>
         <button class="btn btn-sm" id="txtBtn">TXT</button>
-        <button class="btn btn-sm" id="jsonBtn">JSON (সব ডেটা)</button>
-        <button class="btn btn-sm" id="zipBtn">থাম্বনেল ZIP</button>
-        <button class="btn btn-sm" id="tagsBtn">সব কিওয়ার্ড কপি</button>
-        <button class="btn btn-sm" id="hashBtn">সব হ্যাশট্যাগ কপি</button>
-        <button class="btn btn-soft btn-sm" id="deepAllBtn">সব ভিডিওর এআই বিশ্লেষণ</button>
+        <button class="btn btn-sm" id="jsonBtn">JSON (all data)</button>
+        <button class="btn btn-sm" id="zipBtn">Thumbnails ZIP</button>
+        <button class="btn btn-sm" id="tagsBtn">Copy all keywords</button>
+        <button class="btn btn-sm" id="hashBtn">Copy all hashtags</button>
+        <button class="btn btn-soft btn-sm" id="deepAllBtn">AI analysis of all videos</button>
       </div>
       <div class="result-title" id="heading"></div>
       <div id="topTags"></div>
       <div id="results" class="vi-list"></div>
-      <button type="button" class="btn block" id="moreBtn" hidden>আরও দেখো</button>
+      <button type="button" class="btn block" id="moreBtn" hidden>Show more</button>
     </section>
   </main>
   <script type="module" src="yt-key.js"></script>

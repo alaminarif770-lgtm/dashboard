@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,27 +10,27 @@
 <body>
   <script src="look.js"></script>
   <main class="studio-wrapper">
-    <header class="topbar"><a class="square-btn" href="index.html" aria-label="ড্যাশবোর্ডে ফেরো"><svg class="ic"><use href="#i-back"/></svg></a><h1>Video List</h1></header>
+    <header class="topbar"><a class="square-btn" href="index.html" aria-label="Back to dashboard"><svg class="ic"><use href="#i-back"/></svg></a><h1>Video List</h1></header>
 
     <section class="card">
       <div id="keyBanner" class="key-banner hidden"></div>
       <div class="form-grid">
-        <div class="field wide"><label class="field-label" for="channelInput">চ্যানেলের লিংক বা @নাম</label><input type="text" id="channelInput" placeholder="যেমন: @MONER_BHOY_1" autocomplete="off" /></div>
-        <div class="field"><label class="field-label" for="videoTypeSelect">ভিডিওর ধরন</label><select id="videoTypeSelect"><option value="long_uulf" selected>শুধু বড় ভিডিও</option><option value="long_3min">৩ মিনিটের বড় ভিডিও</option><option value="all">সব ভিডিও (Shorts সহ)</option></select></div>
-        <div class="field"><label class="field-label" for="limitSelect">কয়টা ভিডিও</label><select id="limitSelect"><option value="50" selected>নতুন ৫০টা</option><option value="200">২০০টা</option><option value="all">চ্যানেলের সবগুলো</option></select></div>
+        <div class="field wide"><label class="field-label" for="channelInput">Channel link or @name</label><input type="text" id="channelInput" placeholder="@MONER_BHOY_1" autocomplete="off" /></div>
+        <div class="field"><label class="field-label" for="videoTypeSelect">Video type</label><select id="videoTypeSelect"><option value="long_uulf" selected>Long only</option><option value="long_3min">Over 3 min</option><option value="all">All + Shorts</option></select></div>
+        <div class="field"><label class="field-label" for="limitSelect">How many</label><select id="limitSelect"><option value="50" selected>Latest 50</option><option value="200">200</option><option value="all">Whole channel</option></select></div>
       </div>
-      <button type="button" class="btn btn-primary block" id="fetchBtn">তালিকা আনো</button>
+      <button type="button" class="btn btn-primary block" id="fetchBtn">Get list</button>
       <div id="statusBox" class="status"></div>
       <div id="progressWrap" class="progress"><div id="progressBar"></div></div>
     </section>
 
     <section id="toolbar" class="card result-card">
       <div class="card-top-bar">
-        <h2 class="card-title">ফলাফল</h2>
+        <h2 class="card-title">Result</h2>
         <div class="btn-row">
-          <button class="btn btn-sm" id="copyTitlesBtn">টাইটেল কপি</button>
-          <button class="btn btn-sm" id="dlTxtBtn">টাইটেল TXT</button>
-          <button class="btn btn-ok btn-sm" id="dlCsvBtn">পুরো CSV</button>
+          <button class="btn btn-sm" id="copyTitlesBtn">Copy titles</button>
+          <button class="btn btn-sm" id="dlTxtBtn">Titles TXT</button>
+          <button class="btn btn-ok btn-sm" id="dlCsvBtn">Full CSV</button>
         </div>
       </div>
       <div class="result-title" id="heading"></div>
@@ -49,13 +49,13 @@
       const key = await T.readKey();
       const parsed = T.parseChannelInput($("channelInput").value);
       if (!key) return;
-      if (!parsed) return T.showStatus("চ্যানেলের সঠিক লিংক বা @নাম দাও।", "error");
+      if (!parsed) return T.showStatus("Enter a correct channel link or @name.", "error");
       const lv = $("limitSelect").value;
       $("fetchBtn").disabled = true;
       $("toolbar").classList.remove("show");
       $("table").innerHTML = "";
       videos = [];
-      T.showStatus("চ্যানেলের তথ্য খোঁজা হচ্ছে...", "info");
+      T.showStatus("Finding the channel...", "info");
       try {
         const ch = await T.resolveChannel(parsed, key);
         chName = T.sanitizeFilename(ch.snippet.title || "channel");
@@ -63,15 +63,15 @@
           key,
           videoType: $("videoTypeSelect").value,
           limit: lv === "all" ? Infinity : parseInt(lv, 10),
-          onProgress: (n) => T.showStatus(`ভিডিও আনা হচ্ছে... (${n}টি)`, "info"),
+          onProgress: (n) => T.showStatus(`Getting videos... (${n})`, "info"),
         });
-        if (!videos.length) throw new Error("কোনো ভিডিও পাওয়া যায়নি।");
+        if (!videos.length) throw new Error("No videos found.");
         T.renderVideoTable(videos, $("table"));
-        $("heading").textContent = `${ch.snippet.title} — ${videos.length}টি ভিডিও`;
+        $("heading").textContent = `${ch.snippet.title} — ${videos.length} videos`;
         $("toolbar").classList.add("show");
-        T.showStatus(`${videos.length}টি ভিডিওর তথ্য পাওয়া গেছে!`, "success");
+        T.showStatus(`${videos.length} videos found`, "success");
       } catch (e) {
-        T.showStatus("হয়নি: " + e.message, "error");
+        T.showStatus("Failed: " + e.message, "error");
       } finally {
         $("fetchBtn").disabled = false;
       }
