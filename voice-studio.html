@@ -1483,7 +1483,7 @@
       if (allVoices.length <= 30) autoLoadAllVoices(true);
     });
 
-    $("resetKeyQuotaBtn").addEventListener("click", () => { exhaustedKeys.clear(); keyCooldown.clear(); key429Streak.clear(); keyLastSent.clear(); clearDeadToday(); renderKeyCards(); toast("কোটা স্ট্যাটাস রিসেট হয়েছে!"); });
+    $("resetKeyQuotaBtn").addEventListener("click", () => { exhaustedKeys.clear(); keyCooldown.clear(); key429Streak.clear(); keyLastSent.clear(); key400.clear(); clearDeadToday(); renderKeyCards(); toast("কোটা স্ট্যাটাস রিসেট হয়েছে!"); });
     $("modelSelect").addEventListener("change", () => { safeSetLS("vss_model", $("modelSelect").value); renderKeyCards(); });
 
     $("saveR2Btn").addEventListener("click", async () => {
@@ -2008,14 +2008,15 @@
 
     // একটি Key দেয়, না পেলে অপেক্ষা করে। আগে খোলা Key-টাই শেষ করে, তারপর নতুনটা খোলে।
     // ফেরত: keyObj অথবা "none" | "stop" | "timeout" | "busy"
-    async function acquireKey(model, deadline) {
+    // avoid: এই ব্যাচটা যে Key-গুলো ফেরত দিয়েছে
+    async function acquireKey(model, deadline, avoid = new Set()) {
       while (true) {
         if (stopRequested) return "stop";
         const now = Date.now();
         if (serverBusy.fails >= SERVER_BUSY_MAX) return "busy";
         if (now > deadline) return "timeout";
         const u = readUsage(), limit = perKeyLimit();
-        const alive = apiKeyPool.filter(k => !isKeyDead(k, model, u));
+        const alive = apiKeyPool.filter(k => !isKeyDead(k, model, u) && !avoid.has(keyIdOf(k, model)));
         if (!alive.length) return "none";
         if (navigator.onLine !== false && serverBusy.until <= now && lanes.active < lanes.now) {
           const free = k => !keyBusy.has(k.key) && (keyCooldown.get(keyIdOf(k, model)) || 0) <= now && now - (keyLastSent.get(k.key) || 0) >= KEY_GAP;
@@ -2038,10 +2039,13 @@
         const rd = res.body.getReader(), dec = new TextDecoder();
         for (;;) { const { done, value } = await rd.read(); if (done) break; t += dec.decode(value, { stream: true }); }
         return { data: JSON.parse(t) };
-      } catch { return { data: {}, cut: true, id: (t.match(/"id"\s*:\s*"([^"]{6,})"/) || [])[1] || "" }; }
+      } catch { return { data: {}, cut: true, raw: t.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120), id: (t.match(/"id"\s*:\s*"([^"]{6,})"/) || [])[1] || "" }; }
     }
     const audioOf = data => ([...(data.steps || [])].reverse().find(s => s.type === "model_output")?.content || []).find(c => c.type === "audio")?.data || "";
-    const replyError = data => data.error?.message || data.error?.code || "";
+    const replyError = data => { const e = (Array.isArray(data) ? data[0] : data)?.error; return typeof e === "string" ? e : e?.message || e?.code || ""; };
+
+    // 400: লেখার দোষ, না Key-র দোষ? দুইটা আলাদা Key একই ব্যাচ ফেরত দিলে লেখার; একটা Key দুইটা আলাদা ব্যাচ ফেরত দিলে Key-র।
+    const key400 = new Map();                    // "key|model" → যে ব্যাচগুলো ফেরত দিয়েছে
 
     // id দিয়ে গুগলের কাছ থেকে তৈরি অডিও আনা। ফেরত: { data } | { failed } | { gone } | { wait } | { stop }
     async function collectResult(pending, keyObj) {
@@ -2085,6 +2089,7 @@
 
       const deadline = Date.now() + 25 * 60 * 1000;   // এক ব্যাচের জন্য সর্বোচ্চ ২৫ মিনিট অপেক্ষা
       let hardErrors = 0, lastErr = "";
+      const refused = new Set();                      // যে Key-গুলো এই ব্যাচে 400 দিয়েছে
 
       const finishError = async msg => {
         if (!stillValid()) return false;
@@ -2127,7 +2132,7 @@
 
       for (const model of models) {
         while (true) {
-          const got = await acquireKey(model, deadline);
+          const got = await acquireKey(model, deadline, refused);
           if (typeof got === "string") {
             if (got === "stop") return stopped();
             if (got === "busy") return await finishError("গুগলের সার্ভার এখন ব্যস্ত। কোটা বাঁচাতে থামা হয়েছে, ১০-১৫ মিনিট পর আবার চাপুন।");
@@ -2148,7 +2153,7 @@
             });
             const reply = await readReply(res);
             let data = reply.data;
-            const why = replyError(data) || `HTTP ${res.status}`;
+            const why = replyError(data) || [`HTTP ${res.status}`, !res.ok && reply.raw].filter(Boolean).join(": ");
 
             if (res.status === 429) {
               const q = parseQuotaError(data); countUse(keyObj, model, "q");
@@ -2176,7 +2181,19 @@
               lastErr = why; noteBusy(sentAt); addLog(idx, keyObj, `গুগল ব্যস্ত: ${why} (${res.status})`);
               continue;
             }
-            if (res.status === 400) return await finishError(why);   // একই লেখা আবার পাঠালে একই উত্তর আসবে
+            if (res.status === 400) {
+              refused.add(id); lastErr = why;
+              if (refused.size >= 2) {                    // দুই Key-ই নেয়নি: লেখাটার দোষ, আর পাঠিয়ে লাভ নেই
+                refused.forEach(x => key400.get(x)?.delete(batch));
+                return await finishError(why);
+              }
+              const set = key400.get(id) || new Set(); set.add(batch); key400.set(id, set);
+              if (set.size >= 2) {                        // আলাদা আলাদা ব্যাচ ফেরত দিচ্ছে: Key-টাই নষ্ট
+                exhaustedKeys.add(id); countUse(keyObj, model, "x"); renderKeyCards();
+                addLog(idx, keyObj, `Key-টা নষ্ট, আজকের জন্য বাদ: ${why}`);
+              } else addLog(idx, keyObj, `ফেরত দিয়েছে (${why}), অন্য Key-তে দেখা হচ্ছে`);
+              continue;
+            }
             if (!res.ok) {
               hardErrors++; lastErr = why; addLog(idx, keyObj, `${why} (${res.status})`);
               if (hardErrors >= 3) return await finishError(lastErr);
@@ -2211,7 +2228,7 @@
             }
 
             if (bg && !bgMode()) setBgMode("ok");
-            noteGood(sentAt); key429Streak.set(id, 0); keyCooldown.delete(id); countUse(keyObj, model, "o");
+            noteGood(sentAt); key400.delete(id); key429Streak.set(id, 0); keyCooldown.delete(id); countUse(keyObj, model, "o");
             // ব্যাচ লিস্ট এর মধ্যে বদলে গেলে (ব্লক এডিট/কাস্টিং পরিবর্তন) এই পুরনো ফলাফল বসানো হবে না
             if (!stillValid()) return false;
             return await finishDone(b64, keyObj, model);
