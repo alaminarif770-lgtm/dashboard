@@ -6,8 +6,7 @@
   <title>Voice Fixer</title>
   <link rel="preload" href="fonts/noto-sans-bengali.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="look.css">
-  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.0/lame.min.js"
-          onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.0/lame.min.js';"></script>
+  <script src="mp3-tool.js" defer></script>
 </head>
 <body>
   <script src="look.js"></script>
@@ -742,8 +741,11 @@
       if (!processedAudio) return;
 
       if (typeof window.lamejs === 'undefined') {
-        setStatus(exportStatus, 'MP3 tool did not load. Check the internet and open the page again.', 'error');
-        return;
+        exportBtn.disabled = true;
+        setStatus(exportStatus, 'Getting the MP3 tool...', 'info');
+        const got = await getMp3Tool();
+        exportBtn.disabled = false;
+        if (!got) { setStatus(exportStatus, MP3_TOOL_FAILED, 'error'); return; }
       }
 
       exportBtn.disabled = true;

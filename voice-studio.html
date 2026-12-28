@@ -6,8 +6,7 @@
   <title>Voice Studio</title>
 
   <!-- LameJS MP3 Encoder (Primary + Fallback CDN) -->
-  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.0/lame.min.js"
-          onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.0/lame.min.js';"></script>
+  <script src="mp3-tool.js" defer></script>
 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2190,7 +2189,11 @@
 
     // ==================== MP3 EXPORT ====================
     async function encodeProcessedToMp3Blob(withUi = true) {
-      if (typeof window.lamejs === "undefined") throw new Error("MP3 tool did not load.");
+      if (typeof window.lamejs === "undefined") {
+        if (withUi) $("exportProgressLabel").textContent = "Getting the MP3 tool...";
+        if (!(await getMp3Tool())) throw new Error(MP3_TOOL_FAILED);
+        if (withUi) $("exportProgressLabel").textContent = "Making the MP3...";
+      }
       const { blob, totalSamples, sampleRate } = processedAudio;
       const kbps = parseInt($("bitrateSelect").value, 10) || 192;
       const mp3encoder = new lamejs.Mp3Encoder(1, sampleRate, kbps);
