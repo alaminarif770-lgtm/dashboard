@@ -52,6 +52,9 @@
 
   <div class="modal-backdrop" id="settingsModal"><div class="modal-card">
     <div class="topbar"><button type="button" class="square-btn" id="closeSettingsBtn" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button><h1>Settings</h1><small class="muted" id="cloudSyncBadge">…</small></div>
+    <div class="set" id="vaultBox"><h3>All keys</h3>
+      <div class="keyline" id="vaultStatus" style="margin-top:0">Checking…</div>
+      <div class="pair" id="vaultPair" style="display:none"><button type="button" class="btn btn-primary" id="vaultBtn"></button></div></div>
     <div class="set" id="ytKeyBox"><h3>YouTube key</h3>
       <input type="password" id="ytKeyInput" autocomplete="off" />
       <div class="pair"><button type="button" class="btn btn-primary" id="ytKeySave">Save</button><button type="button" class="btn" id="ytKeyClear">Delete</button></div>
@@ -60,6 +63,11 @@
       <input type="password" id="gemKeyInput" autocomplete="off" />
       <div class="pair"><button type="button" class="btn btn-primary" id="gemKeySave">Save</button><button type="button" class="btn" id="gemKeyClear">Delete</button></div>
       <div class="keyline" id="gemKeyStatus"></div></div>
+    <div class="set" id="r2KeyBox"><h3>Cloud (R2)</h3>
+      <label class="field-label" for="r2AkInput">Access Key ID</label><input type="password" id="r2AkInput" autocomplete="off" />
+      <label class="field-label" for="r2SkInput">Secret Access Key</label><input type="password" id="r2SkInput" autocomplete="off" />
+      <div class="pair"><button type="button" class="btn btn-primary" id="r2KeySave">Save</button><button type="button" class="btn" id="r2KeyClear">Delete</button></div>
+      <div class="keyline" id="r2KeyStatus"></div></div>
     <label class="set toggle-card" style="padding:15px 0"><span class="toggle-text"><strong>Open tools in a new tab</strong></span><span class="switch"><input type="checkbox" id="newTabToggle" /><span class="slider"></span></span></label>
     <div class="set"><h3 id="formHeading">Add a link</h3>
       <label class="field-label" for="customNameInput">Name</label><input type="text" id="customNameInput" placeholder="YouTube Studio" autocomplete="off" />
@@ -72,10 +80,11 @@
   </div></div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import {
       getFirestore, doc, setDoc, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import "./vault.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCIgzSbpAQ1H5QUgKVqkR07xrIYygLFiLc",
@@ -87,7 +96,7 @@
       measurementId: "G-F0V3HWMLC0"
     };
 
-    const app = initializeApp(firebaseConfig);
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const HUB_DOC_REF = doc(db, "dashboard_state", "personal_hub");
 
@@ -426,7 +435,7 @@
         renderQuickLinks();
         if (settingsModal.classList.contains("open")) renderCustomToolsManager();
         setSyncBadge("Synced");
-      } else {
+      } else if (!snap.metadata.fromCache) {   // offline also says "does not exist": never write empty lists over the saved ones
         // First-time init in Firestore
         pushHubToCloud();
       }
@@ -435,94 +444,51 @@
       setSyncBadge("Only on this device", true);
     });
 
-    // ================= YOUTUBE API KEY (shared by every YouTube tool) =================
-    // Saved in Firestore (dashboard_state/yt_settings) so it follows you across devices,
-    // and cached in localStorage so the tool pages start instantly. Never shown back on screen.
-    const YT_KEY_NAME = "yt_api_key";
-    const YT_REF = doc(db, "dashboard_state", "yt_settings");
+    // ================= KEYS (shared by every page) =================
+    // Entered once here; vault.js locks them with the owner's password and keeps them in Firestore.
+    // Never shown back on screen.
     const ytKeyInput = $("ytKeyInput");
-    const ytKeyStatus = $("ytKeyStatus");
-    const ytLocalKey = () => { try { return (localStorage.getItem(YT_KEY_NAME) || "").trim(); } catch { return ""; } };
-    const ytSetLocal = k => { try { k ? localStorage.setItem(YT_KEY_NAME, k) : localStorage.removeItem(YT_KEY_NAME); } catch {} };
-    function ytMsg(text, tone) {
-      ytKeyStatus.textContent = text;
-      ytKeyStatus.style.color = tone === "ok" ? "var(--success)" : tone === "warn" ? "var(--warn)" : "var(--text-secondary)";
+    const kept = k => { try { return (localStorage.getItem(k) || "").trim(); } catch { return ""; } };
+    const where = () => VAULT.state() === "open" ? ["Saved in Firebase, locked", "var(--success)"] : ["Only in this browser", "var(--warn)"];
+    function keyBox({ inputs, names, save, clear, status, title }) {
+      const line = $(status);
+      const say = (text, color = "var(--text-secondary)") => { line.textContent = text; line.style.color = color; };
+      const show = () => {
+        const has = names.every((n, i) => kept(inputs[i][1]));
+        inputs.forEach(([id]) => { $(id).placeholder = has ? "•••••••••• paste a new key to replace" : "Paste the key here"; });
+        if (has) say(...where()); else say("Not set yet");
+      };
+      const push = async values => {
+        inputs.forEach(([id]) => { $(id).value = ""; });
+        say("Saving…");
+        try { await VAULT.set(Object.fromEntries(names.map((n, i) => [n, values[i]]))); show(); }
+        catch (err) { console.warn("Key save error:", err.message); say("Changed in this browser only. " + err.message, "var(--warn)"); }
+      };
+      $(save).addEventListener("click", () => {
+        const values = inputs.map(([id]) => $(id).value.trim());
+        if (values.some(x => !x)) return say(inputs.length > 1 ? "Paste both keys first" : "Paste the key first", "var(--warn)");
+        push(values);
+      });
+      $(clear).addEventListener("click", async () => {
+        if (await sure(`Delete the ${title}?`, "It will be removed from all devices.", "Delete")) push(names.map(() => ""));
+      });
+      window.addEventListener("vault-changed", show);
+      show();
     }
-    function ytShowState(hasKey) {
-      ytKeyInput.placeholder = hasKey ? "•••••••••• paste a new key to replace" : "Paste the key here";
-      if (hasKey) ytMsg("Saved", "ok");
-      else ytMsg("Not set yet", "");
+    keyBox({ inputs: [["ytKeyInput", "yt_api_key"]], names: ["ytApiKey"], save: "ytKeySave", clear: "ytKeyClear", status: "ytKeyStatus", title: "YouTube key" });
+    keyBox({ inputs: [["gemKeyInput", "gemini_api_key"]], names: ["geminiApiKey"], save: "gemKeySave", clear: "gemKeyClear", status: "gemKeyStatus", title: "Gemini key" });
+    keyBox({ inputs: [["r2AkInput", "vss_r2_ak"], ["r2SkInput", "vss_r2_sk"]], names: ["r2AccessKey", "r2SecretKey"], save: "r2KeySave", clear: "r2KeyClear", status: "r2KeyStatus", title: "Cloud keys" });
+    function showVault() {
+      const st = VAULT.state();
+      $("vaultStatus").textContent = { loading: "Checking…", none: "Not locked yet. Choose one password and every page on every browser can use the keys.", locked: "Locked. Type your password once on this browser.", open: "Open in this browser. Locked in Firebase." }[st];
+      $("vaultStatus").style.color = st === "open" ? "var(--success)" : "var(--text-secondary)";
+      $("vaultPair").style.display = st === "none" || st === "locked" ? "flex" : "none";
+      $("vaultBtn").textContent = st === "locked" ? "Type password" : "Choose password";
     }
-    $("ytKeySave").addEventListener("click", async () => {
-      const k = ytKeyInput.value.trim();
-      if (!k) return ytMsg("Paste the key first", "warn");
-      ytSetLocal(k);
-      ytKeyInput.value = "";
-      ytMsg("Saving…", "");
-      try {
-        await setDoc(YT_REF, { ytApiKey: k, ytKeyCleared: false, updatedAt: serverTimestamp() }, { merge: true });
-        ytMsg("Saved", "ok");
-      } catch (err) {
-        console.warn("YT key cloud save error:", err.message);
-        ytMsg("Saved on this device only", "warn");
-      }
-      ytKeyInput.placeholder = "•••••••••• paste a new key to replace";
-    });
-    $("ytKeyClear").addEventListener("click", async () => {
-      if (!await sure("Delete the YouTube key?", "It will be removed from all devices.", "Delete")) return;
-      ytSetLocal("");
-      ytKeyInput.value = "";
-      try { await setDoc(YT_REF, { ytApiKey: "", ytKeyCleared: true, updatedAt: serverTimestamp() }, { merge: true }); } catch {}
-      ytShowState(false);
-    });
-    ytShowState(!!ytLocalKey());
+    window.addEventListener("vault-changed", showVault);
+    $("vaultBtn").addEventListener("click", () => VAULT.prompt());
+    showVault();
 
-    // ================= GEMINI API KEY (video deep analysis) =================
-    // Same Firestore document as the YouTube key.
-    const gemLocal = () => { try { return (localStorage.getItem("gemini_api_key") || "").trim(); } catch { return ""; } };
-    const gemSetLocal = k => { try { k ? localStorage.setItem("gemini_api_key", k) : localStorage.removeItem("gemini_api_key"); } catch {} };
-    function gemShow(text) {
-      const has = !!gemLocal();
-      $("gemKeyInput").placeholder = has ? "•••••••••• paste a new key to replace" : "Paste the key here";
-      $("gemKeyStatus").textContent = text || (has ? "Saved" : "Not set yet");
-    }
-    async function gemPush(k) {
-      gemSetLocal(k);
-      $("gemKeyInput").value = "";
-      gemShow("Saving…");
-      try {
-        await setDoc(YT_REF, { geminiApiKey: k, geminiKeyCleared: !k, updatedAt: serverTimestamp() }, { merge: true });
-        gemShow();
-      } catch (err) {
-        console.warn("Gemini key cloud save error:", err.message);
-        gemShow("Changed on this device only");
-      }
-    }
-    $("gemKeySave").addEventListener("click", () => {
-      const k = $("gemKeyInput").value.trim();
-      if (!k) return gemShow("Paste the key first");
-      gemPush(k);
-    });
-    $("gemKeyClear").addEventListener("click", async () => {
-      if (await sure("Delete the Gemini key?", "It will be removed from all devices.", "Delete")) gemPush("");
-    });
-    gemShow();
-    onSnapshot(YT_REF, snap => {
-      const d = snap.exists() ? snap.data() : {};
-      if (d.geminiApiKey) gemSetLocal(String(d.geminiApiKey).trim());
-      else if (d.geminiKeyCleared === true) gemSetLocal("");
-      gemShow();
-    }, () => {});
-    // keep this box in sync with the cloud copy (and migrate a key that only exists in this browser)
-    onSnapshot(YT_REF, snap => {
-      const d = snap.exists() ? snap.data() : {};
-      const cloud = String(d.ytApiKey || "").trim();
-      if (cloud) { ytSetLocal(cloud); ytShowState(true); }
-      else if (d.ytKeyCleared === true) { ytSetLocal(""); ytShowState(false); }
-      else if (ytLocalKey()) {
-        setDoc(YT_REF, { ytApiKey: ytLocalKey(), ytKeyCleared: false, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
-      }
-    }, () => {});
     // YouTube tools link here with ?settings=key to open the key box directly
     if (new URLSearchParams(location.search).get("settings") === "key") {
       $("openSettingsBtn").click();

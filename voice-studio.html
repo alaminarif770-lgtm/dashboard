@@ -7,6 +7,7 @@
 
   <!-- LameJS MP3 Encoder (Primary + Fallback CDN) -->
   <script src="mp3-tool.js" defer></script>
+  <script type="module" src="vault.js"></script>
 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -444,7 +445,7 @@
       </div>
 
       <div id="r2Tab" class="tab-pane">
-        <div class="muted" style="margin-bottom:12px;">Access Key and Secret Key stay only in this browser. In a new browser enter them once and tap "Save" to get your API keys back from the cloud.</div>
+        <div class="muted" style="margin-bottom:12px;">Enter these once. They are saved in Firebase, locked with your password. In a new browser you type only the password.</div>
         <div class="grid-2">
           <div><label class="field-label" for="r2Endpoint">Endpoint</label><input type="text" id="r2Endpoint" placeholder="https://....r2.cloudflarestorage.com" /></div>
           <div><label class="field-label" for="r2Bucket">Bucket</label><input type="text" id="r2Bucket" placeholder="voice-studio" /></div>
@@ -485,7 +486,7 @@
       endpoint: "https://bca09c8cc7fd3d4f7e5980d9e8f84e9c.r2.cloudflarestorage.com",
       bucket: "voice-studio",
       // Access Key / Secret Key কোডে রাখা হয় না (রিপোজিটরি পাবলিক)।
-      // এগুলো Settings → R2 Cloud Vault-এ একবার বসালে শুধু আপনার ব্রাউজারে সেভ থাকে।
+      // একবার বসালে vault.js পাসওয়ার্ড দিয়ে তালা মেরে ফায়ারবেজে রাখে, সব ব্রাউজারে ওখান থেকে আসে।
       accessKey: "",
       secretKey: ""
     };
@@ -855,10 +856,13 @@
       return [...projectIndex.entries()].map(([id, v]) => ({ id, ...v })).sort((a, b) => b.updatedAt - a.updatedAt);
     }
 
+    // ক্লাউডে আছে কিন্তু এই ব্রাউজারে নেই, এমন গল্প: [{ folder, id, name, files, totalSize }]
+    let cloudStories = [];
     function renderProjectOptions() {
-      const list = sortedProjects(), sel = $("projectSelector");
-      sel.innerHTML = `<option value="">Saved stories (${bn(list.length)})</option>` +
-        list.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)} (${bn(p.done)}/${bn(p.total)})</option>`).join("");
+      const list = sortedProjects(), sel = $("projectSelector"), cloud = cloudStories.filter(g => !projectIndex.has(g.id));
+      sel.innerHTML = `<option value="">Saved stories (${bn(list.length + cloud.length)})</option>` +
+        list.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)} (${bn(p.done)}/${bn(p.total)})</option>`).join("") +
+        cloud.map(g => `<option value="cloud:${escapeHtml(g.folder)}">☁ ${escapeHtml(g.name)} (${bn(wavsOf(g).length)})</option>`).join("");
       sel.value = currentProject && projectIndex.has(currentProject.id) ? currentProject.id : "";
       $("deleteProjectBtn").style.display = currentProject ? "inline-flex" : "none";
     }
@@ -950,16 +954,20 @@
       });
     });
 
+    function fillR2Fields() {
+      $("r2Endpoint").value = safeGetLS("vss_r2_ep", PERM_R2.endpoint);
+      $("r2Bucket").value = safeGetLS("vss_r2_bucket", PERM_R2.bucket);
+      $("r2AccessKey").value = safeGetLS("vss_r2_ak", PERM_R2.accessKey);
+      $("r2SecretKey").value = safeGetLS("vss_r2_sk", PERM_R2.secretKey);
+    }
+
     function loadSettings() {
       try {
         const savedPool = safeGetLS("vss_key_pool", "");
         if (savedPool) apiKeyPool = JSON.parse(savedPool);
       } catch { apiKeyPool = []; }
 
-      $("r2Endpoint").value = safeGetLS("vss_r2_ep", PERM_R2.endpoint);
-      $("r2Bucket").value = safeGetLS("vss_r2_bucket", PERM_R2.bucket);
-      $("r2AccessKey").value = safeGetLS("vss_r2_ak", PERM_R2.accessKey);
-      $("r2SecretKey").value = safeGetLS("vss_r2_sk", PERM_R2.secretKey);
+      fillR2Fields();
       $("r2AutoSyncCheck").checked = safeGetLS("vss_r2_autosync", "true") !== "false";
       updateR2Dot();
       renderKeyCards();
@@ -1095,8 +1103,13 @@
       safeSetLS("vss_r2_sk", c.sk);
       safeSetLS("vss_r2_autosync", $("r2AutoSyncCheck").checked ? "true" : "false");
       updateR2Dot();
-      if (hasR2Credentials() && !apiKeyPool.length) { setTimeout(() => restoreKeysFromR2(false), 0); }
-      toast("Saved");
+      if (!hasR2Credentials()) return toast("Access Key and Secret Key are both needed");
+      if (!apiKeyPool.length) { setTimeout(() => restoreKeysFromR2(false), 0); }
+      loadCloudStories();
+      try {
+        const kept = window.VAULT && await VAULT.set({ r2Endpoint: c.ep, r2Bucket: c.bucket, r2AccessKey: c.ak, r2SecretKey: c.sk });
+        toast(kept ? "Saved for all browsers" : "Saved in this browser only");
+      } catch (err) { toast("Saved in this browser only. " + err.message); }
     });
     $("r2AutoSyncCheck").addEventListener("change", () => {
       safeSetLS("vss_r2_autosync", $("r2AutoSyncCheck").checked ? "true" : "false");
@@ -2432,6 +2445,30 @@
       } finally { btn.disabled = false; }
     });
 
+    const wavsOf = g => g.files.filter(f => /\/batch-\d+\.wav$/.test(f));
+    function groupStories(items) {
+      const groups = new Map();
+      items.forEach(it => {
+        const parts = it.key.split("/");
+        if (parts.length < 3) return;
+        const folder = `${parts[0]}/${parts[1]}`, m = parts[1].match(/^(.*)-(proj_\d+)$/);
+        if (!groups.has(folder)) groups.set(folder, { folder, id: m ? m[2] : "", name: m ? m[1] : parts[1], files: [], totalSize: 0 });
+        const g = groups.get(folder);
+        g.files.push(it.key); g.totalSize += it.size;
+      });
+      return groups;
+    }
+
+    // ওপরের তালিকায় ক্লাউডের গল্পও দেখায়; অডিও নামে শুধু বেছে নিলে
+    async function loadCloudStories() {
+      if (!hasR2Credentials()) return;
+      try {
+        cloudStories = [...groupStories(await listR2AllObjects("projects/")).values()]
+          .filter(g => g.files.includes(`${g.folder}/script.json`)).sort((a, b) => b.id.localeCompare(a.id));
+        renderProjectOptions();
+      } catch (err) { toast("Could not see the cloud stories: " + err.message); }
+    }
+
     $("listR2ProjectsBtn").addEventListener("click", async () => {
       const box = $("r2ProjectsList");
       box.innerHTML = "Loading...";
@@ -2441,20 +2478,12 @@
           box.innerHTML = `<div style="padding:10px; border:1px dashed var(--border); border-radius:10px;">No stories in the cloud yet.</div>`;
           return;
         }
-        const groups = new Map();
-        items.forEach(it => {
-          const parts = it.key.split("/");
-          if (parts.length < 3) return;
-          const folder = `${parts[0]}/${parts[1]}`;
-          if (!groups.has(folder)) groups.set(folder, { folder, name: parts[1], files: [], totalSize: 0 });
-          const g = groups.get(folder);
-          g.files.push(it.key); g.totalSize += it.size;
-        });
+        const groups = groupStories(items);
 
         box.innerHTML = "";
         groups.forEach(g => {
           const hasScript = g.files.some(f => f.endsWith("/script.json"));
-          const wavCount = g.files.filter(f => /\/batch-\d+\.wav$/.test(f)).length;
+          const wavCount = wavsOf(g).length;
           const mb = (g.totalSize / (1024 * 1024)).toFixed(2);
           const row = document.createElement("div");
           row.className = "key-card";
@@ -2476,6 +2505,7 @@
             if (!(await sure("Delete from the cloud?", `"${g.name}"\nThis cannot be undone.`, "Delete"))) return;
             const res = await r2DeleteKeys(g.files);
             if (res.failed.length) { alert(`${res.failed.length} files could not be deleted: ${res.firstErr}${r2DeleteHint(res.firstErr)}`); $("listR2ProjectsBtn").click(); return; }
+            cloudStories = cloudStories.filter(x => x.folder !== g.folder); renderProjectOptions();
             toast("Deleted from the cloud"); $("listR2ProjectsBtn").click();
           });
           box.appendChild(row);
@@ -2485,22 +2515,26 @@
       }
     });
 
+    let restoring = false;
     async function restoreProjectFromR2(group) {
+      if (restoring) return toast("A story is already coming from the cloud");
+      restoring = true;
       try {
         toast("Downloading the story from the cloud...");
         const scriptRes = await r2SignedFetch("GET", `${group.folder}/script.json`);
         const meta = await scriptRes.json();
         const batches = buildSmartBatches(meta.blocks || []);
 
-        for (let i = 0; i < batches.length; i++) {
-          const wavKey = `${group.folder}/batch-${String(i + 1).padStart(2, "0")}.wav`;
-          if (group.files.includes(wavKey)) {
-            const wRes = await r2SignedFetch("GET", wavKey);
-            batches[i].audioBuffer = await wRes.arrayBuffer();
-            batches[i].status = "done";
-            batches[i].r2Synced = true;
+        const jobs = batches.map((b, i) => [b, `${group.folder}/batch-${String(i + 1).padStart(2, "0")}.wav`]).filter(([, k]) => group.files.includes(k));
+        const total = jobs.length; let done = 0;
+        await Promise.all(Array.from({ length: 4 }, async () => {
+          for (let job; (job = jobs.shift());) {
+            const [b, wavKey] = job;
+            b.audioBuffer = await (await r2SignedFetch("GET", wavKey)).arrayBuffer();
+            b.status = "done"; b.r2Synced = true;
+            toast(`Downloading ${bn(++done)}/${bn(total)}...`);
           }
-        }
+        }));
 
         currentProject = {
           id: meta.id || ("proj_" + Date.now()),
@@ -2521,12 +2555,16 @@
         toast(`"${currentProject.title}" is back from the cloud`);
       } catch (err) {
         alert("Could not get it from the cloud: " + err.message);
-      }
+      } finally { restoring = false; renderProjectOptions(); }
     }
 
     // ==================== PROJECT CONTROLS & HELPERS ====================
     $("projectSelector").addEventListener("change", async e => {
       const id = e.target.value; if (!id) return;
+      if (id.startsWith("cloud:")) {
+        const g = cloudStories.find(x => x.folder === id.slice(6));
+        return g && restoreProjectFromR2(g);
+      }
       // ওই প্রজেক্টেই জেনারেট চললে সেই চলমান কপিটাই দেখাও
       const found = (queueRunning && generatingProject?.id === id) ? generatingProject : await loadProjectFromDB(id);
       if (found) {
@@ -2549,6 +2587,7 @@
             return parts.length >= 3 && parts[1].endsWith(`-${proj.id}`);
           });
           const res = await r2DeleteKeys(mine.map(it => it.key));
+          if (!res.failed.length) cloudStories = cloudStories.filter(g => g.id !== proj.id);
           r2Msg = mine.length ? ` ( ${res.ok} files also deleted from the cloud)` : "";
           if (res.failed.length) alert(`Cloud: ${res.failed.length} files could not be deleted: ${res.firstErr}${r2DeleteHint(res.firstErr)}\nSettings → Cloud (R2) → "Delete all audio" can be tried again later.`);
         } catch (err) {
@@ -2616,17 +2655,29 @@
       if (!apiKeyPool.length && hasR2Credentials()) {
         await restoreKeysFromR2(true);
       }
-      // নতুন ব্রাউজার: R2 কী নেই → সরাসরি R2 ট্যাব খুলে দিই
-      if (!hasR2Credentials()) {
+      // নতুন ব্রাউজার: চাবি আসে vault.js থেকে (ফায়ারবেজ, পাসওয়ার্ড একবার)। কোথাও সেভ না থাকলে তবেই R2 ট্যাব খোলে
+      const takeKeys = async () => {
+        const had = hasR2Credentials(), before = $("r2AccessKey").value + $("r2SecretKey").value;
+        if (!document.activeElement?.id?.startsWith("r2")) fillR2Fields();
+        updateR2Dot();
+        if (!hasR2Credentials() || (had && before === $("r2AccessKey").value + $("r2SecretKey").value)) return;
+        if (!apiKeyPool.length) await restoreKeysFromR2(true);
+        loadCloudStories();
+      };
+      window.addEventListener("vault-changed", takeKeys); takeKeys();
+      const askForR2 = async () => {
+        if (await window.VAULT?.ready !== "none" || hasR2Credentials()) return;
         $("settingsModal").classList.add("open");
         document.querySelector('[data-tab="r2Tab"]').click();
-        toast("Enter Access Key and Secret Key first, then tap 'Save' ");
-      }
+        toast("Enter Access Key and Secret Key once, then tap 'Save'");
+      };
+      if (!hasR2Credentials()) { if (window.VAULT) askForR2(); else window.addEventListener("vault-loaded", askForR2, { once: true }); }
       await autoLoadAllVoices(false);
       await buildProjectIndex();
       const newest = sortedProjects()[0];
       if (newest && !currentProject) currentProject = await loadProjectFromDB(newest.id);
       renderProjectOptions();
+      loadCloudStories();
       if (currentProject) {
         renderProjectUI();
         await mergeAndPreparePreview(true);
