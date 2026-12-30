@@ -9,7 +9,7 @@
   <style>
     .top { display: flex; align-items: center; gap: 10px; padding-top: 14px; } .tabs { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #EFE8E9; border-radius: 13px; padding: 4px; } .tab-pill { border: 0; background: none; min-height: 38px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--text-secondary); } .tab-pill.active { background: #FFF; color: var(--text); box-shadow: 0 1px 3px rgba(40, 10, 16, 0.08); }
     .panel { display: none; } .panel.active { display: block; }
-    .main-tool { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, #D3122F, #8F0A1F); color: #FFF; border-radius: 20px; padding: 16px; text-decoration: none; font-size: 17px; font-weight: 700; letter-spacing: 0.01em; box-shadow: 0 10px 24px -14px rgba(143, 10, 31, 0.9); } .main-tool > span:nth-child(2) { flex: 1; } .main-tool .round { width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, 0.16); display: grid; place-items: center; }
+    .main-tool { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, #D3122F, #8F0A1F); color: #FFF; border-radius: 15px; padding: 8px 14px 8px 8px; min-height: 50px; text-decoration: none; font-size: 15px; font-weight: 700; letter-spacing: 0.01em; box-shadow: 0 8px 18px -13px rgba(143, 10, 31, 0.9); } .main-tools { display: grid; gap: 8px; } .main-tool.golpo { background: linear-gradient(135deg, #0F8E85, #0A5358); box-shadow: 0 8px 18px -13px rgba(10, 83, 88, 0.9); } .main-tool > span:nth-child(2) { flex: 1; } .main-tool .round { width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 255, 255, 0.16); display: grid; place-items: center; }
     .tools { margin-top: 22px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 8px; } @media (min-width: 620px) { .tools { grid-template-columns: repeat(auto-fill, 104px); } }
     .tool { display: flex; flex-direction: column; align-items: center; gap: 7px; text-decoration: none; color: var(--text); min-width: 0; } .tool-name { font-size: 12px; font-weight: 500; line-height: 1.3; text-align: center; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .tool-icon { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; overflow: hidden; background: #FFF; color: var(--primary); border: 1px solid var(--border); box-shadow: 0 3px 8px -4px rgba(40, 10, 16, 0.18); transition: transform 0.1s; } .tool:active .tool-icon { transform: scale(0.94); } .tool-icon svg { width: 27px; height: 27px; } .tool-icon img { width: 100%; height: 100%; object-fit: cover; }
@@ -31,7 +31,10 @@
     </nav><button type="button" class="square-btn" id="openSettingsBtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
 
     <section class="panel active" id="toolsPanel">
-      <a class="main-tool" id="mainTool" href="https://alaminarif770-lgtm.github.io/bhoot-studio/"><span class="round"><svg class="ic solid"><use href="#i-play"/></svg></span><span>Bhoot Studio</span><svg class="ic"><use href="#i-next"/></svg></a>
+      <div class="main-tools">
+        <a class="main-tool" href="https://alaminarif770-lgtm.github.io/bhoot-studio/"><span class="round"><svg class="ic solid"><use href="#i-play"/></svg></span><span>Bhoot Studio</span><svg class="ic"><use href="#i-next"/></svg></a>
+        <a class="main-tool golpo" href="https://alaminarif770-lgtm.github.io/golpo-studio/"><span class="round"><svg class="ic solid"><use href="#i-play"/></svg></span><span>Golpo Studio</span><svg class="ic"><use href="#i-next"/></svg></a>
+      </div>
       <div class="tools" id="toolsGrid"></div>
     </section>
 
@@ -219,7 +222,7 @@
 
     function renderAllTools() {
       const target = newTabToggle.checked ? 'target="_blank" rel="noopener"' : "";
-      if (newTabToggle.checked) { $("mainTool").target = "_blank"; $("mainTool").rel = "noopener"; } else { $("mainTool").removeAttribute("target"); $("mainTool").removeAttribute("rel"); }
+      document.querySelectorAll(".main-tool").forEach((a) => { if (newTabToggle.checked) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); } });
       const all = [...BUILTIN_TOOLS, ...customTools.map(ct => ({ title: ct.name, href: sanitizeHref(ct.url), icon: buildLogoHtml(ct.logo) }))];
       $("toolsGrid").innerHTML = all.map(t => `
         <a class="tool" href="${escapeHtml(t.href)}" ${target}>
