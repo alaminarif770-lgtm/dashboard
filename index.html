@@ -206,15 +206,37 @@
       }
     }
 
-    // Tabs
+    // Tabs and settings live in the browser history, so the phone's back button goes back one step: settings -> tab -> Tools -> leave
+    const HOME = "toolsPanel";
+    const view = () => ({ tab: HOME, settings: false, ...history.state });
+    let goingBack = false, shown = null;
+    function stepBack() { if (!goingBack) { goingBack = true; history.back(); } }
+    function showView() {
+      const { tab, settings } = view();
+      const moved = !$(tab).classList.contains("active");
+      document.querySelectorAll(".tab-pill").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === tab));
+      if (moved) window.scrollTo(0, 0);
+      shown = history.state;
+      const box = $("settingsModal");
+      if (settings && !box.classList.contains("open")) { renderCustomToolsManager(); box.classList.add("open"); box.scrollTop = 0; }
+      if (!settings && box.classList.contains("open")) { resetCustomForm(); box.classList.remove("open"); }
+    }
     document.querySelectorAll(".tab-pill").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-pill").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        $(btn.dataset.tab).classList.add("active");
-        window.scrollTo(0, 0);
+        const now = view().tab, next = btn.dataset.tab;
+        if (now === next || goingBack) return;
+        if (next === HOME) return stepBack();
+        history[now === HOME ? "pushState" : "replaceState"]({ tab: next }, "");
+        showView();
       });
+    });
+    window.addEventListener("popstate", () => {
+      goingBack = false;
+      // a question box on top closes first, and the page under it stays
+      const boxes = document.querySelectorAll(".modal-backdrop.open:not(#settingsModal)");
+      if (boxes.length && shown) { boxes[boxes.length - 1].click(); if (document.querySelectorAll(".modal-backdrop.open:not(#settingsModal)").length < boxes.length) { history.pushState(shown, ""); return; } }
+      showView();
     });
 
     // New Tab Toggle
@@ -322,19 +344,11 @@
     }
 
     $("openSettingsBtn").addEventListener("click", () => {
-      renderCustomToolsManager();
-      settingsModal.classList.add("open");
+      if (view().settings || goingBack) return;
+      history.pushState({ tab: view().tab, settings: true }, "");
+      showView();
     });
-    $("closeSettingsBtn").addEventListener("click", () => {
-      resetCustomForm();
-      settingsModal.classList.remove("open");
-    });
-    settingsModal.addEventListener("click", e => {
-      if (e.target === settingsModal) {
-        resetCustomForm();
-        settingsModal.classList.remove("open");
-      }
-    });
+    $("closeSettingsBtn").addEventListener("click", stepBack);
     cancelEditBtn.addEventListener("click", resetCustomForm);
 
     saveCustomToolBtn.addEventListener("click", async () => {
@@ -433,6 +447,7 @@
     updateNoteMeta();
     renderAllTools();
     renderQuickLinks();
+    showView();
 
     onSnapshot(HUB_DOC_REF, snap => {
       if (snap.exists()) {
