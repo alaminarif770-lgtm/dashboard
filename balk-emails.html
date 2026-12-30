@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F2F3F5">
   <title>Gmail Alias</title>
   <link rel="preload" href="fonts/noto-sans-bengali.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="look.css">
   <style>
     .main-mail { display: flex; align-items: center; gap: 10px; } .main-mail > span { flex: 1; min-width: 0; } .main-mail b { display: block; overflow-wrap: anywhere; }
-    .nav-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #EFE8E9; border-radius: 13px; padding: 4px; }
+    .nav-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #E9EBEE; border-radius: 13px; padding: 4px; }
     .nav-tab { border: 0; background: none; min-height: 42px; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: var(--text-secondary); } .nav-tab.active { background: #FFF; color: var(--text); }
     .view-panel { display: none; flex-direction: column; gap: 14px; } .view-panel.active { display: flex; }
     .result-box { display: none; margin-top: 14px; background: var(--success-bg); border-radius: 13px; padding: 13px; } .result-box.show { display: block; }
@@ -61,11 +62,11 @@
   <div class="modal-backdrop" id="settingsModal"><div class="modal-card"><strong>Your main Gmail</strong><input type="email" id="newMainEmailInput" placeholder="example@gmail.com" style="margin-top:12px" />
     <div class="modal-actions"><button type="button" class="btn btn-primary" id="saveMainEmailBtn">Save</button><button type="button" class="btn" data-close-modal="settingsModal">Cancel</button></div></div></div>
   <div class="modal-backdrop" id="deleteModal"><div class="modal-card"><strong>Delete this address?</strong><p id="deleteTargetEmail">--</p>
-    <div class="modal-actions"><button type="button" class="btn btn-primary" id="confirmSoftDeleteBtn">Delete</button><button type="button" class="btn" data-close-modal="deleteModal">Cancel</button></div></div></div>
+    <div class="modal-actions"><button type="button" class="btn btn-primary" style="background:var(--danger)" id="confirmSoftDeleteBtn">Delete</button><button type="button" class="btn" data-close-modal="deleteModal">Cancel</button></div></div></div>
   <div class="modal-backdrop" id="permDeleteModal"><div class="modal-card"><strong>Delete forever?</strong><p>This cannot be undone.</p>
-    <div class="modal-actions"><button type="button" class="btn btn-primary" id="confirmPermDeleteBtn">Delete forever</button><button type="button" class="btn" data-close-modal="permDeleteModal">Cancel</button></div></div></div>
+    <div class="modal-actions"><button type="button" class="btn btn-primary" style="background:var(--danger)" id="confirmPermDeleteBtn">Delete forever</button><button type="button" class="btn" data-close-modal="permDeleteModal">Cancel</button></div></div></div>
   <div class="modal-backdrop" id="deleteAllModal"><div class="modal-card"><strong>Delete all forever?</strong><p>Everything in Deleted will be removed. This cannot be undone.</p>
-    <div class="modal-actions"><button type="button" class="btn btn-primary" id="confirmDeleteAllBtn">Delete all</button><button type="button" class="btn" data-close-modal="deleteAllModal">Cancel</button></div></div></div>
+    <div class="modal-actions"><button type="button" class="btn btn-primary" style="background:var(--danger)" id="confirmDeleteAllBtn">Delete all</button><button type="button" class="btn" data-close-modal="deleteAllModal">Cancel</button></div></div></div>
   <div class="snackbar" id="snackbar"><span id="snackbarText"></span></div>
 
   <script type="module">
@@ -352,7 +353,7 @@
             </div>
             <div class="trash-btns">
               <button type="button" class="btn btn-sm restore-btn">Restore</button>
-              <button type="button" class="btn btn-sm btn-soft perm-del-btn">Delete forever</button>
+              <button type="button" class="btn btn-sm perm-del-btn" style="color:var(--danger)">Delete forever</button>
             </div>
           `;
           row.querySelector(".alias-email").textContent = item.email;

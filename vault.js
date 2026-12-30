@@ -114,12 +114,12 @@ async function create(password, replace) {
 }
 
 // ---------- the password box ----------
-const css = `.vlt{position:fixed;inset:0;z-index:400;background:rgba(28,12,16,.55);display:flex;align-items:center;justify-content:center;padding:18px}
-.vlt form{width:100%;max-width:400px;max-height:90vh;overflow-y:auto;background:#fff;color:#241317;border-radius:20px;padding:20px 18px 18px;margin:0}
-.vlt strong{display:block;font-size:17px;line-height:1.5}.vlt p{margin:6px 0 14px;font-size:14px;line-height:1.55;color:#6B5A5E}
-.vlt input[type=password],.vlt input[type=text]{width:100%;box-sizing:border-box;min-height:48px;font:inherit;font-size:16px;padding:0 14px;border:1px solid #E3D8DA;border-radius:12px;background:#fff;color:inherit;margin-bottom:9px}
-.vlt label{display:flex;gap:8px;align-items:center;font-size:13.5px;color:#6B5A5E;margin:2px 0 6px}.vlt .m{min-height:20px;font-size:13px;color:#B3122B;margin:2px 0 8px}
-.vlt button{width:100%;min-height:48px;border-radius:12px;font:inherit;font-weight:600;border:1px solid #E3D8DA;background:#fff;color:#241317;margin-top:8px}.vlt button.p{background:#C8102E;border-color:#C8102E;color:#fff}.vlt button.q{border:0;min-height:36px;font-size:13px;font-weight:500;color:#6B5A5E}.vlt button:disabled{opacity:.6}`;
+const css = `.vlt{position:fixed;inset:0;z-index:400;background:rgba(22, 24, 29,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+.vlt form{width:100%;max-width:400px;max-height:90vh;overflow-y:auto;background:#fff;color:#16181D;border-radius:20px;padding:20px 18px 18px;margin:0}
+.vlt strong{display:block;font-size:17px;line-height:1.5}.vlt p{margin:6px 0 14px;font-size:14px;line-height:1.55;color:#676C76}
+.vlt input[type=password],.vlt input[type=text]{width:100%;box-sizing:border-box;min-height:48px;font:inherit;font-size:16px;padding:0 14px;border:1px solid #E1E4E8;border-radius:12px;background:#fff;color:inherit;margin-bottom:9px}
+.vlt label{display:flex;gap:8px;align-items:center;font-size:13.5px;color:#676C76;margin:2px 0 6px}.vlt .m{min-height:20px;font-size:13px;color:#16181D;margin:2px 0 8px}
+.vlt button{width:100%;min-height:48px;border-radius:12px;font:inherit;font-weight:600;border:1px solid #E1E4E8;background:#fff;color:#16181D;margin-top:8px}.vlt button.p{background:#16181D;border-color:#16181D;color:#fff}.vlt button.q{border:0;min-height:36px;font-size:13px;font-weight:500;color:#676C76}.vlt button:disabled{opacity:.6}`;
 let showing = null;
 function prompt(forceNew = false) {
   if (showing) return showing;

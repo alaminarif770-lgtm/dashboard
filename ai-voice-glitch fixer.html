@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F2F3F5">
   <title>Voice Fixer</title>
   <link rel="preload" href="fonts/noto-sans-bengali.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="look.css">
@@ -538,13 +539,13 @@
         const x = paddingX + i * slotW + (slotW - barW) / 2;
         const y = midY - h / 2;
 
-        ctx.fillStyle = barRatio <= progressRatio ? '#C8102E' : '#E3D6D8';
+        ctx.fillStyle = barRatio <= progressRatio ? '#16181D' : '#D5D8DD';
         ctx.fillRect(x, y, barW, h);
       }
 
       if (progressRatio > 0 && progressRatio < 1) {
         const headX = paddingX + progressRatio * usableW;
-        ctx.fillStyle = '#1C1517';
+        ctx.fillStyle = '#16181D';
         ctx.fillRect(headX - 1, 4, 2, cssH - 8);
       }
 
